@@ -888,6 +888,7 @@ const MOCK = (() => {
     libList: id => { const L = window.LIBM || (window.LIBM = { "": [{ id: "f1", name: "01 ระเบียบ กฎหมาย", folder: true, count: 2, mode: "rw" }, { id: "f2", name: "02 แบบฟอร์ม", folder: true, count: 1, mode: "ro" }, { id: "x1", name: "แผนอัตรากำลัง 3 ปี.pdf", folder: false, size: 2400000, mime: "application/pdf", mtime: "2026-11-20T10:00:00Z", mode: "rw", by: "ตัวอย่าง" }], f1: [{ id: "x2", name: "ระเบียบค่าใช้จ่ายเดินทาง 2569.pdf", folder: false, size: 830000, mime: "application/pdf", mtime: "2026-11-25T10:00:00Z", mode: "rw" }], f2: [{ id: "x3", name: "แบบคำสั่งให้ไปราชการ.docx", folder: false, size: 41000, mime: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", mtime: "2026-12-02T10:00:00Z", mode: "ro" }] }); const top = !id; const fo = top ? { id: "", mode: "rw", crumbs: [{ id: "", name: "คลังเอกสาร" }] } : { id, mode: id === "f2" ? "ro" : "rw", crumbs: [{ id: "", name: "คลังเอกสาร" }, { id, name: L[""].find(x => x.id === id).name }] }; return { ready: true, owner: true, folder: fo, items: cp(L[id] || []), tops: top ? ["01 ระเบียบ กฎหมาย", "02 แบบฟอร์ม"] : null, modes: { "02 แบบฟอร์ม": "ro" } }; },
     libSearch: q => Object.values(window.LIBM || {}).flat().filter(x => x.name.indexOf(q) >= 0).map(x => Object.assign({ path: "01 ระเบียบ กฎหมาย" }, x)),
     libLink: () => "about:blank",
+    libView: id => { const x = Object.values(window.LIBM || {}).flat().find(x => x.id === id) || { name: "a.txt", size: 9 }; const ext = (x.name.match(/\.(\w+)$/) || ["", ""])[1].toLowerCase(); return { url: URL.createObjectURL(new Blob(["ไฟล์ตัวอย่าง " + x.name])), name: x.name, size: x.size, ext, type: x.mime || "", viewer: /^(docx?|xlsx?|pptx?)$/.test(ext) ? "about:blank#office" : "" }; },
     libUploaded: () => ({ ok: true }),
     libDelete: id => { Object.keys(window.LIBM).forEach(k => { window.LIBM[k] = window.LIBM[k].filter(x => x.id !== id); }); return { ok: true }; },
     libSaveSettings: m => m,
@@ -1114,9 +1115,11 @@ $id("pwForm").onsubmit = async e => {
   if (first) startApp(); else notice("เปลี่ยนรหัสผ่านแล้ว");
 };
 
+let PREFETCH = null;  // listAll ที่ยิงไว้ตั้งแต่ตอนเปิดหน้า (ใช้ครั้งเดียว)
 async function load(quiet) {
   try {
-    const r = await call("listAll");
+    const pre = PREFETCH; PREFETCH = null;
+    const r = (pre && await pre) || await call("listAll");
     tasks = r.tasks || []; docs = r.docs || []; staff = r.staff || []; reqs = r.reqs || []; settings = r.settings || settings; memos = r.memos || []; memoSettings = r.memoSettings || memoSettings; plans = r.plans || []; loaded = true; setToday();
     loadInbox();
     if (!quiet && LIVE) notice("");
@@ -3110,16 +3113,48 @@ async function libUpload(list) {
 }
 /* ขอลิงก์จากเซิร์ฟเวอร์ก่อนแล้วค่อยเปิด (หน้าต่างว่างที่เปิดล่วงหน้าจาก sandbox ของ Apps Script จะค้างเป็น about:blank)
    ถ้าเบราว์เซอร์บล็อกป๊อปอัป ให้แสดงลิงก์ให้กดเอง */
+function libShowLink(url, text) {
+  const n = document.getElementById("notice"); n.hidden = false; n.textContent = "เบราว์เซอร์กันป๊อปอัปไว้ ";
+  const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener"; a.textContent = text;
+  a.style.fontWeight = "700"; a.addEventListener("click", () => setTimeout(() => notice(""), 300)); n.appendChild(a);
+}
+/* ชนิดที่เบราว์เซอร์เปิดดูเองได้เมื่อได้ไฟล์มาเป็น blob (ลิงก์ชั่วคราวของ OneDrive สั่งให้ดาวน์โหลดเสมอ จึงต้องโหลดมาเปิดเอง) */
+const LIB_INLINE = { pdf: "application/pdf", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp", bmp: "image/bmp",
+  txt:"text/plain;charset=utf-8", csv: "text/plain;charset=utf-8", mp4: "video/mp4", mp3: "audio/mpeg", m4a: "audio/mp4" };
 async function libOpen(id, preview) {
-  notice(preview ? "กำลังเตรียมไฟล์ให้ดู…" : "กำลังเตรียมไฟล์ดาวน์โหลด…");
+  if (!preview) {
+    notice("กำลังเตรียมไฟล์ดาวน์โหลด…");
+    try {
+      const url = await call("libLink", id, false, me);
+      const w = window.open(url, "_blank");  // ห้ามใส่ "noopener" เพราะจะได้ null เสมอ แยกไม่ออกว่าถูกบล็อก
+      if (w) { try { w.opener = null; } catch (_) {} notice(""); return; }
+      libShowLink(url, "กดที่นี่เพื่อดาวน์โหลดไฟล์");
+    } catch (e) { notice("เปิดไฟล์ไม่สำเร็จ: " + errMsg(e)); }
+    return;
+  }
+  // เปิดแท็บรอไว้ตั้งแต่ตอนกด (ถ้ารอเซิร์ฟเวอร์ก่อน เบราว์เซอร์จะมองว่าไม่ได้มาจากการกดแล้วกันป๊อปอัป)
+  let w = null;
+  try { w = window.open("", "_blank"); if (w) w.document.write('<meta charset="utf-8"><title>กำลังเปิดไฟล์…</title><p style="font:16px sans-serif;padding:24px;color:#555">กำลังเตรียมไฟล์ให้ดู…</p>'); } catch (_) { w = null; }
+  notice("กำลังเตรียมไฟล์ให้ดู…");
+  const go = (url, text) => { if (w && !w.closed) { try { w.opener = null; } catch (_) {} w.location.href = url; notice(""); } else libShowLink(url, text); };
   try {
-    const url = await call("libLink", id, !!preview, me);
-    const w = window.open(url, "_blank");  // ห้ามใส่ "noopener" เพราะจะได้ null เสมอ แยกไม่ออกว่าถูกบล็อก
-    if (w) { try { w.opener = null; } catch (_) {} notice(""); return; }
-    const n = document.getElementById("notice"); n.hidden = false; n.textContent = "เบราว์เซอร์กันป๊อปอัปไว้ ";
-    const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener"; a.textContent = preview ? "กดที่นี่เพื่อเปิดดูไฟล์" : "กดที่นี่เพื่อดาวน์โหลดไฟล์";
-    a.style.fontWeight = "700"; a.addEventListener("click", () => setTimeout(() => notice(""), 300)); n.appendChild(a);
-  } catch (e) { notice("เปิดไฟล์ไม่สำเร็จ: " + errMsg(e)); }
+    const v = await call("libView", id);
+    if (v.viewer) { go(v.viewer, "กดที่นี่เพื่อเปิดดูไฟล์"); return; }
+    // svg/html ไม่เปิดเป็น blob เพราะจะรันสคริปต์ในโดเมนของแอปได้
+    const mime = LIB_INLINE[v.ext] || (/^(image\/(png|jpe?g|gif|webp|bmp)|video\/|audio\/)/.test(v.type) || v.type === "application/pdf" ? v.type : "");
+    if (!mime || v.size > 150 * 1048576) {  // เปิดดูในเบราว์เซอร์ไม่ได้ (หรือใหญ่เกิน) → ดาวน์โหลดแทน
+      if (w && !w.closed) w.close();
+      const d = window.open(v.url, "_blank"); if (!d) libShowLink(v.url, "กดที่นี่เพื่อดาวน์โหลดไฟล์");
+      notice(["doc", "docx", "xls", "xlsx", "ppt", "pptx"].includes(v.ext) ? "ไฟล์ใหญ่เกินกว่าที่ Office Online เปิดดูได้ จึงดาวน์โหลดแทน" : "ไฟล์ชนิดนี้เปิดดูในเบราว์เซอร์ไม่ได้ จึงดาวน์โหลดแทน");
+      return;
+    }
+    const r = await fetch(v.url);
+    if (!r.ok) throw new Error("OneDrive ตอบกลับ " + r.status);
+    const blob = new Blob([await r.arrayBuffer()], { type: mime });
+    const u = URL.createObjectURL(blob);
+    setTimeout(() => URL.revokeObjectURL(u), 10 * 60000);
+    go(u, "กดที่นี่เพื่อเปิดดูไฟล์");
+  } catch (e) { if (w && !w.closed) w.close(); notice("เปิดไฟล์ไม่สำเร็จ: " + errMsg(e)); }
 }
 async function libAsk() {
   const q = document.getElementById("lib-q").value.trim();
@@ -3489,7 +3524,7 @@ function startApp() {
     maxMb = c.maxFileMb || 200; chunkSize = c.chunkSize || chunkSize; storeName = c.store || "google";
     render();
   }).catch(() => {});
-  load();
+  load(); loadInbox();  // กล่องรอดำเนินการถามระบบวันลาอีกทอด จึงยิงพร้อมกันไม่ต้องรอ listAll
   if (LIVE && !window.KRUT_PNG) call("getKrut").then(v => { if (v) window.KRUT_PNG = v; }).catch(() => {});
   if (started) return;
   started = true;
@@ -3502,15 +3537,20 @@ function startApp() {
     notice("กำลังแสดงข้อมูลตัวอย่าง เพราะไม่ได้เปิดจากหน้าเว็บของระบบ");
     return;
   }
-  try { LOGIN_LIST = await rpc("apiLoginList", []); }
-  catch (e) { $id("lgErr").textContent = "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ลองโหลดหน้าใหม่ (" + errMsg(e) + ")"; return; }
+  // ยิงพร้อมกัน: รายชื่อหน้าเข้าสู่ระบบ + ตรวจ token ที่จำไว้ + โหลดข้อมูลล่วงหน้า (เดิมรอทีละอย่าง 3 รอบ)
+  let listErr = null;
+  const listP = rpc("apiLoginList", []).then(l => { LOGIN_LIST = l; }, e => { listErr = e; });
   const tk = tokStore.get();
   if (tk) {
+    PREFETCH = rpc("listAll", [tk]).catch(() => null);
     const r = await resumeTok(tk);
     if (r.ok) { TOKEN = tk; enterApp(r); return; }
-    if (r.retry) { showLogin("เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ชั่วคราว โหลดหน้าใหม่เพื่อเข้าใช้ต่อ (ยังไม่ต้องใส่รหัสผ่าน)"); return; }
+    PREFETCH = null;
+    if (r.retry) { await listP; showLogin("เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ชั่วคราว โหลดหน้าใหม่เพื่อเข้าใช้ต่อ (ยังไม่ต้องใส่รหัสผ่าน)"); return; }
     tokStore.set(null);
   }
+  await listP;
+  if (listErr) { $id("lgErr").textContent = "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ลองโหลดหน้าใหม่ (" + errMsg(listErr) + ")"; return; }
   showLogin("");
 })();
 </script>
