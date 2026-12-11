@@ -26,6 +26,8 @@
   --shadow-sm: 0 1px 2px #0d280f0f; --shadow: 0 8px 24px -8px #0d280f24;
   --font-display: "Noto Serif Thai", "Sarabun", serif;
   --font-body: "Sarabun", "Noto Sans Thai", "Leelawadee UI", Tahoma, sans-serif;
+  --page: #f4f6f3; --red: #c62828;
+  --pc1: #2e7d32; --pc2: #2f6fd6; --pc3: #e08a1e; --pc4: #8a4fd0; --pc5: #0f9a8e; --pc6: #c2410c; --pc7: #db2777; --pc8: #475569; --pc9: #a16207; --pc10: #0369a1;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) { :root {
@@ -36,7 +38,8 @@
   --u1: #f08070; --u1-soft: #3a211e; --u2: #f0a560; --u2-soft: #392819;
   --u3: #e0bd4a; --u3-soft: #332e18; --u4: #81c784; --u4-soft: #1a2e1c;
   --doing: #8bb0f5; --doing-soft: #1d2840; --done: #6c786c; --shade: rgba(0,0,0,.6);
-  --shadow-sm: none; --shadow: none;
+  --shadow-sm: none; --shadow: none; --page: #0d160e; --red: #f08070;
+  --pc1: #81c784; --pc2: #8bb0f5; --pc3: #f0a560; --pc4: #c4a1f0; --pc5: #5fd3c6; --pc6: #f59e6b; --pc7: #f58ab8; --pc8: #a6b3c4; --pc9: #e0bd4a; --pc10: #6cc0f0;
   color-scheme: dark } }
 
 * { box-sizing: border-box; }
@@ -48,16 +51,17 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 /* ---------- โครงหน้า: แถบเมนูด้านซ้าย (เขียวเข้ม ขอบทอง) + พื้นที่ทำงานเต็มความกว้าง ---------- */
 .shell { flex: 1 0 auto; display: grid; grid-template-columns: 252px minmax(0, 1fr); min-height: 100vh; }
+/* ธีมขาว (11 ธ.ค. 69): แถบเมนูพื้นขาว เมนูที่เลือกเป็นแถบเขียว พื้นหลังเทาอมเขียวอ่อน */
+body { background: var(--page, var(--bg)); }
 .side { position: sticky; top: 0; height: 100vh; overflow-y: auto; z-index: 15; display: flex; flex-direction: column; gap: 18px; padding: 20px 14px 16px;
-  color: var(--hero-ink); border-right: 3px solid var(--gold);
-  background: radial-gradient(320px 220px at 100% 0, rgba(244,196,48,.14), transparent 70%), linear-gradient(180deg, #0e3d14, #062a0b); }
-.side-brand { display: flex; align-items: center; gap: 11px; padding: 2px 6px 16px; border-bottom: 1px solid rgba(244,196,48,.28); }
-.seal { width: 48px; height: 48px; flex: none; border-radius: 50%; border: 2px solid var(--gold-bright); padding: 2px; background: #fbf9f2; }
+  color: var(--fg); background: var(--surface); border-right: 1px solid var(--line); }
+.side-brand { display: flex; align-items: center; gap: 11px; padding: 2px 6px 16px; border-bottom: 1px solid var(--line); }
+.seal { width: 48px; height: 48px; flex: none; border-radius: 50%; border: 2px solid var(--gold); padding: 2px; background: #fff; box-shadow: 0 2px 8px rgba(14,61,20,.12); }
 .seal svg { width: 100%; height: 100%; display: block; }
-h1 { font-family: var(--font-display); font-size: 1.18rem; font-weight: 700; margin: 0; line-height: 1.25; color: #fff; }
-.brand-sub { font-size: .8rem; color: var(--hero-muted); }
-.brand-en { font-size: .58rem; letter-spacing: .14em; color: #e7cf7c; font-weight: 700; }
-.side-foot { font-size: .74rem; color: #9fbf9b; padding: 0 6px; line-height: 1.5; }
+h1 { font-family: var(--font-display); font-size: 1.12rem; font-weight: 700; margin: 0; line-height: 1.25; color: var(--accent); }
+.brand-sub { font-size: .8rem; color: var(--muted); }
+.brand-en { font-size: .58rem; letter-spacing: .14em; color: var(--gold-ink); font-weight: 700; }
+.side-foot { font-size: .74rem; color: var(--muted); padding: 0 6px; line-height: 1.5; }
 .main { min-width: 0; display: flex; flex-direction: column; }
 .wrap { flex: 1 0 auto; width: 100%; max-width: 1280px; margin: 0 auto; padding: 22px 28px 40px; display: flex; flex-direction: column; gap: 18px; }
 .topbar { position: sticky; top: 0; z-index: 12; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
@@ -71,7 +75,8 @@ h1 { font-family: var(--font-display); font-size: 1.18rem; font-weight: 700; mar
 .me .avatar { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--gold-bright); font-weight: 700; flex: none; }
 @media (max-width: 900px) {
   .shell { grid-template-columns: 1fr; }
-  .side { position: sticky; height: auto; flex-direction: row; align-items: center; gap: 10px; padding: 8px 10px; border-right: 0; border-bottom: 3px solid var(--gold); }
+  .side { position: sticky; height: auto; flex-direction: row; align-items: center; gap: 10px; padding: 8px 10px; border-right: 0; border-bottom: 1px solid var(--line); }
+  .mainnav a.navlink { flex-direction: row; padding: 7px 11px; background: none; } .mainnav a.navlink small, .mainnav a.navlink .go { display: none; }
   .side-brand { border: 0; padding: 0; } .side-brand .txt, .side-foot { display: none; } .seal { width: 38px; height: 38px; }
   .topbar { position: static; } .topbar-in, .wrap { padding-left: 14px; padding-right: 14px; } .topbar h2 { font-size: 1.2rem; }
 }
@@ -93,7 +98,8 @@ body.locked #login { display: grid; grid-template-columns: 1.05fr 1fr; }
   background: radial-gradient(700px 400px at 85% 10%, rgba(196,160,41,.25), transparent 60%), repeating-linear-gradient(45deg, rgba(255,255,255,.035) 0 1px, transparent 1px 16px), linear-gradient(160deg, #0e3d14, #062a0b); }
 .lg-side:after { content: ""; position: absolute; right: -120px; bottom: -120px; width: 420px; height: 420px; border-radius: 50%; border: 2px solid rgba(196,160,41,.25); box-shadow: 0 0 0 30px rgba(196,160,41,.06), 0 0 0 60px rgba(196,160,41,.04); }
 .lg-brand { display: flex; gap: 16px; align-items: center; position: relative; z-index: 1; }
-.lg-seal { width: 76px; height: 76px; flex: none; }
+/* ตราบนพื้นขาวขอบทอง แบบเดียวกับระบบวันลา — ไม่กลืนกับพื้นเขียว */
+.lg-seal { width: 76px; height: 76px; flex: none; border-radius: 50%; padding: 3px; background: #fff; border: 2px solid var(--gold-bright); box-shadow: 0 2px 10px rgba(0,0,0,.25); }
 .lg-seal img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .lg-brand h1 { margin: 0; font: 800 28px/1.25 var(--font-display); color: #fff; }
 .lg-brand .en { font-size: 11px; letter-spacing: .24em; color: #e7cf7c; font-weight: 600; }
@@ -137,17 +143,130 @@ body.locked #login { display: grid; grid-template-columns: 1.05fr 1fr; }
 #pwDlg .pw-ft { display: flex; justify-content: flex-end; gap: 8px; }
 
 .mainnav { display: flex; flex-direction: column; gap: 3px; flex: 1; }
-.mainnav .nav-h { font-size: .7rem; letter-spacing: .12em; color: #9fbf9b; font-weight: 700; padding: 6px 12px 2px; }
+.mainnav .nav-h { font-size: .7rem; letter-spacing: .12em; color: var(--muted); font-weight: 700; padding: 6px 12px 2px; }
 .mainnav button, .mainnav a.navlink { display: flex; align-items: center; gap: 12px; width: 100%; border: 0; background: none; padding: 9px 12px; border-radius: 12px; cursor: pointer;
-  color: #d6e6d2; font-weight: 600; white-space: nowrap; text-align: left; text-decoration: none; }
-.mainnav button:hover, .mainnav a.navlink:hover { background: rgba(255,255,255,.08); color: #fff; }
-.mainnav button[aria-selected="true"] { background: var(--gold-bright); color: #1e231e; font-weight: 700; box-shadow: 0 6px 16px -8px rgba(0,0,0,.5); }
+  color: var(--muted); font-weight: 600; white-space: nowrap; text-align: left; text-decoration: none; }
+.mainnav button:hover, .mainnav a.navlink:hover { background: var(--sunk); color: var(--fg); }
+.mainnav button[aria-selected="true"] { background: var(--accent); color: var(--on-accent); font-weight: 700; box-shadow: 0 8px 18px -10px var(--accent); }
 .mainnav svg { width: 20px; height: 20px; flex: none; }
-.mainnav .n { margin-left: auto; font-size: .74rem; min-width: 24px; text-align: center; padding: 0 7px; border-radius: 999px; background: rgba(255,255,255,.12); }
+.mainnav .n { margin-left: auto; font-size: .74rem; min-width: 24px; text-align: center; padding: 0 7px; border-radius: 999px; background: var(--sunk); }
 .mainnav .n:empty { display: none; }
-.mainnav button[aria-selected="true"] .n { background: rgba(0,0,0,.12); }
-.mainnav a.navlink { margin-top: auto; color: var(--gold-bright); border: 1px solid rgba(244,196,48,.45); }
+.mainnav button[aria-selected="true"] .n { background: rgba(255,255,255,.18); }
+.mainnav .n.new { background: var(--gold-bright); color: #3a2e05; font-weight: 700; }
+.mainnav a.navlink { margin-top: auto; flex-direction: column; align-items: stretch; gap: 6px; white-space: normal; text-align: center; background: var(--accent-soft); color: var(--fg); border-radius: 16px; padding: 14px; }
+.mainnav a.navlink b { font-size: .95rem; } .mainnav a.navlink small { font-size: .76rem; color: var(--muted); font-weight: 500; }
+.mainnav a.navlink .go { background: var(--accent); color: var(--on-accent); border-radius: 10px; padding: 6px 10px; font-size: .85rem; }
+.mainnav a.navlink:hover { background: color-mix(in srgb, var(--accent-soft) 70%, var(--accent) 8%); }
 .mainnav .ext { margin-left: auto; opacity: .8; }
+
+/* แถบบนขวา: กระดิ่งรอดำเนินการ + ชิปผู้ใช้ (แบบระบบวันลา: วงครีมขอบทอง เส้นประด้านใน รูปคนเส้นเขียว) */
+.topr { position: relative; display: flex; align-items: center; gap: 10px; }
+.ib { position: relative; width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); display: grid; place-items: center; cursor: pointer; color: var(--muted); }
+.ib svg { width: 20px; height: 20px; } .ib:hover, .ib.on { border-color: var(--accent-2); color: var(--accent); }
+.ib .badge { position: absolute; top: -6px; right: -7px; min-width: 19px; height: 19px; border-radius: 10px; background: var(--red); color: #fff; font-size: .7rem; font-weight: 700; display: grid; place-items: center; padding: 0 5px; border: 2px solid var(--page); }
+.uchip { display: flex; align-items: center; gap: 10px; border: 1px solid #d9c58a; background: #fffdf6; border-radius: 999px; padding: 3px 12px 3px 4px; cursor: pointer; text-align: left; color: var(--fg); }
+.uchip:hover, .uchip.on { background: #fff6dc; border-color: var(--gold); }
+@media (prefers-color-scheme: dark) { .uchip { background: var(--surface); border-color: var(--gold); } .uchip:hover, .uchip.on { background: var(--gold-soft); } }
+.uchip .av { width: 34px; height: 34px; flex: none; } .uchip .av svg { display: block; width: 100%; height: 100%; }
+.uchip b { display: block; font-size: .9rem; line-height: 1.2; color: var(--fg); } .uchip small { display: block; font-size: .72rem; color: var(--gold-ink); line-height: 1.2; }
+.uchip .car { color: var(--muted); font-size: .7rem; }
+#pop .pp { position: absolute; right: 0; top: calc(100% + 8px); z-index: 40; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 18px 40px -12px rgba(0,0,0,.28); }
+#pop .pp.acct { width: 260px; padding: 6px; }
+#pop .who2 { padding: 10px 12px; border-bottom: 1px solid var(--line); margin-bottom: 4px; font-size: .82rem; color: var(--muted); } #pop .who2 b { display: block; color: var(--fg); font-size: .92rem; }
+#pop .acct button, #pop .acct a { display: flex; width: 100%; gap: 10px; align-items: center; border: 0; background: none; padding: 9px 12px; border-radius: 10px; cursor: pointer; text-decoration: none; color: var(--fg); font-size: .9rem; text-align: left; }
+#pop .acct button:hover, #pop .acct a:hover { background: var(--sunk); } #pop .acct .out { color: var(--red); }
+#pop .pp.bell { width: min(440px, 92vw); max-height: 72vh; overflow-y: auto; padding: 14px 16px; }
+#pop .pp.bell h3, .inbox h3 { margin: 0 0 4px; }
+@media (max-width: 600px) { .uchip > span:not(.av) { display: none; } .uchip { padding: 3px; } }
+.ig { font-size: .74rem; font-weight: 700; color: var(--muted); margin: 12px 0 4px; display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.ig a { color: var(--accent-2); font-weight: 600; text-decoration: none; }
+.it { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 7px 6px; border-radius: 12px; width: 100%; border: 0; background: none; text-align: left; color: inherit; }
+button.it { cursor: pointer; } .it:hover { background: var(--sunk); }
+.it .ic { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: color-mix(in srgb, var(--c) 14%, var(--surface)); color: var(--c); font-size: .95rem; }
+.it .t { font-weight: 600; font-size: .88rem; line-height: 1.3; } .it .s { font-size: .78rem; color: var(--muted); } .it .s.red { color: var(--red); font-weight: 600; }
+.src { font-size: .66rem; font-weight: 700; border-radius: 5px; padding: 0 5px; background: color-mix(in srgb, var(--c) 14%, var(--surface)); color: var(--c); }
+.inbox .none { color: var(--muted); font-size: .86rem; padding: 6px 0; }
+#toast { position: fixed; z-index: 90; left: 50%; bottom: 26px; transform: translateX(-50%); background: var(--accent); color: var(--on-accent); padding: 9px 18px; border-radius: 12px; font-size: .9rem; box-shadow: 0 10px 24px -10px rgba(0,0,0,.4); display: none; }
+#toast.on { display: block; }
+
+/* ภาพรวม + ปฏิทินแผนงาน */
+.home-grid, .plan-grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; align-items: start; }
+.home-main, .plan-main, .home-side { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+@media (max-width: 1150px) { .home-grid, .plan-grid { grid-template-columns: 1fr; } }
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px 16px; text-align: left; cursor: pointer; color: inherit; font: inherit; }
+.tile:hover { border-color: var(--accent-2); }
+.tile b { display: block; font: 700 1.7rem/1.2 var(--font-display); font-variant-numeric: tabular-nums; } .tile span { font-size: .82rem; color: var(--muted); }
+.tile.late b { color: var(--red); }
+@media (max-width: 700px) { .tiles { grid-template-columns: repeat(2, 1fr); } }
+.ptool { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.ptool .field { width: auto; max-width: 300px; } .ptool label { display: flex; gap: 6px; align-items: center; font-size: .86rem; color: var(--muted); cursor: pointer; }
+.pcal-hd { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; } .pcal-hd b { font: 700 1.08rem/1.3 var(--font-display); color: var(--accent); } .pcal-hd .sp { flex: 1; }
+.pcal-hd .nb { width: 32px; height: 32px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; color: var(--fg); }
+.pdow { display: grid; grid-template-columns: repeat(7, 1fr); font-size: .74rem; color: var(--muted); text-align: center; padding-bottom: 6px; }
+.pwk { position: relative; display: grid; grid-template-columns: repeat(7, 1fr); grid-auto-rows: min-content; align-content: start; }
+.pwk-bg { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(7, 1fr); pointer-events: none; }
+.pwk-bg div { border-top: 1px solid var(--line); } .pwk-bg div + div { border-left: 1px solid var(--line); }
+.pwk-bg .we { background: color-mix(in srgb, var(--sunk) 60%, transparent); } .pwk-bg .td { background: var(--accent-soft); }
+.pdn { position: relative; grid-row: 1; padding: 5px 7px 3px; font-size: .8rem; font-variant-numeric: tabular-nums; display: flex; gap: 5px; align-items: center; z-index: 1; }
+.pdn .num { min-width: 23px; height: 23px; display: inline-grid; place-items: center; border-radius: 50%; }
+.pdn.out .num { color: var(--line); } .pdn.today .num { background: var(--accent); color: var(--on-accent); font-weight: 700; }
+.tdots { display: inline-flex; gap: 2px; margin-left: auto; align-items: center; } .tdots i { width: 7px; height: 7px; border-radius: 50%; background: var(--c); } .tdots i.late { background: var(--red); }
+.tdots small { font-size: .62rem; color: var(--muted); }
+/* เส้นเดี่ยวหนา 5px ชื่อขั้นตอนตัวเล็กอยู่เหนือเส้น · ขั้นตอนวันเดียว = จุด · แผนเดียวกันอยู่บรรทัดเดียวกัน */
+.pbar { position: relative; z-index: 2; margin: 1px 3px 3px; color: var(--c); font-size: .72rem; font-weight: 600; cursor: pointer; min-width: 0; border: 0; background: none; padding: 0; text-align: left; font-family: inherit; }
+.pbar .lb { display: block; padding: 0 2px; line-height: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pbar .ln { display: block; height: 5px; border-radius: 3px; background: var(--c); }
+.pbar.cl { margin-left: 0; } .pbar.cl .ln { border-top-left-radius: 0; border-bottom-left-radius: 0; } .pbar.cl .lb { opacity: .6; }
+.pbar.cr { margin-right: 0; } .pbar.cr .ln { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.pbar.ms { display: flex; align-items: center; gap: 4px; margin-top: 6px; } .pbar.ms .ln { width: 11px; height: 11px; flex: none; border-radius: 50%; border: 2px solid var(--surface); box-shadow: 0 0 0 1.5px var(--c); }
+.pbar.done { opacity: .4; } .pbar.done .ln { background: repeating-linear-gradient(90deg, var(--c) 0 6px, transparent 6px 9px); } .pbar.done.ms .ln { background: var(--c); }
+.pbar.late .lb { color: var(--red); }
+.pbar:hover .lb { text-decoration: underline; } .pbar.dim { opacity: .15; }
+.pmore { z-index: 2; font-size: .7rem; color: var(--muted); padding: 0 7px; }
+.pfull .pwk { min-height: 112px; }
+.pmini .pwk { min-height: 0; padding-bottom: 4px; } .pmini .pdn { justify-content: center; padding: 3px 0 1px; } .pmini .pbar { margin: 1px 2px; } .pmini .pbar .lb { display: none; } .pmini .pbar .ln { height: 3px; }
+.pmini .pbar.ms { margin-top: 0; justify-content: center; } .pmini .pbar.ms .ln { width: 6px; height: 6px; border: 0; box-shadow: none; } .pmini .pwk-bg div { border: 0; }
+.pmini .tdots { position: absolute; bottom: -3px; left: 50%; transform: translateX(-50%); margin: 0; } .pmini .tdots i { width: 4px; height: 4px; } .pmini .tdots small { display: none; }
+.plegend { display: flex; gap: 4px 14px; flex-wrap: wrap; font-size: .76rem; color: var(--muted); margin-top: 10px; }
+.plegend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: var(--c); margin-right: 5px; vertical-align: -1px; }
+@media (max-width: 760px) { .pfull .pwk { min-height: 70px; } .pfull .pbar .lb { display: none; } }
+.pcard { padding: 12px; border-radius: 14px; border: 1px solid var(--line); border-left: 4px solid var(--c); margin-bottom: 10px; cursor: pointer; display: block; width: 100%; text-align: left; background: var(--surface); color: inherit; font: inherit; }
+.pcard:hover, .pcard.on { background: var(--sunk); } .pcard .t { font-weight: 600; line-height: 1.3; } .pcard .s { font-size: .78rem; color: var(--muted); }
+.prog { height: 6px; background: var(--sunk); border-radius: 9px; overflow: hidden; margin-top: 8px; } .prog i { display: block; height: 100%; background: var(--c); border-radius: 9px; }
+.board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; } @media (max-width: 900px) { .board { grid-template-columns: 1fr; } }
+.bcol { background: color-mix(in srgb, var(--sunk) 80%, transparent); border-radius: 16px; padding: 12px; min-height: 100px; }
+.bcol h4 { margin: 2px 4px 10px; font-size: .88rem; display: flex; justify-content: space-between; } .bcol h4 span { color: var(--muted); font-weight: 500; }
+.bk { background: var(--surface); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; border: 0; border-left: 4px solid var(--c); box-shadow: var(--shadow-sm); cursor: pointer; display: block; width: 100%; text-align: left; color: inherit; font: inherit; }
+.bk .t { font-weight: 600; font-size: .88rem; line-height: 1.3; } .bk .s { font-size: .75rem; color: var(--muted); }
+/* แผงรายละเอียดแผนงาน */
+.pshade { position: fixed; inset: 0; background: var(--shade); z-index: 60; }
+.pdrawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(560px, 100%); background: var(--surface); z-index: 61; overflow-y: auto; padding: 20px 22px 90px; box-shadow: -20px 0 40px -20px rgba(0,0,0,.3); display: flex; flex-direction: column; gap: 14px; }
+.pdrawer .hd { display: flex; gap: 10px; align-items: flex-start; } .pdrawer .hd input { font: 700 1.15rem/1.3 var(--font-display); color: var(--accent); }
+.pdrawer .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } @media (max-width: 520px) { .pdrawer .grid2 { grid-template-columns: 1fr; } }
+.pdrawer label.f { display: flex; flex-direction: column; gap: 4px; font-size: .82rem; font-weight: 600; color: var(--muted); }
+.pdrawer .foot { position: sticky; bottom: -90px; margin: auto -22px -90px; padding: 12px 22px; background: var(--surface); border-top: 1px solid var(--line); display: flex; gap: 8px; flex-wrap: wrap; }
+.tl { position: relative; padding-left: 28px; } .tl::before { content: ""; position: absolute; left: 10px; top: 8px; bottom: 8px; width: 2px; background: var(--line); }
+.ph { position: relative; margin-bottom: 14px; border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; }
+.ph .pt { position: absolute; left: -28px; top: 12px; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--c); background: var(--surface); cursor: pointer; display: grid; place-items: center; color: #fff; font-size: .75rem; padding: 0; }
+.ph.done .pt { background: var(--c); } .ph.now { box-shadow: 0 0 0 2px color-mix(in srgb, var(--c) 30%, transparent); }
+.ph .row1 { display: flex; gap: 6px; align-items: center; } .ph .row1 input { flex: 1; font-weight: 600; }
+.ph.done .row1 input { text-decoration: line-through; color: var(--muted); }
+.ph .dt { font-size: .8rem; color: var(--muted); display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 6px; } .ph .dt input { width: auto; padding: 3px 8px; font-size: .82rem; }
+.ph ul { margin: 8px 0 0; padding: 0; list-style: none; font-size: .86rem; }
+.ph li { display: flex; align-items: center; gap: 8px; padding: 2px 0; } .ph li label { display: flex; gap: 8px; align-items: center; cursor: pointer; flex: 1; min-width: 0; }
+.ph li input:checked + span { text-decoration: line-through; color: var(--muted); }
+.mini-btn { border: 1px dashed var(--accent-2); background: none; color: var(--accent-2); font-size: .74rem; border-radius: 8px; padding: 1px 8px; cursor: pointer; white-space: nowrap; }
+.mini-btn:hover { background: var(--accent-soft); } .mini-btn.solid { border-style: solid; border-color: transparent; background: var(--accent-soft); }
+.mini-btn.x { border-color: transparent; color: var(--muted); }
+.badge-now { font-size: .68rem; background: var(--gold-bright); color: #3a2e05; border-radius: 6px; padding: 0 6px; font-weight: 700; white-space: nowrap; }
+.badge-late { font-size: .68rem; background: var(--u1-soft); color: var(--u1); border-radius: 6px; padding: 0 6px; font-weight: 700; white-space: nowrap; }
+.suggest { margin-top: 6px; font-size: .82rem; background: var(--gold-soft); border-radius: 10px; padding: 6px 10px; display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+.tpl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .tpl button { border: 1px solid var(--line); background: var(--surface); border-radius: 14px; padding: 10px; cursor: pointer; text-align: left; font-size: .8rem; color: inherit; }
+.tpl button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); } .tpl b { display: block; font-size: .88rem; }
+.preview { font-size: .82rem; color: var(--muted); background: var(--sunk); border-radius: 12px; padding: 10px 12px; }
+.ptag { border: 0; background: color-mix(in srgb, var(--c) 13%, var(--surface)); color: var(--c); font-size: .74rem; font-weight: 600; border-radius: 6px; padding: 0 7px; cursor: pointer; font-family: inherit; }
+.ptag:hover { text-decoration: underline; }
 @media (max-width: 900px) {
   .mainnav { flex-direction: row; overflow-x: auto; scrollbar-width: none; gap: 4px; }
   .mainnav .nav-h { display: none; }
@@ -190,19 +309,19 @@ body.locked #login { display: grid; grid-template-columns: 1.05fr 1fr; }
 .adm-row .acts { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
 .pill.admin { background: var(--gold-soft); color: var(--gold-ink); } .pill.lock { background: var(--u1-soft); color: var(--u1); }
 
-.summary { background: linear-gradient(135deg, var(--hero-1), var(--hero-2)); color: var(--hero-ink); border-radius: 22px; padding: 20px 22px; display: grid; gap: 14px; box-shadow: var(--shadow); position: relative; overflow: hidden; }
-.summary::after { content: ""; position: absolute; right: -40px; top: -40px; width: 180px; height: 180px; border-radius: 50%; border: 2px solid rgba(244,196,48,.25); }
-.summary .eyebrow { color: var(--gold-bright); }
-.summary .sub { color: var(--hero-muted); }
+.summary { background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-radius: 22px; padding: 20px 22px; display: grid; gap: 14px; box-shadow: var(--shadow); position: relative; overflow: hidden; }
+.summary::after { content: none; }
+.summary .eyebrow { color: var(--gold-ink); }
+.summary .sub { color: var(--muted); }
 .sum-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 12px; }
 .sum-big { font-family: var(--font-display); font-size: 1.4rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-.sum-big small { color: var(--hero-muted); font-size: .9rem; font-weight: 500; font-family: var(--font-body); }
-.bar { height: 8px; background: rgba(255,255,255,.16); border-radius: 99px; overflow: hidden; display: flex; }
+.sum-big small { color: var(--muted); font-size: .9rem; font-weight: 500; font-family: var(--font-body); }
+.bar { height: 8px; background: var(--sunk); border-radius: 99px; overflow: hidden; display: flex; }
 .bar span { height: 100%; }
 .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-.stat { background: rgba(255,255,255,.07); border: 1px solid rgba(244,196,48,.28); border-radius: 12px; padding: 8px 12px; }
+.stat { background: var(--sunk); border: 1px solid transparent; border-radius: 12px; padding: 8px 12px; }
 .stat b { display: block; font-family: var(--font-display); font-size: 1.35rem; font-variant-numeric: tabular-nums; line-height: 1.3; }
-.stat span { font-size: .8rem; color: var(--hero-muted); }
+.stat span { font-size: .8rem; color: var(--muted); }
 @media (max-width: 520px) { .stats { grid-template-columns: repeat(2, 1fr); } }
 
 form.add { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; }
@@ -425,17 +544,17 @@ textarea.field { resize: vertical; min-height: 64px; }
     <div class="lg-foot">งานการเจ้าหน้าที่ ฝ่ายอำนวยการ สำนักปลัดเทศบาล · ใช้ภายในหน่วยงาน</div>
   </div>
   <div class="lg-main"><form class="lg-card" id="lgForm" autocomplete="off" novalidate>
-    <h3>เข้าสู่ระบบ</h3><p class="lg-subt">พิมพ์ชื่อ-นามสกุลของท่าน แล้วเลือกจากรายการ</p>
+    <h3>เข้าสู่ระบบ</h3><p class="lg-subt">พิมพ์ชื่อ-นามสกุลของท่าน แล้วเลือกจากรายการ · <b style="color:var(--accent)">ใช้รหัสผ่านเดียวกับระบบวันลา</b></p>
     <div class="lg-field lg-name"><label for="lgName">ชื่อผู้ใช้ (ชื่อ-นามสกุล)</label>
       <input class="field" id="lgName" placeholder="เช่น สมชาย ใจดี" role="combobox" aria-expanded="false" aria-controls="lgSug" lang="th">
       <div class="lg-sug" id="lgSug" role="listbox"></div></div>
     <div class="lg-field"><label for="lgPw">รหัสผ่าน</label>
-      <div class="pwwrap"><input class="field" id="lgPw" type="password" placeholder="รหัสผ่าน" autocomplete="current-password"><button type="button" class="eye" id="lgEye" aria-label="แสดงรหัสผ่าน"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+      <div class="pwwrap"><input class="field" id="lgPw" type="password" placeholder="รหัสผ่านระบบวันลา" autocomplete="current-password"><button type="button" class="eye" id="lgEye" aria-label="แสดงรหัสผ่าน"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
       <div class="caps" id="lgCaps"></div></div>
     <div class="lg-err" id="lgErr" role="alert"></div>
     <div class="lg-row"><label><input type="checkbox" id="lgRemember" checked> จำชื่อผู้ใช้ในเครื่องนี้</label><a href="#" id="lgForgot">ลืมรหัสผ่าน?</a></div>
     <button class="btn primary lg-btn" id="lgBtn" type="submit">เข้าสู่ระบบ</button>
-    <div class="lg-help">สำหรับเจ้าหน้าที่งานการเจ้าหน้าที่เท่านั้น ไม่ต้องใช้บัญชี Google<br>เข้าใช้ครั้งแรกใช้รหัสผ่านเริ่มต้นที่ผู้ดูแลระบบแจ้ง แล้วระบบจะให้ตั้งรหัสผ่านใหม่</div>
+    <div class="lg-help">สำหรับเจ้าหน้าที่งานการเจ้าหน้าที่เท่านั้น ไม่ต้องใช้บัญชี Google<br>รหัสเดียวเข้าได้ทั้งระบบนี้และระบบวันลา · ลืมรหัสผ่าน ติดต่อผู้ตรวจสอบระบบวันลา</div>
   </form></div>
 </section>
 <dialog id="pwDlg" aria-labelledby="pwTitle"><form id="pwForm" novalidate>
@@ -467,10 +586,15 @@ textarea.field { resize: vertical; min-height: 64px; }
 <div class="side-foot">งานการเจ้าหน้าที่ ฝ่ายอำนวยการ<br>สำนักปลัดเทศบาล · ใช้ภายในหน่วยงาน</div>
 </aside>
 <div class="main">
-<div class="topbar"><div class="topbar-in"><div><h2 id="sec-title">งาน</h2><span id="today"></span></div><div class="me" id="me"></div></div></div>
+<div class="topbar"><div class="topbar-in"><div><h2 id="sec-title">งาน</h2><span id="today"></span></div>
+  <div class="topr" id="topr"><button class="ib" type="button" id="bell" data-pop="bell" aria-haspopup="dialog" aria-label="รอดำเนินการ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="badge" id="bell-n" hidden></span></button>
+    <div class="me" id="me"></div><div id="pop"></div></div></div></div>
 <div class="wrap">
 
   <div class="notice" id="notice" hidden></div>
+
+  <div class="panel" id="home-panel" hidden></div>
+  <div class="panel" id="plan-panel" hidden></div>
 
   <div class="panel" id="task-panel">
    <div class="task-grid"><div class="task-main">
@@ -502,6 +626,7 @@ textarea.field { resize: vertical; min-height: 64px; }
     <main class="list" id="list"></main>
    </div>
    <aside class="task-side" aria-label="ปฏิทินกำหนดส่ง">
+     <section class="card inbox" id="inbox-card"></section>
      <section class="card" id="cal-card"></section>
      <section class="card"><h3 id="up-title">ใกล้ครบกำหนด</h3><div class="up-list" id="up-list"></div></section>
    </aside></div>
@@ -603,6 +728,8 @@ textarea.field { resize: vertical; min-height: 64px; }
 
 <div class="shade" id="shade" hidden></div>
 <aside class="sheet" id="sheet" hidden aria-label="รายละเอียด"></aside>
+<div id="player"></div>
+<div id="toast" role="status" aria-live="polite"></div>
 <div id="print" aria-hidden="true"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -734,11 +861,28 @@ const MOCK = (() => {
     office: "สำนักงานเทศบาลเมืองอุทัยธานี", address: "ถนนศรีอุทัย อน ๖๑๐๐๐", year: String(new Date().getFullYear() + 543), lastNo: 74 };
   const ups = {}, blobs = {};
   const cp = o => JSON.parse(JSON.stringify(o));
-  const tbl = k => ({ doc: docRows, req: reqRows, staff: staffRows, memo: memoRows }[k] || rows);
+  /* แผนงานตัวอย่าง (ชื่อสมมติ) · s2 เป็นงานที่ส่งมาจากแผนงาน */
+  let planRows = [
+    { id: "p1", title: "รับสมัครพนักงานจ้างทั่วไป (ตัวอย่าง)", kind: "สรรหา", owner: "สมศรี", color: "1", note: "", log: [], createdAt: D(-20), updatedAt: iso(-1, 9), updatedBy: "สมศรี",
+      phases: [{ id: "a1", n: "ประกาศรับสมัคร", s: D(-12), e: D(-12), done: true, todo: [] },
+        { id: "a2", n: "รับสมัคร", s: D(-4), e: D(4), done: false, todo: [{ id: "x1", t: "จัดโต๊ะรับสมัคร", done: true, task: "" }, { id: "x2", t: "สรุปยอดผู้สมัครรายวัน", done: false, task: "" }] },
+        { id: "a3", n: "ตรวจคุณสมบัติ", s: D(5), e: D(19), done: false, todo: [{ id: "x3", t: "ตั้งกรรมการตรวจคุณสมบัติ", done: false, task: "" }] },
+        { id: "a4", n: "ประกาศรายชื่อผู้มีสิทธิ์สอบ", s: D(20), e: D(20), done: false, todo: [] },
+        { id: "a5", n: "สอบ", s: D(27), e: D(28), done: false, todo: [] }] },
+    { id: "p2", title: "ประเมินผลการปฏิบัติงาน รอบ 1 (ตัวอย่าง)", kind: "ประเมินผล", owner: "วิชัย", color: "2", note: "", log: [], createdAt: D(-10), updatedAt: iso(-1, 9), updatedBy: "วิชัย",
+      phases: [{ id: "b1", n: "แจ้งเวียนแบบประเมิน", s: D(-6), e: D(-2), done: false, todo: [{ id: "y1", t: "รวบรวมแบบประเมินจากทุกกอง", done: false, task: "s2" }] },
+        { id: "b2", n: "กลั่นกรองผล", s: D(6), e: D(10), done: false, todo: [] },
+        { id: "b3", n: "ประกาศผล", s: D(14), e: D(14), done: false, todo: [] }] }
+  ];
+  rows[1].link = { p: "p2", ph: "b1", td: "y1" };
+  const tbl = k => ({ doc: docRows, req: reqRows, staff: staffRows, memo: memoRows, plan: planRows }[k] || rows);
   function save(k, t, base, by) { const a = tbl(k), i = a.findIndex(r => r.id === t.id); t.files = i >= 0 ? a[i].files : []; t.updatedAt = new Date().toISOString(); t.updatedBy = by; if (i >= 0) a[i] = cp(t); else a.push(cp(t)); return { ok: true, task: cp(t) }; }
   return {
     getConfig: () => ({ email: "", maxFileMb: 200 }),
-    listAll: () => ({ tasks: cp(rows), docs: cp(docRows), staff: cp(staffRows), reqs: cp(reqRows), settings: cp(mockSettings), memos: cp(memoRows), memoSettings: cp(memoSet) }),
+    listAll: () => ({ tasks: cp(rows), docs: cp(docRows), staff: cp(staffRows), reqs: cp(reqRows), settings: cp(mockSettings), memos: cp(memoRows), memoSettings: cp(memoSet), plans: cp(planRows) }),
+    savePlan: (p, b, by) => { const r = save("plan", p, b, by), also = []; (p.phases || []).forEach(ph => (ph.todo || []).forEach(td => { const t = td.task && rows.find(x => x.id === td.task); if (t && t.link && t.link.p === p.id && (t.status === "done") !== !!td.done) { t.status = td.done ? "done" : "todo"; t.doneAt = td.done ? T : ""; t.updatedAt = new Date().toISOString(); also.push({ k: "task", rec: cp(t) }); } })); if (also.length) r.also = also; return r; },
+    deletePlan: id => { planRows = planRows.filter(r => r.id !== id); return { ok: true }; },
+    inbox: () => ({ leaveOk: true, checker: true, cancels: 1, leaves: [{ no: "ต1", name: "นางสาวตัวอย่าง ใจดี", t: "ลาป่วย", from: D(-1), to: D(0), d: 2, subAt: iso(0, 8), late: 0 }, { no: "ต2", name: "นายสมมติ ทดสอบ", t: "ลาพักผ่อน", from: D(7), to: D(9), d: 3, subAt: iso(0, 9), late: 0 }] }),
     issueMemoNo: (rec, by) => { const at = new Date().toISOString(), y = String(+(rec.memoDate || at).slice(0, 4) + 543); const used = Math.max(y === memoSet.year ? memoSet.lastNo : 0, ...memoRows.filter(r => r.year === y).map(r => +r.no)); if (y === memoSet.year) memoSet.lastNo = used + 1; const o = Object.assign({}, rec, { id: "m" + Date.now(), no: String(used + 1), year: y, status: rec.status || "reserved", cancelReason: "", files: [], log: [{ at, text: "ออกเลขที่ " + (used + 1) + "/" + y, by }], createdAt: at, createdBy: by, updatedAt: at, updatedBy: by }); delete o._new; delete o._other; memoRows.push(o); return cp(o); },
     saveMemo: (t, b, by) => save("memo", t, b, by),
     libList: id => { const L = window.LIBM || (window.LIBM = { "": [{ id: "f1", name: "01 ระเบียบ กฎหมาย", folder: true, count: 2, mode: "rw" }, { id: "f2", name: "02 แบบฟอร์ม", folder: true, count: 1, mode: "ro" }, { id: "x1", name: "แผนอัตรากำลัง 3 ปี.pdf", folder: false, size: 2400000, mime: "application/pdf", mtime: "2026-11-20T10:00:00Z", mode: "rw", by: "ตัวอย่าง" }], f1: [{ id: "x2", name: "ระเบียบค่าใช้จ่ายเดินทาง 2569.pdf", folder: false, size: 830000, mime: "application/pdf", mtime: "2026-11-25T10:00:00Z", mode: "rw" }], f2: [{ id: "x3", name: "แบบคำสั่งให้ไปราชการ.docx", folder: false, size: 41000, mime: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", mtime: "2026-12-02T10:00:00Z", mode: "ro" }] }); const top = !id; const fo = top ? { id: "", mode: "rw", crumbs: [{ id: "", name: "คลังเอกสาร" }] } : { id, mode: id === "f2" ? "ro" : "rw", crumbs: [{ id: "", name: "คลังเอกสาร" }, { id, name: L[""].find(x => x.id === id).name }] }; return { ready: true, owner: true, folder: fo, items: cp(L[id] || []), tops: top ? ["01 ระเบียบ กฎหมาย", "02 แบบฟอร์ม"] : null, modes: { "02 แบบฟอร์ม": "ro" } }; },
@@ -759,7 +903,7 @@ const MOCK = (() => {
     issueCertNo: (id, date, by) => { const r = reqRows.find(x => x.id === id); mockSettings.lastNo++; Object.assign(r, { certNo: String(mockSettings.lastNo), certYear: mockSettings.year, certDate: date, status: "issued" }); r.log.push({ at: new Date().toISOString(), text: "ออกเลขที่หนังสือรับรอง " + r.certNo + "/" + r.certYear, by }); return cp(r); },
     getStructure: () => window.STRUCT_TEST || [],
     importStaff: (list, by) => { let added = 0, updated = 0; list.forEach(x => { const p = staffRows.find(s => s.name === x.name); if (p) { Object.assign(p, x); updated++; } else { staffRows.push(Object.assign({ id: "s" + Math.random().toString(36).slice(2, 8), section: "", startDate: "", note: "", active: "yes" }, x)); added++; } }); return { added, updated, inactive: 0, staff: cp(staffRows) }; },
-    saveTask: (t, b, by) => save("task", t, b, by),
+    saveTask: (t, b, by) => { const r = save("task", t, b, by), L = t.link; if (L && L.p) { const p = planRows.find(x => x.id === L.p), ph = p && p.phases.find(x => x.id === L.ph), td = ph && ph.todo.find(x => x.id === L.td); if (td && td.task === t.id && !!td.done !== (t.status === "done")) { td.done = t.status === "done"; p.updatedAt = new Date().toISOString(); r.also = [{ k: "plan", rec: cp(p) }]; } } return r; },
     saveDoc: (t, b, by) => save("doc", t, b, by),
     deleteTask: id => { rows = rows.filter(r => r.id !== id); return { ok: true }; },
     deleteDoc: id => { docRows = docRows.filter(r => r.id !== id); return { ok: true }; },
@@ -780,7 +924,9 @@ let docKind = "", docQ = "", showRevoked = false, queue = [];
 let me = "", isAdmin = false, section = "tasks";
 let staff = [], reqs = [], settings = null;
 let memos = [], memoSettings = null, memoQ = "", memoView = "", memoYear = "", memoCancel = null;
-try { const s0 = localStorage.getItem("hr-section"); section = ["docs", "req", "staff", "memo", "lib", "admin"].indexOf(s0) >= 0 ? s0 : "tasks"; } catch (e) {}
+let plans = [], inboxData = null, popOpen = "", leaveTok = "", authSrc = "";
+section = "home";
+try { const s0 = localStorage.getItem("hr-section"); section = ["home", "tasks", "plan", "docs", "req", "staff", "memo", "lib", "admin"].indexOf(s0) >= 0 ? s0 : "home"; } catch (e) {}
 
 function notice(msg) {
   const n = document.getElementById("notice"); n.textContent = msg || ""; n.hidden = !msg;
@@ -789,7 +935,7 @@ function notice(msg) {
   if (sh && !sh.hidden && sh.querySelector(".sheet-foot")) { if (msg) sheetErr(msg); else { const e = document.getElementById("sheet-err"); if (e) e.remove(); } }
 }
 function errMsg(e) { return (e && e.message) ? e.message : "ติดต่อ Google ไม่สำเร็จ ลองใหม่อีกครั้ง"; }
-const arrOf = k => ({ doc: docs, req: reqs, staff: staff, memo: memos }[k] || tasks);
+const arrOf = k => ({ doc: docs, req: reqs, staff: staff, memo: memos, plan: plans }[k] || tasks);
 const findR = (k, id) => arrOf(k).find(t => t.id === id);
 const findT = id => findR("task", id);
 const findD = id => findR("doc", id);
@@ -800,6 +946,7 @@ function dropR(k, id) {
   else if (k === "req") reqs = reqs.filter(x => x.id !== id);
   else if (k === "staff") staff = staff.filter(x => x.id !== id);
   else if (k === "memo") memos = memos.filter(x => x.id !== id);
+  else if (k === "plan") plans = plans.filter(x => x.id !== id);
   else tasks = tasks.filter(x => x.id !== id);
 }
 function newId(p) { return (p || "t") + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
@@ -807,13 +954,47 @@ const docsOfTask = t => (t.docs || []).map(findD).filter(Boolean);
 const tasksUsingDoc = id => tasks.filter(t => (t.docs || []).indexOf(id) >= 0);
 
 /* ชื่อผู้ใช้มาจากการเข้าสู่ระบบ (เซิร์ฟเวอร์บันทึกชื่อจาก session เอง หน้าเว็บเปลี่ยนชื่อไม่ได้) */
-function renderMe() {
-  document.getElementById("me").innerHTML = me ? `<span class="avatar" aria-hidden="true">${esc(normName(me).slice(0, 1))}</span><span>คุณ <b>${esc(me)}</b></span>` +
-    (LIVE ? ` <button class="btn ghost sm" id="me-pw" type="button">เปลี่ยนรหัสผ่าน</button> <button class="btn ghost sm" id="me-out" type="button">ออกจากระบบ</button>` : "") : "";
+/* ชิปผู้ใช้แบบเดียวกับระบบวันลา + เมนูบัญชี */
+function avatarSVG() {
+  return `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="#fffaf0" stroke="#c9a43a" stroke-width="2"/><circle cx="32" cy="32" r="26.5" fill="none" stroke="#c9a43a" stroke-width="1" stroke-dasharray="2 2.6"/><g fill="none" stroke="#1b5e20" stroke-width="3" stroke-linecap="round"><circle cx="32" cy="26" r="7.5"/><path d="M19.5 46c2.2-7 6.8-10.5 12.5-10.5S42.3 39 44.5 46"/></g></svg>`;
 }
-document.getElementById("me").addEventListener("click", e => {
-  if (e.target.id === "me-pw") openPw(false);
-  if (e.target.id === "me-out") logout();
+function renderMe() {
+  $id("me").innerHTML = me ? `<button type="button" class="uchip${popOpen === "acct" ? " on" : ""}" data-pop="acct" aria-haspopup="menu" aria-expanded="${popOpen === "acct"}"><span class="av">${avatarSVG()}</span><span><b>${esc(me)}</b><small>${isAdmin ? "ผู้ดูแลระบบ" : "งานการเจ้าหน้าที่"}</small></span><span class="car">▾</span></button>` : "";
+  $id("bell").hidden = !me;
+  renderPop();
+}
+function renderPop() {
+  const P = $id("pop");
+  $id("bell").classList.toggle("on", popOpen === "bell");
+  if (popOpen === "acct" && me) P.innerHTML = `<div class="pp acct" role="menu"><div class="who2"><b>${esc(me)}</b>${isAdmin ? "ผู้ดูแลระบบ · " : ""}${authSrc === "leave" ? "ใช้รหัสเดียวกับระบบวันลา" : "งานการเจ้าหน้าที่"}</div>
+      ${LIVE ? `<button type="button" data-acct="pw">🔑 เปลี่ยนรหัสผ่าน${authSrc === "leave" ? " (ทั้งสองระบบ)" : ""}</button>` : ""}
+      <a href="${LEAVE_URL}" target="_blank" rel="noopener" data-leave>🗓 ไประบบวันลา ↗</a>
+      ${LIVE ? `<button type="button" class="out" data-acct="out">⎋ ออกจากระบบ</button>` : ""}</div>`;
+  else if (popOpen === "bell" && me) P.innerHTML = `<div class="pp bell" role="dialog" aria-label="รอดำเนินการ"><h3>รอดำเนินการ</h3>${inboxHTML(0)}</div>`;
+  else P.innerHTML = "";
+}
+document.getElementById("topr").addEventListener("click", e => {
+  const p = e.target.closest("[data-pop]");
+  if (p) { popOpen = popOpen === p.dataset.pop ? "" : p.dataset.pop; renderMe(); return; }
+  const a = e.target.closest("[data-acct]");
+  if (a) { popOpen = ""; renderMe(); if (a.dataset.acct === "pw") openPw(false); else logout(); }
+});
+document.addEventListener("click", e => {
+  if (!e.target.isConnected) return;   // ปุ่มที่เพิ่งถูกวาดใหม่ (เช่น ชิปผู้ใช้) ไม่ใช่การคลิกข้างนอก
+  if (popOpen && !e.target.closest("#topr")) { popOpen = ""; renderMe(); }
+  else if (popOpen && e.target.closest("#pop [data-go], #pop [data-plan], #pop [data-leave]")) { setTimeout(() => { popOpen = ""; renderMe(); }, 0); }
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && popOpen) { popOpen = ""; renderMe(); } });
+function toast(msg) { const t = $id("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 2800); }
+
+/* เปิดระบบวันลาโดยไม่ต้องเข้าใหม่: ระบบวันลาเก็บ token ใน sessionStorage คีย์ leave.token (เว็บโดเมนเดียวกัน)
+   แท็บที่เปิดด้วย window.open จะได้สำเนา sessionStorage ของแท็บนี้ จึงเข้าได้ทันที (ถ้าหมดอายุ ระบบวันลาจะขอรหัสเดิม) */
+document.addEventListener("click", e => {
+  const a = e.target.closest("a[data-leave]"); if (!a || !leaveTok) return;
+  e.preventDefault();
+  try { sessionStorage.setItem("leave.token", leaveTok); } catch (x) {}
+  const w = window.open(LEAVE_URL, "_blank");
+  if (w) { try { w.opener = null; } catch (x) {} } else location.href = LEAVE_URL;
 });
 
 /* ---------- เข้าสู่ระบบ (ตรวจรหัสผ่านที่เซิร์ฟเวอร์ เก็บแบบ hash + salt) ---------- */
@@ -865,7 +1046,8 @@ $id("lgForm").onsubmit = async e => {
   enterApp(r);
 };
 function enterApp(info) {
-  me = info.name; isAdmin = !!info.admin;
+  me = info.name; isAdmin = !!info.admin; authSrc = info.src || ""; leaveTok = info.leaveToken || "";
+  if (leaveTok) { try { sessionStorage.setItem("leave.token", leaveTok); } catch (x) {} }
   document.body.classList.remove("locked"); $id("lgPw").value = ""; $id("lgCaps").textContent = "";
   renderMe();
   if (info.mustChange) { openPw(true); return; }
@@ -878,7 +1060,8 @@ function showLogin(msg) {
   $id("lgErr").textContent = msg || "";
   ($id("lgName").value ? $id("lgPw") : $id("lgName")).focus();
 }
-function clearData() { tasks = []; docs = []; staff = []; reqs = []; memos = []; settings = null; memoSettings = null; me = ""; isAdmin = false; admUsers = null; admTemp = null; $id("adm-temp").innerHTML = ""; $id("adm-list").innerHTML = ""; }
+function clearData() { tasks = []; docs = []; staff = []; reqs = []; memos = []; plans = []; inboxData = null; popOpen = ""; closePlan(true); settings = null; memoSettings = null; me = ""; isAdmin = false; admUsers = null; admTemp = null; $id("adm-temp").innerHTML = ""; $id("adm-list").innerHTML = "";
+  leaveTok = ""; authSrc = ""; try { sessionStorage.removeItem("leave.token"); } catch (x) {} }
 function sessionExpired() {
   if (!TOKEN) return;
   TOKEN = null; tokStore.set(null); closeEditor && closeEditor(); clearData(); renderMe();
@@ -906,7 +1089,8 @@ $id("pwForm").onsubmit = async e => {
   const o = $id("pwOld").value, n = $id("pwNew").value, n2 = $id("pwNew2").value, er = $id("pwErr");
   const weak = /^(.)\1+$/.test(n) || "0123456789012345678".includes(n) || "9876543210987654321".includes(n);
   let msg = "";
-  if (!o) msg = "กรอกรหัสผ่านปัจจุบัน"; else if (n.length < 8) msg = "รหัสผ่านใหม่ต้องมีอย่างน้อย 8 ตัว"; else if (weak) msg = "รหัสผ่านง่ายเกินไป (ตัวซ้ำหรือเลขเรียงกัน)";
+  const min = authSrc === "leave" ? 6 : 8;   // รหัสระบบวันลา: อย่างน้อย 6 ตัว (กติกาของระบบวันลา)
+  if (!o) msg = "กรอกรหัสผ่านปัจจุบัน"; else if (n.length < min) msg = `รหัสผ่านใหม่ต้องมีอย่างน้อย ${min} ตัว`; else if (weak) msg = "รหัสผ่านง่ายเกินไป (ตัวซ้ำหรือเลขเรียงกัน)";
   else if (n !== n2) msg = "ยืนยันรหัสผ่านไม่ตรงกัน"; else if (n === o) msg = "รหัสผ่านใหม่ต้องไม่ซ้ำรหัสเดิม";
   if (msg) { er.textContent = msg; return; }
   er.textContent = "กำลังบันทึก…"; $id("pwOk").disabled = true;
@@ -921,7 +1105,8 @@ $id("pwForm").onsubmit = async e => {
 async function load(quiet) {
   try {
     const r = await call("listAll");
-    tasks = r.tasks || []; docs = r.docs || []; staff = r.staff || []; reqs = r.reqs || []; settings = r.settings || settings; memos = r.memos || []; memoSettings = r.memoSettings || memoSettings; loaded = true; setToday();
+    tasks = r.tasks || []; docs = r.docs || []; staff = r.staff || []; reqs = r.reqs || []; settings = r.settings || settings; memos = r.memos || []; memoSettings = r.memoSettings || memoSettings; plans = r.plans || []; loaded = true; setToday();
+    loadInbox();
     if (!quiet && LIVE) notice("");
     render();
   } catch (e) { loaded = true; notice("โหลดข้อมูลไม่สำเร็จ: " + errMsg(e)); render(); }
@@ -932,13 +1117,13 @@ async function saveRec(k, t) {
   const base = old ? old.updatedAt : "";
   putR(k, t); render();
   try {
-    const res = await call({ doc: "saveDoc", req: "saveReq", staff: "saveStaff", memo: "saveMemo" }[k] || "saveTask", t, base, me);
+    const res = await call({ doc: "saveDoc", req: "saveReq", staff: "saveStaff", memo: "saveMemo", plan: "savePlan" }[k] || "saveTask", t, base, me);
     if (res.conflict) {
       putR(k, res.task); render();
       notice(`"${res.task.title || res.task.name}" ถูกแก้โดย ${res.task.updatedBy || "คนอื่น"} ก่อนหน้าคุณ ระบบโหลดฉบับล่าสุดมาให้แล้ว กรุณาแก้อีกครั้ง`);
       return null;
     }
-    putR(k, res.task); render(); return res.task;
+    putR(k, res.task); (res.also || []).forEach(a => putR(a.k, a.rec)); render(); return res.task;
   } catch (e) {
     if (old) putR(k, old); else dropR(k, t.id);
     render(); notice("บันทึกไม่สำเร็จ: " + errMsg(e)); return null;
@@ -1065,9 +1250,11 @@ async function downloadZip(metas, zipName, onPct) {
 }
 
 /* ---------- เปลี่ยนส่วน งาน / ระเบียบ-เอกสาร ---------- */
-const SEC_NAME = { tasks: "งาน", docs: "ระเบียบ/เอกสาร", req: "คำร้อง", staff: "บุคลากร", memo: "เลขบันทึก", lib: "คลังเอกสาร", admin: "ผู้ดูแลระบบ" };
+const SEC_NAME = { home: "ภาพรวม", tasks: "งาน", plan: "ปฏิทินแผนงาน", docs: "ระเบียบ/เอกสาร", req: "คำร้อง", staff: "บุคลากร", memo: "เลขบันทึก", lib: "คลังเอกสาร", admin: "ผู้ดูแลระบบ" };
 const ic = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const NAV_IC = {
+  home: ic('<rect x="3" y="3" width="7" height="8" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="15" width="7" height="6" rx="2"/>'),
+  plan: ic('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18M7 14h6M7 17h10"/>'),
   tasks: ic('<rect x="4" y="4" width="16" height="17" rx="3"/><path d="M9 3h6v3H9zM8 12l2 2 4-4M8 17h8"/>'),
   docs: ic('<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>'),
   req: ic('<path d="M4 6h16v10H8l-4 4z"/><path d="M8 10h8M8 13h5"/>'),
@@ -1083,13 +1270,16 @@ function render() {
   const reqN = reqs.filter(r => r.status !== "delivered" && r.status !== "rejected").length;
   const staffN = staff.filter(s => s.active !== "no").length;
   const memoN = memos.filter(m => memoSt(m) === "reserved").length || "";
-  if (section === "admin" && !isAdmin) section = "tasks";
-  const nb = (id, n) => `<button role="tab" data-sec="${id}" aria-selected="${section === id}">${NAV_IC[id]}<span>${SEC_NAME[id]}</span><span class="n">${loaded && n !== undefined ? n : ""}</span></button>`;
+  if (section === "admin" && !isAdmin) section = "home";
+  const nb = (id, n, cls) => `<button role="tab" data-sec="${id}" aria-selected="${section === id}">${NAV_IC[id]}<span>${SEC_NAME[id]}</span><span class="n${cls ? " " + cls : ""}">${loaded && n !== undefined ? n : ""}</span></button>`;
+  const planN = plans.filter(p => !planDone(p)).length || "";
   document.getElementById("mainnav").innerHTML = `<div class="nav-h">เมนู</div>` +
-    nb("tasks", openN) + nb("docs", docN) + nb("req", reqN) + nb("staff", staffN) + nb("memo", memoN) + nb("lib") +
+    nb("home") + nb("tasks", openN) + nb("plan", planN) + nb("docs", docN) + nb("req", reqN) + nb("staff", staffN) + nb("memo", memoN) + nb("lib") +
     (isAdmin ? `<div class="nav-h">ผู้ดูแล</div>` + nb("admin") : "") +
-    `<a class="navlink" href="${LEAVE_URL}" target="_blank" rel="noopener" title="เปิดระบบวันลาในแท็บใหม่">${NAV_IC.leave}<span>ระบบวันลา</span><span class="ext">↗</span></a>`;
+    `<a class="navlink" href="${LEAVE_URL}" target="_blank" rel="noopener" data-leave title="เปิดระบบวันลาในแท็บใหม่ ไม่ต้องเข้าสู่ระบบซ้ำ"><span style="display:flex;gap:10px;align-items:center">${NAV_IC.leave}<b>ระบบวันลา</b><span class="ext">↗</span></span><small>รหัสเดียวกับระบบนี้ · เปิดแล้วเข้าได้เลย</small><span class="go">เปิดระบบวันลา</span></a>`;
   document.getElementById("sec-title").textContent = SEC_NAME[section] || "";
+  $id("home-panel").hidden = section !== "home";
+  $id("plan-panel").hidden = section !== "plan";
   document.getElementById("admin-panel").hidden = section !== "admin";
   document.getElementById("task-panel").hidden = section !== "tasks";
   document.getElementById("doc-panel").hidden = section !== "docs";
@@ -1098,12 +1288,16 @@ function render() {
   document.getElementById("memo-panel").hidden = section !== "memo";
   document.getElementById("lib-panel").hidden = section !== "lib";
   if (section === "tasks") renderTasks();
+  else if (section === "home") renderHome();
+  else if (section === "plan") renderPlans();
   else if (section === "docs") renderDocs();
   else if (section === "req") renderReqs();
   else if (section === "memo") renderMemos();
   else if (section === "lib") { if (!lib && !libBusy) libLoad(""); else renderLib(); }
   else if (section === "admin") { if (!admUsers && !admBusy) admLoad(); else renderAdmin(); }
   else renderStaff();
+  renderInboxBits();
+  if (pOpen && pOpen !== "new" && !pSaving && pDraft) { const cur = plans.find(x => x.id === pOpen); if (!cur) closePlan(); else if (cur.updatedAt !== pDraft.updatedAt) { pDraft = clone(cur); renderPlanDrawer(); } }
 }
 document.getElementById("mainnav").addEventListener("click", e => {
   const b = e.target.closest("[data-sec]"); if (!b) return;
@@ -1134,19 +1328,21 @@ function renderAdmin() {
     <div class="pw" id="adm-pw">${esc(admTemp.pw)}</div><div style="display:flex;gap:8px"><button class="btn sm" type="button" id="adm-copy">คัดลอก</button><button class="btn sm ghost" type="button" id="adm-hide">ซ่อน (จดแล้ว)</button></div></div>` : "";
   const L = $id("adm-list");
   if (!admUsers) { L.innerHTML = `<div class="empty">${admBusy ? "กำลังโหลดรายชื่อผู้ใช้…" : ""}</div>`; return; }
+  const lvNote = admUsers.some(u => u.leave) ? `<div class="notice" style="margin-bottom:10px">ผู้ที่มีป้าย <b>รหัสจากระบบวันลา</b> ใช้ชื่อและรหัสผ่านเดียวกับระบบวันลา · ลืมรหัส/ถูกล็อก ให้รีเซ็ตที่ระบบวันลา (เมนูผู้ตรวจสอบ) · ที่นี่กำหนดเฉพาะว่าใครเข้าแอปนี้ได้และใครเป็นผู้ดูแล</div>` : "";
   const dis = admBusy ? " disabled" : "";
   L.innerHTML = admUsers.map(u => {
     const pills = (u.admin ? `<span class="pill admin">ผู้ดูแลระบบ</span>` : "") + (u.disabled ? `<span class="pill revoked">ปิดการใช้งาน</span>` : "") +
       (u.locked ? `<span class="pill lock">ล็อกอยู่ ${u.lockMin} นาที</span>` : "") + (!u.disabled && u.mustChange ? `<span class="pill todo">รอตั้งรหัสใหม่</span>` : "") +
-      (!u.disabled && !u.hasPw ? `<span class="pill todo">ยังไม่มีรหัส</span>` : "");
+      (u.leave ? `<span class="pill doing">รหัสจากระบบวันลา</span>` : (!u.disabled && !u.hasPw ? `<span class="pill todo">ยังไม่มีรหัส</span>` : ""));
     const acts = u.disabled
       ? `<button class="btn sm" data-adm="enable" data-id="${u.id}"${dis}>เปิดใช้งาน</button>`
-      : (u.self ? "" : `<button class="btn sm" data-adm="reset" data-id="${u.id}"${dis}>รีเซ็ตรหัส</button>`) +
+      : (u.self || u.leave ? "" : `<button class="btn sm" data-adm="reset" data-id="${u.id}"${dis}>รีเซ็ตรหัส</button>`) +
         (u.locked || u.fails ? `<button class="btn sm" data-adm="unlock" data-id="${u.id}"${dis}>ปลดล็อก</button>` : "") +
         `<button class="btn sm" data-adm="${u.admin ? "unadmin" : "admin"}" data-id="${u.id}"${dis}>${u.admin ? "ถอนสิทธิ์ผู้ดูแล" : "ให้สิทธิ์ผู้ดูแล"}</button>` +
         (u.self ? "" : `<button class="btn sm danger" data-adm="disable" data-id="${u.id}"${dis}>ปิดการใช้งาน</button>`);
     return `<div class="adm-row${u.disabled ? " off" : ""}"><div><b>${esc(u.name)}</b>${u.self ? ` <span class="sub">(ท่าน)</span>` : ""}<div class="meta">${pills}</div></div><div class="acts">${acts}</div></div>`;
   }).join("");
+  if (lvNote) L.insertAdjacentHTML("afterbegin", lvNote);
 }
 $id("adm-list").addEventListener("click", e => {
   const b = e.target.closest("[data-adm]"); if (!b || admBusy) return;
@@ -1246,10 +1442,10 @@ function renderTasks() {
     document.getElementById("sum-left").textContent = open.length ? `เหลืออีก ${open.length} งาน` : (denom ? "ทำครบทุกงานแล้ว" : "");
   }
   const w = n => denom ? (n / denom * 100) + "%" : "0";
-  document.getElementById("bar").innerHTML = `<span style="width:${w(doneToday.length)};background:var(--gold-bright)"></span><span style="width:${w(doing.length)};background:#a5d6a7;opacity:.6"></span>`;
+  document.getElementById("bar").innerHTML = `<span style="width:${w(doneToday.length)};background:var(--accent-2)"></span><span style="width:${w(doing.length)};background:var(--gold-bright);opacity:.7"></span>`;
   document.getElementById("stats").innerHTML = [
     [open.filter(t => t.status === "todo").length, "ยังไม่เริ่ม"], [doing.length, "กำลังดำเนินการ"],
-    [doneToday.length, "เสร็จวันนี้"], [late.length, "เลยกำหนด", late.length ? "var(--hero-late)" : ""]
+    [doneToday.length, "เสร็จวันนี้"], [late.length, "เลยกำหนด", late.length ? "var(--red)" : ""]
   ].map(([n, l, c]) => `<div class="stat"><b style="${c ? "color:" + c : ""}">${n}</b><span>${l}</span></div>`).join("");
 
   const counts = { today: open.length, doing: doing.length, due: open.filter(t => t.due).length, done: all.filter(isDone).length };
@@ -1310,6 +1506,7 @@ function card(t) {
         ${view !== "today" && view !== "doing" ? `<span style="color:var(${L.c})">${L.name}</span>` : ""}
         ${d ? `<span class="${d.cls}">${d.text}</span>` : ""}
         ${t.category ? `<span class="tag">${esc(t.category)}</span>` : ""}
+        ${(L2 => L2 ? `<button type="button" class="ptag" data-ptag="${esc(L2.p.id)}" style="--c:var(${PC(L2.p)})" title="เปิดแผนงาน">🗂 ${esc(short(L2.p.title, 30))} › ${esc(L2.ph.n)}</button>` : "")(linkOf(t))}
         ${t.assignedBy ? `<span>สั่งโดย ${esc(t.assignedBy)}</span>` : ""}
         ${nf ? `<span>${CLIP} ${nf} ไฟล์</span>` : ""}
         ${nd ? `<span>อ้างอิง ${nd} เอกสาร</span>` : ""}
@@ -1351,6 +1548,306 @@ document.getElementById("add-form").addEventListener("submit", async e => {
   if (view === "done") view = "today";
   await saveRec("task", t);
 });
+
+/* ---------- ปฏิทินแผนงาน (11 ธ.ค. 69) ----------
+   แผนงาน = หลายขั้นตอน แต่ละขั้นมีช่วงวัน (เส้นบนปฏิทิน) และรายการที่ต้องทำ
+   รายการ "→ ส่งไปเป็นงาน" สร้างงานในเมนูงาน (link) · ติ๊กเสร็จฝั่งใด อีกฝั่งเปลี่ยนตาม (เซิร์ฟเวอร์ทำให้ในล็อกเดียวกัน) */
+const PC = p => `--pc${/^(10|[1-9])$/.test(String(p && p.color)) ? p.color : 1}`;
+const thR = (s, e) => s === e ? thShort(s) : `${thShort(s)} – ${thShort(e)}`;
+const pdiff = (a, b) => Math.round((new Date(b + "T00:00:00") - new Date(a + "T00:00:00")) / 864e5);
+const allPhases = () => plans.flatMap(p => (p.phases || []).map((ph, i) => Object.assign({}, ph, { p, i })));
+const lateSteps = () => allPhases().filter(ph => !ph.done && ph.e < TODAY);
+const curPhase = p => (p.phases || []).find(ph => ph.s <= TODAY && ph.e >= TODAY && !ph.done) || (p.phases || []).find(ph => !ph.done && ph.s > TODAY) || (p.phases || []).find(ph => !ph.done);
+const planPct = p => (p.phases || []).length ? Math.round(p.phases.filter(x => x.done).length / p.phases.length * 100) : 0;
+const planDone = p => (p.phases || []).length && p.phases.every(x => x.done);
+const short = (s, n) => s.length > n ? s.slice(0, n) + "…" : s;
+let pMonth = "", pFocus = "", pHideDone = true, pOpen = "", pDraft = null, pNewTpl = "recruit", pSaving = false;
+try { pHideDone = localStorage.getItem("hr-plan-hide") !== "0"; } catch (e) {}
+
+function weeksOf(m) {
+  const [y, mo] = m.split("-").map(Number), first = new Date(y, mo - 1, 1);
+  let s = addDays(ymd(first), -((first.getDay() + 6) % 7)); const out = [];
+  do { out.push(s); s = addDays(s, 7); } while (s.slice(0, 7) <= m && out.length < 6);
+  return out;
+}
+function weekHTML(ws, m, maxLanes, mini) {
+  const we = addDays(ws, 6), days = Array.from({ length: 7 }, (_, i) => addDays(ws, i));
+  const segs = allPhases().filter(ph => ph.s <= we && ph.e >= ws && !(pHideDone && ph.done) && !(pHideDone && planDone(ph.p))).map(ph => {
+    const s = ph.s < ws ? ws : ph.s, e = ph.e > we ? we : ph.e;
+    return { ph, c0: pdiff(ws, s), c1: pdiff(ws, e), cl: ph.s < ws, cr: ph.e > we };
+  }).sort((a, b) => a.c0 - b.c0 || (b.c1 - b.c0) - (a.c1 - a.c0));
+  /* แผนเดียวกันอยู่บรรทัดเดียวกัน (ขั้นตอนต่อกันเป็นเส้นเดียว) ถ้าขั้นตอนในแผนซ้อนวันกันจึงใช้บรรทัดย่อยเพิ่ม */
+  const groups = [], byPlan = {};
+  segs.forEach(g => { let G = byPlan[g.ph.p.id]; if (!G) { G = byPlan[g.ph.p.id] = { list: [] }; groups.push(G); } G.list.push(g); });
+  const used = [], extra = Array(7).fill(0);
+  const free = (L, a, b) => { for (let i = a; i <= b; i++) if (used[L] && used[L][i]) return false; return true; };
+  groups.forEach(G => {
+    const sub = []; G.list.forEach(g => { let k = sub.findIndex(end => end < g.c0); if (k < 0) { k = sub.length; sub.push(-1); } sub[k] = g.c1; g.sub = k; });
+    const a = Math.min(...G.list.map(g => g.c0)), b = Math.max(...G.list.map(g => g.c1));
+    let L = 0; while (!sub.every((_, k) => free(L + k, a, b))) L++;
+    G.list.forEach(g => { g.lane = L + g.sub; used[g.lane] = used[g.lane] || []; for (let i = a; i <= b; i++) used[g.lane][i] = 1; });
+  });
+  let h = `<div class="pwk-bg">${days.map(d => { const w = new Date(d + "T00:00:00").getDay(); return `<div class="${d === TODAY ? "td" : (w === 0 || w === 6) ? "we" : ""}"></div>`; }).join("")}</div>`;
+  const dots = d => { const a = tasks.filter(t => !isDone(t) && t.due === d); if (!a.length) return "";
+    return `<span class="tdots" title="งานกำหนดส่ง: ${esc(a.map(t => t.title).join(", "))}">${a.slice(0, 3).map(t => `<i class="${isLate(t) ? "late" : ""}" style="--c:var(${(LEVELS[t.urgency] || LEVELS[4]).c})"></i>`).join("")}${a.length > 3 ? `<small>+${a.length - 3}</small>` : ""}</span>`; };
+  h += days.map((d, i) => `<div class="pdn${d.slice(0, 7) !== m ? " out" : ""}${d === TODAY ? " today" : ""}" style="grid-column:${i + 1}"><span class="num">${+d.slice(8)}</span>${dots(d)}</div>`).join("");
+  segs.forEach(g => {
+    if (g.lane >= maxLanes) { for (let i = g.c0; i <= g.c1; i++) extra[i]++; return; }
+    const ph = g.ph, one = ph.s === ph.e, dim = pFocus && ph.p.id !== pFocus, late = !ph.done && ph.e < TODAY;
+    h += `<button type="button" class="pbar${one ? " ms" : ""}${g.cl ? " cl" : ""}${g.cr ? " cr" : ""}${ph.done ? " done" : ""}${late ? " late" : ""}${dim ? " dim" : ""}" style="--c:var(${PC(ph.p)});grid-column:${g.c0 + 1}/${g.c1 + 2};grid-row:${g.lane + 2}"
+      data-plan="${esc(ph.p.id)}" title="${esc(ph.p.title)} · ${esc(ph.n)} (${thR(ph.s, ph.e)})${late ? " · เลยกำหนด" : ""}">${one ? `<i class="ln"></i><span class="lb">${esc(ph.n)}</span>` : `<span class="lb">${ph.done ? "✓ " : ""}${esc(ph.n)}</span><i class="ln"></i>`}</button>`;
+  });
+  if (!mini) extra.forEach((n, i) => { if (n) h += `<div class="pmore" style="grid-column:${i + 1};grid-row:${maxLanes + 2}">+${n} รายการ</div>`; });
+  return `<div class="pwk">${h}</div>`;
+}
+function planCal(full) {
+  if (!pMonth) pMonth = TODAY.slice(0, 7);
+  const [y, mo] = pMonth.split("-").map(Number);
+  return `<div class="pcal-hd"><b>${TH_M[mo - 1]} ${y + 543}</b><span class="sp"></span>
+      ${full ? `<button class="btn sm ghost" type="button" data-pmon="0">วันนี้</button>` : ""}<button class="nb" type="button" data-pmon="-1" aria-label="เดือนก่อน">‹</button><button class="nb" type="button" data-pmon="1" aria-label="เดือนถัดไป">›</button></div>
+    <div class="${full ? "pfull" : "pmini"}"><div class="pdow">${["จ", "อ", "พ", "พฤ", "ศ", "ส", "อา"].map(d => `<span>${d}</span>`).join("")}</div>
+    ${weeksOf(pMonth).map(w => weekHTML(w, pMonth, full ? 6 : 4, !full)).join("")}</div>
+    ${full ? `<div class="plegend"><span>จุด = งานที่มีวันส่ง (เมนูงาน) · เส้น = ขั้นตอนแผนงาน · จุดกลมบนเส้น = ขั้นตอนวันเดียว</span></div>
+    <div class="plegend">${plans.filter(p => !(pHideDone && planDone(p))).map(p => `<span style="--c:var(${PC(p)})"><i></i>${esc(short(p.title, 34))}</span>`).join("")}</div>` : ""}`;
+}
+const pplanCard = p => { const c = curPhase(p);
+  return `<button type="button" class="pcard${pFocus === p.id ? " on" : ""}" data-plan="${esc(p.id)}" style="--c:var(${PC(p)})"><div class="t">${esc(p.title)}</div>
+    <div class="s">${c ? `ขั้นตอนตอนนี้: <b style="color:var(${PC(p)})">${esc(c.n)}</b> (${thR(c.s, c.e)})` : "เสร็จทุกขั้นตอนแล้ว"}${p.owner ? " · " + esc(p.owner) : ""}</div>
+    <div class="prog"><i style="width:${planPct(p)}%"></i></div></button>`; };
+const upPhases = n => allPhases().filter(ph => !ph.done && ph.e >= TODAY).sort((a, b) => a.s.localeCompare(b.s)).slice(0, n);
+const upPhaseHTML = ph => { const running = ph.s <= TODAY, d = running ? TODAY : ph.s;
+  return `<button type="button" class="up" data-plan="${esc(ph.p.id)}"><span class="ic" style="background:color-mix(in srgb, var(${PC(ph.p)}) 14%, var(--surface));color:var(${PC(ph.p)})">${running ? "ตอนนี้" : `${+d.slice(8)}<br>${TH_MS[+d.slice(5, 7) - 1]}`}</span>
+    <span><span class="tt">${esc(ph.n)}</span><span class="wn">${esc(short(ph.p.title, 40))} · ${thR(ph.s, ph.e)}</span></span></button>`; };
+const lateStepsHTML = () => { const a = lateSteps(); return a.length ? `<section class="card"><h3 style="color:var(--red)">⚠ ขั้นตอนแผนงานที่เลยกำหนด</h3>${a.map(ph => `<button type="button" class="up" data-plan="${esc(ph.p.id)}"><span class="ic" style="background:var(--u1-soft);color:var(--u1)">${pdiff(ph.e, TODAY)}<br>วัน</span>
+  <span><span class="tt">${esc(ph.n)}</span><span class="wn late">${esc(short(ph.p.title, 40))} · ควรเสร็จ ${thShort(ph.e)}</span></span></button>`).join("")}</section>` : ""; };
+
+function renderPlans() {
+  const ph = allPhases().filter(x => !x.done);
+  const nowA = ph.filter(x => x.s <= TODAY), soon = ph.filter(x => x.s > TODAY && pdiff(TODAY, x.s) <= 14), later = ph.filter(x => pdiff(TODAY, x.s) > 14);
+  const bk = x => { const n = (x.todo || []).length, k = (x.todo || []).filter(t => t.done).length, late = x.e < TODAY;
+    return `<button type="button" class="bk" data-plan="${esc(x.p.id)}" style="--c:var(${PC(x.p)})"><div class="t">${esc(x.n)}</div><div class="s">${esc(short(x.p.title, 48))}</div>
+      <div class="s"${late ? ` style="color:var(--red);font-weight:600"` : ""}>📅 ${thR(x.s, x.e)}${late ? " · เลยกำหนด" : ""}${n ? ` · ☑ ${k}/${n}` : ""}</div></button>`; };
+  const col = (t, a) => `<div class="bcol"><h4>${t}<span>${a.length}</span></h4>${a.map(bk).join("") || `<div class="s" style="padding:6px;color:var(--muted);font-size:.84rem">ไม่มี</div>`}</div>`;
+  const live = plans.filter(p => !planDone(p)), fin = plans.filter(planDone);
+  $id("plan-panel").innerHTML = `<div class="plan-grid"><div class="plan-main">
+      <div class="ptool"><select class="field" id="p-focus" aria-label="เลือกแผนงานที่จะดู"><option value="">ทุกแผนงาน</option>${plans.map(p => `<option value="${esc(p.id)}"${pFocus === p.id ? " selected" : ""}>${esc(p.title)}</option>`).join("")}</select>
+        <label><input type="checkbox" id="p-hide"${pHideDone ? " checked" : ""}> ซ่อนขั้นตอนที่เสร็จแล้ว</label><span style="flex:1"></span>
+        <button class="btn primary" type="button" data-pnew>+ วางแผนงานใหม่</button></div>
+      <section class="card">${loaded ? planCal(true) : `<p class="empty">กำลังโหลด…</p>`}</section>
+      <div><h3 style="margin:0 0 10px">บอร์ดสิ่งที่ต้องทำ (จากแผนงาน)</h3>
+        <div class="board">${col("กำลังดำเนินการ", nowA)}${col("เริ่มภายใน 2 สัปดาห์", soon)}${col("ถัดไป", later)}</div></div>
+    </div>
+    <div class="home-side">${lateStepsHTML()}
+      <section class="card"><h3>แผนงาน <span class="sub" style="font-weight:500">${live.length} แผนที่เดินอยู่</span></h3>${live.map(pplanCard).join("") || `<p class="empty">ยังไม่มีแผนงาน กด "+ วางแผนงานใหม่"</p>`}
+        ${fin.length ? `<details><summary class="sub" style="cursor:pointer">แผนที่เสร็จแล้ว ${fin.length}</summary>${fin.map(pplanCard).join("")}</details>` : ""}</section>
+      <section class="card"><h3>ขั้นตอนที่ใกล้ถึง</h3>${upPhases(6).map(upPhaseHTML).join("") || `<p class="empty">ไม่มี</p>`}</section></div></div>`;
+}
+
+/* ภาพรวม: ตัวเลข + งาน + แผนงาน + กล่องรอดำเนินการ + ปฏิทินย่อ */
+function renderHome() {
+  const open = tasks.filter(t => !isDone(t)), lateN = open.filter(isLate).length + lateSteps().length;
+  const top = sortTasks(open).slice(0, 6);
+  $id("home-panel").innerHTML = `<div class="home-grid"><div class="home-main">
+      <div class="tiles"><button type="button" class="tile" data-go="tasks"><b>${open.length}</b><span>งานค้าง</span></button>
+        <button type="button" class="tile" data-go="tasks"><b>${open.filter(t => t.status === "doing").length}</b><span>กำลังดำเนินการ</span></button>
+        <button type="button" class="tile late" data-go="tasks" title="งานเลยกำหนด + ขั้นตอนแผนงานที่เลยวันสิ้นสุดแต่ยังไม่ปิด"><b>${lateN}</b><span>เลยกำหนด (รวมขั้นตอนแผน)</span></button>
+        <button type="button" class="tile" data-go="plan"><b>${plans.filter(p => !planDone(p)).length}</b><span>แผนงานที่เดินอยู่</span></button></div>
+      ${lateStepsHTML()}
+      <section class="card"><h3>งานที่ต้องทำ <button type="button" class="btn sm ghost" data-go="tasks" style="margin-left:auto">ดูทั้งหมด →</button></h3>
+        ${!loaded ? `<p class="empty">กำลังโหลด…</p>` : top.map(t => { const di = dueInfo(t), L = linkOf(t);
+          return `<button type="button" class="up" data-up="${esc(t.id)}"><span class="ic" style="background:var(${(LEVELS[t.urgency] || LEVELS[4]).c}-soft);color:var(${(LEVELS[t.urgency] || LEVELS[4]).c})">${t.due ? `${+t.due.slice(8)}<br>${TH_MS[+t.due.slice(5, 7) - 1]}` : "–"}</span>
+            <span><span class="tt">${esc(t.title)}</span><span class="wn${di && di.cls === "late" ? " late" : ""}">${di ? esc(di.text) : "ยังไม่กำหนดวันส่ง"}${t.assignee ? " · " + esc(t.assignee) : ""}${L ? " · 🗂 " + esc(short(L.p.title, 26)) : ""}</span></span></button>`; }).join("") || `<p class="empty">ไม่มีงานค้าง</p>`}</section>
+      <section class="card"><h3>แผนงานที่กำลังเดิน <button type="button" class="btn sm ghost" data-go="plan" style="margin-left:auto">เปิดปฏิทินแผนงาน →</button></h3>
+        ${plans.filter(p => !planDone(p)).map(pplanCard).join("") || `<p class="empty">ยังไม่มีแผนงาน</p>`}</section>
+    </div>
+    <div class="home-side"><section class="card inbox"><h3>รอดำเนินการจากทุกเมนู</h3>${inboxHTML(3)}</section>
+      <section class="card">${planCal(false)}<div style="text-align:right;margin-top:8px"><button class="btn sm" type="button" data-go="plan">เปิดปฏิทินเต็ม →</button></div></section>
+      <section class="card"><h3>ขั้นตอนที่ใกล้ถึง</h3>${upPhases(5).map(upPhaseHTML).join("") || `<p class="empty">ไม่มี</p>`}</section></div></div>`;
+}
+
+/* งาน ↔ แผนงาน */
+function linkOf(t) {
+  const L = t && t.link; if (!L || !L.p) return null;
+  const p = plans.find(x => x.id === L.p), ph = p && (p.phases || []).find(x => x.id === L.ph), td = ph && (ph.todo || []).find(x => x.id === L.td);
+  return p && ph ? { p, ph, td } : null;
+}
+const sid = () => Math.random().toString(36).slice(2, 10);
+const TPL = {
+  recruit: { name: "สรรหาพนักงานจ้าง", kind: "สรรหาและบรรจุแต่งตั้ง", steps: [["ประกาศรับสมัคร", 0, 6], ["รับสมัคร", 7, 14], ["ตรวจคุณสมบัติ", 14, 29], ["ประกาศรายชื่อผู้มีสิทธิสอบ", 31, 31], ["สอบ (ข้อเขียน/สัมภาษณ์)", 37, 38], ["ประกาศผล", 42, 42], ["รายงานตัว/ทำสัญญาจ้าง", 45, 49]] },
+  eval: { name: "ประเมินผล/เลื่อนขั้น", kind: "เลื่อนขั้น/ประเมินผล", steps: [["แจ้งเวียนกำหนดการ", 0, 2], ["ผู้บังคับบัญชาประเมิน", 3, 21], ["คณะกรรมการกลั่นกรอง", 24, 26], ["แจ้งผล", 30, 30]] },
+  blank: { name: "กำหนดเอง", kind: "อื่น ๆ", steps: [["ขั้นตอนที่ 1", 0, 6]] }
+};
+function openPlan(id) { pOpen = id; pDraft = id === "new" ? null : clone(plans.find(x => x.id === id) || null); if (id !== "new" && !pDraft) pOpen = ""; renderPlanDrawer(); }
+function closePlan(silent) { pOpen = ""; pDraft = null; const L = $id("player"); if (L) L.innerHTML = ""; if (!silent) document.body.style.overflow = ""; }
+function renderPlanDrawer() {
+  const L = $id("player");
+  if (!pOpen) { L.innerHTML = ""; return; }
+  if (pOpen === "new") {
+    const t = TPL[pNewTpl], s0 = ($id("np-start") && $id("np-start").value) || TODAY, title = $id("np-title") ? $id("np-title").value : t.name;
+    L.innerHTML = `<div class="pshade" data-pclose></div><aside class="pdrawer" role="dialog" aria-label="วางแผนงานใหม่"><div class="hd"><h2 style="margin:0;flex:1">วางแผนงานใหม่</h2><button class="btn ghost sm" type="button" data-pclose aria-label="ปิด">✕</button></div>
+      <div><div class="sub" style="font-weight:600;margin-bottom:6px">เริ่มจากแม่แบบ</div><div class="tpl">${Object.entries(TPL).map(([k, v]) => `<button type="button" aria-pressed="${k === pNewTpl}" data-tpl="${k}"><b>${v.name}</b>${v.steps.length} ขั้นตอน</button>`).join("")}</div></div>
+      <label class="f">ชื่อแผนงาน<input class="field" id="np-title" maxlength="200" value="${esc(title)}"></label>
+      <div class="grid2"><label class="f">วันเริ่ม<input class="field" type="date" id="np-start" value="${s0}"></label>
+        <label class="f">ผู้รับผิดชอบ<input class="field" id="np-owner" maxlength="80" value="${esc(me || "")}"></label></div>
+      <div class="preview"><b>ระบบจะวางขั้นตอนให้ (แก้ชื่อและวันทีหลังได้)</b><br>${t.steps.map(([n, a, b]) => `${esc(n)}: ${thR(addDays(s0, a), addDays(s0, b))}`).join("<br>")}</div>
+      <div><button class="btn primary" type="button" data-pcreate${pSaving ? " disabled" : ""}>สร้างแผนงาน แล้วแสดงบนปฏิทิน</button></div></aside>`;
+    return;
+  }
+  const p = pDraft; if (!p) { L.innerHTML = ""; return; }
+  const c = curPhase(p), ps = p.phases || [], s = ps.length ? ps.reduce((a, x) => x.s < a ? x.s : a, ps[0].s) : TODAY, e = ps.length ? ps.reduce((a, x) => x.e > a ? x.e : a, ps[0].e) : TODAY;
+  const keep = { top: (L.querySelector(".pdrawer") || {}).scrollTop || 0 };
+  L.innerHTML = `<div class="pshade" data-pclose></div><aside class="pdrawer" role="dialog" aria-label="แผนงาน" style="--c:var(${PC(p)})">
+    <div class="hd"><input class="field" data-pf="title" maxlength="200" value="${esc(p.title)}" aria-label="ชื่อแผนงาน"><button class="btn ghost sm" type="button" data-pclose aria-label="ปิด">✕</button></div>
+    <div class="grid2"><label class="f">ผู้รับผิดชอบ<input class="field" data-pf="owner" maxlength="80" value="${esc(p.owner || "")}"></label>
+      <label class="f">หมวด<select class="field" data-pf="kind">${CATS.concat(CATS.indexOf(p.kind) < 0 && p.kind ? [p.kind] : []).map(k => `<option${k === p.kind ? " selected" : ""}>${esc(k)}</option>`).join("")}</select></label></div>
+    <div class="sub">ช่วงเวลา <b>${thR(s, e)}</b> (${pdiff(s, e) + 1} วัน) · ความคืบหน้า <b>${planPct(p)}%</b> · ${ps.filter(x => x.done).length}/${ps.length} ขั้นตอน
+      · สี ${Array.from({ length: 10 }, (_, i) => `<button type="button" data-pcolor="${i + 1}" aria-label="สีที่ ${i + 1}" style="width:16px;height:16px;border-radius:50%;border:2px solid ${String(p.color) === String(i + 1) ? "var(--fg)" : "transparent"};background:var(--pc${i + 1});vertical-align:-3px;cursor:pointer;padding:0"></button>`).join("")}</div>
+    <div class="prog" style="height:8px"><i style="width:${planPct(p)}%"></i></div>
+    <div class="tl">${ps.map((ph, i) => { const late = !ph.done && ph.e < TODAY, todo = ph.todo || [], unsent = todo.filter(t => !t.task && !t.done).length, allDone = !ph.done && todo.length && todo.every(t => t.done);
+      return `<div class="ph${ph.done ? " done" : ""}${c && c.id === ph.id ? " now" : ""}">
+      <button class="pt" type="button" data-pdone="${i}" title="${ph.done ? "เปิดขั้นตอนนี้อีกครั้ง" : "ทำเครื่องหมายว่าขั้นตอนนี้เสร็จ"}">${ph.done ? "✓" : ""}</button>
+      <div class="row1"><input class="field" data-pn="${i}" maxlength="120" value="${esc(ph.n)}" aria-label="ชื่อขั้นตอน">${late ? `<span class="badge-late">เลย ${pdiff(ph.e, TODAY)} วัน</span>` : c && c.id === ph.id ? `<span class="badge-now">${ph.s <= TODAY ? "กำลังทำ" : "ถัดไป"}</span>` : ""}
+        <button class="mini-btn x" type="button" data-pdel="${i}" title="ลบขั้นตอนนี้">✕</button></div>
+      <div class="dt"><input class="field" type="date" value="${ph.s}" data-ps="${i}" aria-label="วันเริ่ม"> ถึง <input class="field" type="date" value="${ph.e}" data-pe="${i}" aria-label="วันสิ้นสุด"> · ${pdiff(ph.s, ph.e) + 1} วัน</div>
+      <ul>${todo.map((t, j) => `<li><label><input type="checkbox" data-ptd="${i}:${j}"${t.done ? " checked" : ""}><span>${esc(t.t)}</span></label>
+          ${t.task ? (findT(t.task) ? `<button class="mini-btn solid" type="button" data-popen="${esc(t.task)}" title="เปิดงานนี้">📋 อยู่ในเมนูงาน</button>` : `<span class="sub" style="font-size:.74rem">งานถูกลบแล้ว</span>`) : t.done ? "" : `<button class="mini-btn" type="button" data-psend="${i}:${j}" title="สร้างเป็นงาน วันส่ง = ${thShort(ph.e)}">→ ส่งไปเป็นงาน</button>`}
+          ${t.task ? "" : `<button class="mini-btn x" type="button" data-ptdel="${i}:${j}" title="ลบรายการ">✕</button>`}</li>`).join("")}
+        <li><input class="field" data-ptadd="${i}" maxlength="200" placeholder="+ เพิ่มรายการที่ต้องทำ แล้วกด Enter" style="padding:4px 8px;font-size:.84rem"></li></ul>
+      ${!ph.done && unsent > 1 ? `<button class="mini-btn" type="button" data-psendall="${i}" style="margin-top:6px">→ ส่งทุกรายการของขั้นนี้ไปเป็นงาน (${unsent})</button>` : ""}
+      ${allDone ? `<div class="suggest">ทุกรายการเสร็จแล้ว <button class="btn sm primary" type="button" data-pdone="${i}">ปิดขั้นตอนนี้</button></div>` : ""}
+    </div>`; }).join("")}</div>
+    <label class="f">หมายเหตุ<textarea class="field" data-pf="note" rows="2" maxlength="2000">${esc(p.note || "")}</textarea></label>
+    <div class="foot"><button class="btn" type="button" data-paddph>+ เพิ่มขั้นตอน</button><button class="btn" type="button" data-pfocus="${esc(p.id)}">ดูเฉพาะแผนนี้บนปฏิทิน</button>
+      <span style="flex:1"></span><span class="sub" style="align-self:center">${pSaving ? "กำลังบันทึก…" : "บันทึกอัตโนมัติ"}</span><button class="btn danger sm" type="button" data-pdelplan>ลบแผนงาน</button></div>
+  </aside>`;
+  const d = L.querySelector(".pdrawer"); if (d) d.scrollTop = keep.top;
+}
+/* บันทึกแผน (ทุกการเปลี่ยนแปลงบันทึกทันที) · ถ้าชนกับคนอื่น โหลดฉบับล่าสุดมาแสดงแทน */
+async function savePlanDraft() {
+  if (!pDraft) return null;
+  pSaving = true; renderPlanDrawer();
+  const r = await saveRec("plan", clone(pDraft));
+  pSaving = false;
+  const cur = findR("plan", pDraft.id);
+  if (pOpen && pOpen !== "new") { pDraft = cur ? clone(cur) : null; if (!pDraft) pOpen = ""; }
+  renderPlanDrawer();
+  return r;
+}
+async function sendToTask(i, j) {
+  const p = pDraft, ph = p.phases[i], td = ph.todo[j]; if (!td || td.task) return null;
+  const tid = newId("t");
+  td.task = tid;
+  if (!(await savePlanDraft())) return null;
+  const t = { id: tid, title: td.t, urgency: 4, status: "todo", category: CATS.indexOf(p.kind) >= 0 ? p.kind : "", assignee: p.owner || me, assignedBy: "",
+    due: ph.e, time: "", note: `จากแผนงาน: ${p.title} › ${ph.n}`, steps: [], log: [{ at: new Date().toISOString(), text: "สร้างจากแผนงาน", by: me }], files: [], docs: [],
+    createdAt: TODAY, doneAt: "", updatedAt: "", updatedBy: "", link: { p: p.id, ph: ph.id, td: td.id } };
+  const r = await saveRec("task", t); renderPlanDrawer(); return r;
+}
+$id("player").addEventListener("click", async e => {
+  const q = s => e.target.closest(s);
+  if (q("[data-pclose]")) { closePlan(); return; }
+  if (q("[data-tpl]")) { pNewTpl = q("[data-tpl]").dataset.tpl; if ($id("np-title")) $id("np-title").value = TPL[pNewTpl].name; renderPlanDrawer(); return; }
+  if (q("[data-pcreate]")) {
+    const tp = TPL[pNewTpl], s0 = $id("np-start").value || TODAY;
+    const used = plans.map(x => String(x.color)), color = String((Array.from({ length: 10 }, (_, i) => i + 1).find(n => used.indexOf(String(n)) < 0)) || (plans.length % 10) + 1);
+    pDraft = { id: newId("p"), title: $id("np-title").value.trim() || tp.name, kind: tp.kind, owner: $id("np-owner").value.trim(), color, note: "", log: [{ at: new Date().toISOString(), text: "สร้างแผนงาน", by: me }], createdAt: TODAY,
+      phases: tp.steps.map(([n, a, b]) => ({ id: sid(), n, s: addDays(s0, a), e: addDays(s0, b), done: false, todo: [] })) };
+    pOpen = pDraft.id; pMonth = s0.slice(0, 7);
+    if (section !== "plan") { section = "plan"; render(); }
+    await savePlanDraft(); return;
+  }
+  if (q("[data-popen]")) { const id = q("[data-popen]").dataset.popen; closePlan(); openEditor("task", id); return; }
+  if (q("[data-pfocus]")) { pFocus = q("[data-pfocus]").dataset.pfocus; closePlan(); section = "plan"; render(); return; }
+  if (q("[data-pcolor]")) { pDraft.color = q("[data-pcolor]").dataset.pcolor; await savePlanDraft(); return; }
+  if (!pDraft || pSaving) return;
+  const p = pDraft;
+  if (q("[data-pdone]")) { const ph = p.phases[+q("[data-pdone]").dataset.pdone]; ph.done = !ph.done; await savePlanDraft(); return; }
+  if (q("[data-paddph]")) { const last = p.phases[p.phases.length - 1], s = last ? addDays(last.e, 1) : TODAY; p.phases.push({ id: sid(), n: "ขั้นตอนใหม่", s, e: addDays(s, 2), done: false, todo: [] }); await savePlanDraft(); return; }
+  if (q("[data-pdel]")) { const i = +q("[data-pdel]").dataset.pdel; if (p.phases.length < 2) { notice("แผนงานต้องมีอย่างน้อย 1 ขั้นตอน"); return; } if (!confirm(`ลบขั้นตอน "${p.phases[i].n}"?`)) return; p.phases.splice(i, 1); await savePlanDraft(); return; }
+  if (q("[data-ptdel]")) { const [i, j] = q("[data-ptdel]").dataset.ptdel.split(":").map(Number); p.phases[i].todo.splice(j, 1); await savePlanDraft(); return; }
+  if (q("[data-psend]")) { const [i, j] = q("[data-psend]").dataset.psend.split(":").map(Number); if (await sendToTask(i, j)) toast("สร้างงานแล้ว · ดูได้ในเมนู \"งาน\""); return; }
+  if (q("[data-psendall]")) { const i = +q("[data-psendall]").dataset.psendall; let k = 0;
+    for (let j = 0; j < p.phases[i].todo.length; j++) { const t = pDraft.phases[i].todo[j]; if (!t.task && !t.done && await sendToTask(i, j)) k++; }
+    toast(`สร้าง ${k} งานแล้ว · ดูได้ในเมนู "งาน"`); return; }
+  if (q("[data-pdelplan]")) {
+    if (!confirm(`ลบแผนงาน "${p.title}"?\nงานที่ส่งไปเมนูงานแล้วจะยังอยู่ (ไม่ผูกกับแผนอีก)`)) return;
+    const id = p.id; closePlan(); const old = findR("plan", id); dropR("plan", id); render();
+    try { await call("deletePlan", id); } catch (err) { if (old) putR("plan", old); render(); notice("ลบไม่สำเร็จ: " + errMsg(err)); }
+    return;
+  }
+});
+$id("player").addEventListener("change", async e => {
+  const t = e.target, p = pDraft;
+  if (t.id === "np-start") { renderPlanDrawer(); return; }
+  if (!p || pSaving) return;
+  if (t.dataset.pf) { p[t.dataset.pf] = t.value; await savePlanDraft(); return; }
+  if (t.dataset.pn) { p.phases[+t.dataset.pn].n = t.value.trim() || "ขั้นตอน"; await savePlanDraft(); return; }
+  if (t.dataset.ps) { const ph = p.phases[+t.dataset.ps]; if (!t.value) { t.value = ph.s; return; } ph.s = t.value; if (ph.e < ph.s) ph.e = ph.s; await savePlanDraft(); return; }
+  if (t.dataset.pe) { const ph = p.phases[+t.dataset.pe]; if (!t.value) { t.value = ph.e; return; } ph.e = t.value < ph.s ? ph.s : t.value; await savePlanDraft(); return; }
+  if (t.dataset.ptd) { const [i, j] = t.dataset.ptd.split(":").map(Number), td = p.phases[i].todo[j]; td.done = t.checked; await savePlanDraft(); if (td.task) toast(t.checked ? "งานที่ผูกไว้เปลี่ยนเป็นเสร็จแล้ว" : "เปิดงานที่ผูกไว้กลับมาทำต่อ"); return; }
+});
+$id("player").addEventListener("keydown", async e => {
+  const t = e.target;
+  if (t.dataset && t.dataset.ptadd !== undefined && e.key === "Enter") {
+    e.preventDefault(); const v = t.value.trim(); if (!v || !pDraft || pSaving) return;
+    pDraft.phases[+t.dataset.ptadd].todo.push({ id: sid(), t: v, done: false, task: "" }); await savePlanDraft();
+    const n = $id("player").querySelector(`[data-ptadd="${t.dataset.ptadd}"]`); if (n) n.focus();
+  }
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && pOpen && !document.querySelector("dialog[open]")) closePlan(); });
+/* คลิกแผน/วันที่/เมนูลัด ในหน้าภาพรวม ปฏิทินแผนงาน และกล่องรอดำเนินการ */
+document.addEventListener("click", e => {
+  if (e.target.closest("#player")) return;
+  const q = s => e.target.closest(s);
+  if (q("[data-pmon]")) { const v = +q("[data-pmon]").dataset.pmon; if (!v) pMonth = TODAY.slice(0, 7); else { const [y, m] = (pMonth || TODAY.slice(0, 7)).split("-").map(Number); pMonth = ymd(new Date(y, m - 1 + v, 1)).slice(0, 7); } render(); return; }
+  if (q("[data-pnew]")) { openPlan("new"); return; }
+  if (q("[data-plan]")) { openPlan(q("[data-plan]").dataset.plan); return; }
+  if (q("[data-go]")) { e.preventDefault(); section = q("[data-go]").dataset.go; try { localStorage.setItem("hr-section", section); } catch (x) {} if (q("[data-go]").dataset.view) view = q("[data-go]").dataset.view; render(); window.scrollTo(0, 0); return; }
+  if (q("#home-panel [data-up]")) { openEditor("task", q("[data-up]").dataset.up); return; }
+  if (q("[data-oreq]")) { openEditor("req", q("[data-oreq]").dataset.oreq); return; }
+  if (q("[data-otask]")) { openEditor("task", q("[data-otask]").dataset.otask); return; }
+  if (q("[data-ptag]")) { openPlan(q("[data-ptag]").dataset.ptag); return; }
+});
+document.addEventListener("change", e => {
+  if (e.target.id === "p-focus") { pFocus = e.target.value; render(); }
+  if (e.target.id === "p-hide") { pHideDone = e.target.checked; try { localStorage.setItem("hr-plan-hide", pHideDone ? "1" : "0"); } catch (x) {} render(); }
+});
+
+/* ---------- กล่องรอดำเนินการ: ใบลารอตรวจ (ระบบวันลา) + คำร้อง + งานเลยกำหนด/ใกล้ส่ง + ขั้นตอนแผนงานเลยกำหนด ---------- */
+let inboxAt = 0, inboxBusy = false;
+async function loadInbox(force) {
+  if (inboxBusy || !TOKEN || (!force && Date.now() - inboxAt < 110000)) { renderInboxBits(); return; }
+  inboxBusy = true;
+  try { inboxData = await call("inbox"); inboxAt = Date.now(); } catch (e) { inboxData = { leaveOk: false, why: "down" }; }
+  inboxBusy = false; renderInboxBits();
+}
+const leaveRows = () => (inboxData && inboxData.leaveOk && inboxData.checker ? inboxData.leaves || [] : []);
+const newReqs = () => reqs.filter(r => r.status === "draft").sort((a, b) => String(a.createdAt || "").localeCompare(String(b.createdAt || "")));
+const dueTasks = () => tasks.filter(t => !isDone(t) && t.due && t.due <= addDays(TODAY, 1)).sort((a, b) => (a.due + (a.time || "")).localeCompare(b.due + (b.time || "")));
+function inboxCount() { return leaveRows().length + ((inboxData && inboxData.cancels) || 0) + newReqs().length + dueTasks().length + lateSteps().length; }
+function inboxHTML(limit) {
+  const it = (c, ic, t, s, act, attrs, red) => `<${attrs ? "button type=\"button\"" : "div"} class="it" style="--c:var(${c})" ${attrs || ""}><span class="ic">${ic}</span><span style="min-width:0"><span class="t" style="display:block">${t}</span><span class="s${red ? " red" : ""}" style="display:block">${s}</span></span><span>${act || ""}</span></${attrs ? "button" : "div"}>`;
+  const grp = (title, link, rows) => rows.length ? `<div class="ig"><span>${title} · ${rows.length}</span>${link || ""}</div>${rows.slice(0, limit || 99).join("")}${limit && rows.length > limit ? `<div class="sub" style="font-size:.78rem;padding:2px 6px">และอีก ${rows.length - limit} รายการ</div>` : ""}` : "";
+  const lv = leaveRows(), cx = (inboxData && inboxData.cancels) || 0, link = `<a href="${LEAVE_URL}" target="_blank" rel="noopener" data-leave>เปิดระบบวันลา ↗</a>`;
+  let h = grp(`ใบลารอตรวจสอบ <span class="src" style="--c:var(--pc2)">ระบบวันลา</span>`, link,
+      lv.map(l => it("--pc2", "🗓", esc(l.name), `${esc(l.t)} ${thR(l.from, l.to || l.from)} · ${l.d} วัน${l.subAt ? " · ยื่น " + esc(fmtStamp(l.subAt)) : ""}${l.late ? " · ยื่นย้อนหลัง" : ""}`, ""))
+        .concat(cx ? [it("--pc2", "↩", `คำขอยกเลิกวันลา ${cx} รายการ`, "รอผู้ตรวจสอบในระบบวันลา", "")] : []));
+  h += grp(`คำร้องรอดำเนินการ <span class="src" style="--c:var(--pc5)">คำร้อง</span>`, `<a href="#" data-go="req">ดูทั้งหมด</a>`,
+      newReqs().map(r => it("--pc5", "📨", esc(r.name || "(ยังไม่ระบุชื่อ)"), `${esc(REQ_KINDS[r.kind] || "คำร้อง")}${r.createdAt ? " · บันทึก " + esc(thShort(String(r.createdAt).slice(0, 10))) : ""}`, "", `data-oreq="${esc(r.id)}"`)));
+  h += grp(`งานเลยกำหนด / ใกล้ส่ง <span class="src" style="--c:var(--accent)">งาน</span>`, "",
+      dueTasks().map(t => { const di = dueInfo(t), late = isLate(t); return it(late ? "--red" : "--pc3", late ? "⏰" : "📋", esc(t.title), di ? esc(di.text) : "", "", `data-otask="${esc(t.id)}"`, late); }));
+  h += grp(`ขั้นตอนแผนงานเลยกำหนด <span class="src" style="--c:var(--pc1)">แผนงาน</span>`, "",
+      lateSteps().map(ph => it("--red", "🗂", esc(ph.n), `${esc(short(ph.p.title, 40))} · เลย ${pdiff(ph.e, TODAY)} วัน`, "", `data-plan="${esc(ph.p.id)}"`, true)));
+  const note = !inboxData ? "" : !inboxData.leaveOk ? `<div class="sub" style="font-size:.76rem;margin-top:8px">${inboxData.why === "local" ? "ใบลารอตรวจแสดงเมื่อเข้าด้วยรหัสของระบบวันลา" : "ดึงใบลาจากระบบวันลาไม่ได้ชั่วคราว"}</div>` : "";
+  return (h || `<div class="none">ไม่มีเรื่องรอดำเนินการ 🎉</div>`) + note;
+}
+function renderInboxBits() {
+  const n = inboxCount(), b = $id("bell-n");
+  if (b) { b.hidden = !n; b.textContent = n > 99 ? "99+" : n; $id("bell").title = `รอดำเนินการ ${n} เรื่อง`; }
+  const c = $id("inbox-card"); if (c && section === "tasks") c.innerHTML = `<h3>รอดำเนินการจากทุกเมนู</h3>${inboxHTML(3)}`;
+  if (section === "home" && loaded && !$id("home-panel").hidden) { const s = $id("home-panel").querySelector(".inbox"); if (s) s.innerHTML = `<h3>รอดำเนินการจากทุกเมนู</h3>${inboxHTML(3)}`; }
+  if (popOpen === "bell") renderPop();
+}
 
 /* ---------- ระเบียบ/เอกสาร ---------- */
 const sortDocs = arr => arr.slice().sort((a, b) => (b.docDate || "").localeCompare(a.docDate || "") || (b.createdAt || "").localeCompare(a.createdAt || ""));
