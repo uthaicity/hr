@@ -552,7 +552,7 @@ textarea.field { resize: vertical; min-height: 64px; }
       <div class="pwwrap"><input class="field" id="lgPw" type="password" placeholder="รหัสผ่านระบบวันลา" autocomplete="current-password"><button type="button" class="eye" id="lgEye" aria-label="แสดงรหัสผ่าน"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
       <div class="caps" id="lgCaps"></div></div>
     <div class="lg-err" id="lgErr" role="alert"></div>
-    <div class="lg-row"><label><input type="checkbox" id="lgRemember" checked> จำชื่อผู้ใช้ในเครื่องนี้</label><a href="#" id="lgForgot">ลืมรหัสผ่าน?</a></div>
+    <div class="lg-row"><label><input type="checkbox" id="lgRemember" checked> จำการเข้าสู่ระบบในเครื่องนี้</label><a href="#" id="lgForgot">ลืมรหัสผ่าน?</a></div>
     <button class="btn primary lg-btn" id="lgBtn" type="submit">เข้าสู่ระบบ</button>
     <div class="lg-help">สำหรับเจ้าหน้าที่งานการเจ้าหน้าที่เท่านั้น ไม่ต้องใช้บัญชี Google<br>รหัสเดียวเข้าได้ทั้งระบบนี้และระบบวันลา · ลืมรหัสผ่าน ติดต่อผู้ตรวจสอบระบบวันลา</div>
   </form></div>
@@ -999,8 +999,20 @@ document.addEventListener("click", e => {
 
 /* ---------- เข้าสู่ระบบ (ตรวจรหัสผ่านที่เซิร์ฟเวอร์ เก็บแบบ hash + salt) ---------- */
 const $id = id => document.getElementById(id);
-const tokStore = { get: () => { try { return sessionStorage.getItem("hr.token"); } catch (e) { return null; } },
-  set: v => { try { v ? sessionStorage.setItem("hr.token", v) : sessionStorage.removeItem("hr.token"); } catch (e) {} } };
+/* token: แท็บนี้ (sessionStorage) + ถ้าติ๊ก "จำการเข้าสู่ระบบ" เก็บในเครื่องด้วย (localStorage) → เปิดแท็บใหม่/ปิดเบราว์เซอร์แล้วเปิดใหม่ไม่ต้องเข้าใหม่
+   (หมดอายุที่เซิร์ฟเวอร์เมื่อไม่ได้ใช้งานเกิน 8 ชั่วโมง) */
+const tokStore = { get: () => { try { return sessionStorage.getItem("hr.token") || localStorage.getItem("hr.token"); } catch (e) { return null; } },
+  set: (v, keep) => { try { if (v) { sessionStorage.setItem("hr.token", v); if (keep) localStorage.setItem("hr.token", v); else localStorage.removeItem("hr.token"); }
+    else { sessionStorage.removeItem("hr.token"); localStorage.removeItem("hr.token"); } } catch (e) {} } };
+/* เน็ตสะดุด/เซิร์ฟเวอร์ตื่นช้า ไม่ใช่เหตุให้หลุด: ลองใหม่ 3 ครั้ง ลบ token เฉพาะเมื่อเซิร์ฟเวอร์ตอบว่าหมดอายุจริง */
+async function resumeTok(tk) {
+  for (let i = 0; i < 3; i++) {
+    let r; try { r = await rpc("apiResume", [tk]); } catch (e) { r = { ok: false, retry: true }; }
+    if (r.ok || !r.retry) return r;
+    await new Promise(z => setTimeout(z, 1500 * (i + 1)));
+  }
+  return { ok: false, retry: true };
+}
 const PREFIX = /^(นางสาว|น\.ส\.|นาย|นาง)\s*/;
 const normName = s => String(s || "").trim().replace(PREFIX, "").replace(/\s+/g, "");
 let LOGIN_LIST = [], lgPick = null, lgAct = -1, started = false, pwForced = false;
@@ -1042,7 +1054,7 @@ $id("lgForm").onsubmit = async e => {
   if (!r.ok) { err.textContent = r.msg; $id("lgPw").value = ""; $id("lgPw").focus(); return; }
   err.textContent = "";
   try { if ($id("lgRemember").checked) localStorage.setItem("hr.lastUser", LOGIN_LIST.find(p => p.id === uid).name); else localStorage.removeItem("hr.lastUser"); } catch (_) {}
-  TOKEN = r.token; tokStore.set(TOKEN);
+  TOKEN = r.token; tokStore.set(TOKEN, $id("lgRemember").checked);
   enterApp(r);
 };
 function enterApp(info) {
@@ -3493,7 +3505,12 @@ function startApp() {
   try { LOGIN_LIST = await rpc("apiLoginList", []); }
   catch (e) { $id("lgErr").textContent = "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ลองโหลดหน้าใหม่ (" + errMsg(e) + ")"; return; }
   const tk = tokStore.get();
-  if (tk) { const r = await rpc("apiResume", [tk]).catch(() => ({ ok: false })); if (r.ok) { TOKEN = tk; enterApp(r); return; } tokStore.set(null); }
+  if (tk) {
+    const r = await resumeTok(tk);
+    if (r.ok) { TOKEN = tk; enterApp(r); return; }
+    if (r.retry) { showLogin("เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ชั่วคราว โหลดหน้าใหม่เพื่อเข้าใช้ต่อ (ยังไม่ต้องใส่รหัสผ่าน)"); return; }
+    tokStore.set(null);
+  }
   showLogin("");
 })();
 </script>
