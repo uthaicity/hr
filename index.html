@@ -126,6 +126,18 @@ body.locked #login { display: grid; grid-template-columns: 1.05fr 1fr; }
 .mainnav button { border: 0; background: none; padding: 7px 20px; border-radius: 999px; cursor: pointer; color: var(--accent); font-weight: 600; white-space: nowrap; }
 .mainnav button[aria-selected="true"] { background: var(--gold-bright); color: #1e231e; font-weight: 700; }
 .mainnav .n { font-size: .78rem; margin-left: 4px; opacity: .75; }
+.mainnav { flex-wrap: wrap; border-radius: 24px; }
+@media (max-width: 1000px) { .mainnav button { padding: 7px 13px; } }
+.mainnav a.navlink { padding: 7px 16px; border-radius: 999px; color: var(--accent-2); font-weight: 600; white-space: nowrap; text-decoration: none; border-left: 1px solid var(--line); margin-left: auto; }
+.mainnav a.navlink:hover { background: var(--accent-soft); }
+.adm-add { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+@media (max-width: 560px) { .adm-add { grid-template-columns: 1fr; } }
+.adm-temp { background: var(--gold-soft); border: 1px solid var(--gold); border-radius: 14px; padding: 12px 16px; display: grid; gap: 6px; }
+.adm-temp .pw { font: 700 1.5rem/1.2 ui-monospace, Consolas, monospace; letter-spacing: .08em; color: var(--gold-ink); user-select: all; }
+.adm-row { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+.adm-row.off { opacity: .65; }
+.adm-row .acts { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.pill.admin { background: var(--gold-soft); color: var(--gold-ink); } .pill.lock { background: var(--u1-soft); color: var(--u1); }
 
 .summary { background: linear-gradient(135deg, var(--hero-1), var(--hero-2)); color: var(--hero-ink); border-radius: 22px; padding: 20px 22px; display: grid; gap: 14px; box-shadow: var(--shadow); position: relative; overflow: hidden; }
 .summary::after { content: ""; position: absolute; right: -40px; top: -40px; width: 180px; height: 180px; border-radius: 50%; border: 2px solid rgba(244,196,48,.25); }
@@ -377,9 +389,9 @@ textarea.field { resize: vertical; min-height: 64px; }
 </section>
 <dialog id="pwDlg" aria-labelledby="pwTitle"><form id="pwForm" novalidate>
   <div class="pw-hd" id="pwTitle">เปลี่ยนรหัสผ่าน</div>
-  <div class="lg-field"><label for="pwOld">รหัสผ่านปัจจุบัน</label><input type="password" class="field" id="pwOld" autocomplete="current-password"></div>
-  <div class="lg-field"><label for="pwNew">รหัสผ่านใหม่</label><input type="password" class="field" id="pwNew" autocomplete="new-password"><div class="sub">อย่างน้อย 8 ตัว ห้ามเป็นตัวซ้ำหรือตัวเลขเรียงกัน</div></div>
-  <div class="lg-field"><label for="pwNew2">ยืนยันรหัสผ่านใหม่</label><input type="password" class="field" id="pwNew2" autocomplete="new-password"></div>
+  <div class="lg-field"><label for="pwOld">รหัสผ่านปัจจุบัน</label><div class="pwwrap"><input type="password" class="field" id="pwOld" autocomplete="current-password"><button type="button" class="eye" data-eye="pwOld" aria-label="แสดงรหัสผ่าน"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+  <div class="lg-field"><label for="pwNew">รหัสผ่านใหม่</label><div class="pwwrap"><input type="password" class="field" id="pwNew" autocomplete="new-password"><button type="button" class="eye" data-eye="pwNew" aria-label="แสดงรหัสผ่าน"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div><div class="sub">อย่างน้อย 8 ตัว ห้ามเป็นตัวซ้ำหรือตัวเลขเรียงกัน</div></div>
+  <div class="lg-field"><label for="pwNew2">ยืนยันรหัสผ่านใหม่</label><div class="pwwrap"><input type="password" class="field" id="pwNew2" autocomplete="new-password"><button type="button" class="eye" data-eye="pwNew2" aria-label="แสดงรหัสผ่าน"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
   <div class="lg-err" id="pwErr" role="alert"></div>
   <div class="pw-ft"><button class="btn ghost" type="button" id="pwCancel">ยกเลิก</button><button class="btn primary" id="pwOk" type="submit">บันทึกรหัสผ่านใหม่</button></div>
 </form></dialog>
@@ -510,6 +522,18 @@ textarea.field { resize: vertical; min-height: 64px; }
       <button class="btn primary" id="lib-ai" hidden title="พิมพ์เป็นประโยคแล้วกด ให้ AI ช่วยหาไฟล์">✨ ถาม AI</button>
     </div>
     <div id="lib-body"></div>
+  </div>
+
+  <div class="panel" id="admin-panel" hidden>
+    <form class="adm-add" id="adm-add" autocomplete="off">
+      <input class="field" id="adm-name" placeholder="เพิ่มผู้ใช้: ชื่อ-นามสกุล เช่น นายสมชาย ใจดี" aria-label="ชื่อ-นามสกุลผู้ใช้ใหม่" lang="th" maxlength="80">
+      <label class="who"><input type="checkbox" id="adm-isadmin"> เป็นผู้ดูแลระบบ</label>
+      <button class="btn primary" type="submit">+ เพิ่มผู้ใช้</button>
+    </form>
+    <div id="adm-temp"></div>
+    <main class="list" id="adm-list"></main>
+    <div class="sub" style="font-size:.85rem;color:var(--muted)">รีเซ็ตรหัส / เปิดใช้งาน / เพิ่มผู้ใช้ ระบบจะสุ่มรหัสชั่วคราวให้และแสดงครั้งเดียว แจกให้เจ้าตัวโดยตรง เข้าครั้งแรกระบบบังคับตั้งรหัสใหม่ ·
+      ปิดการใช้งานแล้ว ชื่อจะหายจากหน้าเข้าสู่ระบบและเครื่องที่ค้างไว้ต้องออกทันที (ข้อมูลที่เคยบันทึกยังอยู่) · ต้องมีผู้ดูแลระบบอย่างน้อย 1 คนเสมอ</div>
   </div>
 </div>
 
@@ -694,7 +718,7 @@ let docKind = "", docQ = "", showRevoked = false, queue = [];
 let me = "", isAdmin = false, section = "tasks";
 let staff = [], reqs = [], settings = null;
 let memos = [], memoSettings = null, memoQ = "", memoView = "", memoYear = "", memoCancel = null;
-try { const s0 = localStorage.getItem("hr-section"); section = ["docs", "req", "staff", "memo", "lib"].indexOf(s0) >= 0 ? s0 : "tasks"; } catch (e) {}
+try { const s0 = localStorage.getItem("hr-section"); section = ["docs", "req", "staff", "memo", "lib", "admin"].indexOf(s0) >= 0 ? s0 : "tasks"; } catch (e) {}
 
 function notice(msg) {
   const n = document.getElementById("notice"); n.textContent = msg || ""; n.hidden = !msg;
@@ -792,7 +816,7 @@ function showLogin(msg) {
   $id("lgErr").textContent = msg || "";
   ($id("lgName").value ? $id("lgPw") : $id("lgName")).focus();
 }
-function clearData() { tasks = []; docs = []; staff = []; reqs = []; memos = []; settings = null; memoSettings = null; me = ""; isAdmin = false; }
+function clearData() { tasks = []; docs = []; staff = []; reqs = []; memos = []; settings = null; memoSettings = null; me = ""; isAdmin = false; admUsers = null; admTemp = null; $id("adm-temp").innerHTML = ""; $id("adm-list").innerHTML = ""; }
 function sessionExpired() {
   if (!TOKEN) return;
   TOKEN = null; tokStore.set(null); closeEditor && closeEditor(); clearData(); renderMe();
@@ -804,7 +828,11 @@ function logout() {
   TOKEN = null; tokStore.set(null); closeEditor && closeEditor(); clearData(); renderMe(); render(); showLogin("");
 }
 // เปลี่ยนรหัสผ่าน (เข้าครั้งแรกบังคับ)
+// ปุ่มรูปตา แสดง/ซ่อนรหัสผ่านในกล่องเปลี่ยนรหัสผ่าน (แบบเดียวกับหน้าเข้าสู่ระบบ)
+function setEye(b, show) { const f = $id(b.dataset.eye); f.type = show ? "text" : "password"; b.setAttribute("aria-label", show ? "ซ่อนรหัสผ่าน" : "แสดงรหัสผ่าน"); b.setAttribute("aria-pressed", show); }
+$id("pwDlg").addEventListener("click", e => { const b = e.target.closest("[data-eye]"); if (b) setEye(b, $id(b.dataset.eye).type === "password"); });
 function openPw(forced) {
+  $id("pwDlg").querySelectorAll("[data-eye]").forEach(b => setEye(b, false));
   pwForced = !!forced; ["pwOld", "pwNew", "pwNew2"].forEach(s => $id(s).value = "");
   $id("pwErr").textContent = forced ? "เข้าใช้ครั้งแรก กรุณาตั้งรหัสผ่านใหม่ก่อนใช้งาน" : "";
   $id("pwCancel").hidden = forced; $id("pwDlg").showModal(); $id("pwOld").focus();
@@ -987,7 +1015,11 @@ function render() {
     `<button role="tab" data-sec="req" aria-selected="${section === "req"}">คำร้อง<span class="n">${loaded ? reqN : ""}</span></button>` +
     `<button role="tab" data-sec="staff" aria-selected="${section === "staff"}">บุคลากร<span class="n">${loaded ? staffN : ""}</span></button>` +
     `<button role="tab" data-sec="memo" aria-selected="${section === "memo"}">เลขบันทึก<span class="n">${loaded ? memoN : ""}</span></button>` +
-    `<button role="tab" data-sec="lib" aria-selected="${section === "lib"}">คลังเอกสาร</button>`;
+    `<button role="tab" data-sec="lib" aria-selected="${section === "lib"}">คลังเอกสาร</button>` +
+    (isAdmin ? `<button role="tab" data-sec="admin" aria-selected="${section === "admin"}">ผู้ดูแลระบบ</button>` : "") +
+    `<a class="navlink" href="${LEAVE_URL}" target="_blank" rel="noopener" title="เปิดระบบวันลาในแท็บใหม่">ระบบวันลา ↗</a>`;
+  if (section === "admin" && !isAdmin) section = "tasks";
+  document.getElementById("admin-panel").hidden = section !== "admin";
   document.getElementById("task-panel").hidden = section !== "tasks";
   document.getElementById("doc-panel").hidden = section !== "docs";
   document.getElementById("req-panel").hidden = section !== "req";
@@ -999,13 +1031,73 @@ function render() {
   else if (section === "req") renderReqs();
   else if (section === "memo") renderMemos();
   else if (section === "lib") { if (!lib && !libBusy) libLoad(""); else renderLib(); }
+  else if (section === "admin") { if (!admUsers && !admBusy) admLoad(); else renderAdmin(); }
   else renderStaff();
 }
 document.getElementById("mainnav").addEventListener("click", e => {
   const b = e.target.closest("[data-sec]"); if (!b) return;
+  if (section === "admin" && b.dataset.sec !== "admin") admTemp = null;   // รหัสชั่วคราวแสดงครั้งเดียว ออกจากแท็บแล้วล้าง
   section = b.dataset.sec; try { localStorage.setItem("hr-section", section); } catch (err) {}
+  if (section === "admin") admUsers = null;   // โหลดรายชื่อล่าสุดทุกครั้งที่เปิดแท็บ
   render();
 });
+
+/* ---------- ผู้ดูแลระบบ (เฉพาะ admin · เซิร์ฟเวอร์ตรวจสิทธิ์ซ้ำทุกคำสั่ง) ---------- */
+const LEAVE_URL = "https:\/\/uthaicity.github.io/leave/";
+let admUsers = null, admBusy = false, admTemp = null;
+async function admRun(p) {
+  admBusy = true; renderAdmin();
+  try {
+    const r = await p;
+    admUsers = r.users || []; admTemp = r.temp || null;
+    const meRow = admUsers.find(u => u.self);
+    if (meRow && !meRow.admin) { isAdmin = false; admUsers = null; admTemp = null; section = "tasks"; notice("ถอนสิทธิ์ผู้ดูแลระบบของท่านแล้ว"); }
+    else notice("");
+  } catch (e) { notice("ทำรายการไม่สำเร็จ: " + errMsg(e)); if (/เฉพาะผู้ดูแล/.test(errMsg(e))) { isAdmin = false; section = "tasks"; } }
+  admBusy = false; render();
+}
+function admLoad() { return admRun(call("adminUsers")); }
+function renderAdmin() {
+  const t = $id("adm-temp");
+  t.innerHTML = admTemp ? `<div class="adm-temp" role="status"><div>รหัสชั่วคราวของ <b>${esc(admTemp.name)}</b> (แสดงครั้งเดียว จดหรือคัดลอกแล้วแจกให้เจ้าตัวโดยตรง)</div>
+    <div class="pw" id="adm-pw">${esc(admTemp.pw)}</div><div style="display:flex;gap:8px"><button class="btn sm" type="button" id="adm-copy">คัดลอก</button><button class="btn sm ghost" type="button" id="adm-hide">ซ่อน (จดแล้ว)</button></div></div>` : "";
+  const L = $id("adm-list");
+  if (!admUsers) { L.innerHTML = `<div class="empty">${admBusy ? "กำลังโหลดรายชื่อผู้ใช้…" : ""}</div>`; return; }
+  const dis = admBusy ? " disabled" : "";
+  L.innerHTML = admUsers.map(u => {
+    const pills = (u.admin ? `<span class="pill admin">ผู้ดูแลระบบ</span>` : "") + (u.disabled ? `<span class="pill revoked">ปิดการใช้งาน</span>` : "") +
+      (u.locked ? `<span class="pill lock">ล็อกอยู่ ${u.lockMin} นาที</span>` : "") + (!u.disabled && u.mustChange ? `<span class="pill todo">รอตั้งรหัสใหม่</span>` : "") +
+      (!u.disabled && !u.hasPw ? `<span class="pill todo">ยังไม่มีรหัส</span>` : "");
+    const acts = u.disabled
+      ? `<button class="btn sm" data-adm="enable" data-id="${u.id}"${dis}>เปิดใช้งาน</button>`
+      : (u.self ? "" : `<button class="btn sm" data-adm="reset" data-id="${u.id}"${dis}>รีเซ็ตรหัส</button>`) +
+        (u.locked || u.fails ? `<button class="btn sm" data-adm="unlock" data-id="${u.id}"${dis}>ปลดล็อก</button>` : "") +
+        `<button class="btn sm" data-adm="${u.admin ? "unadmin" : "admin"}" data-id="${u.id}"${dis}>${u.admin ? "ถอนสิทธิ์ผู้ดูแล" : "ให้สิทธิ์ผู้ดูแล"}</button>` +
+        (u.self ? "" : `<button class="btn sm danger" data-adm="disable" data-id="${u.id}"${dis}>ปิดการใช้งาน</button>`);
+    return `<div class="adm-row${u.disabled ? " off" : ""}"><div><b>${esc(u.name)}</b>${u.self ? ` <span class="sub">(ท่าน)</span>` : ""}<div class="meta">${pills}</div></div><div class="acts">${acts}</div></div>`;
+  }).join("");
+}
+$id("adm-list").addEventListener("click", e => {
+  const b = e.target.closest("[data-adm]"); if (!b || admBusy) return;
+  const id = +b.dataset.id, u = (admUsers || []).find(x => x.id === id); if (!u) return;
+  const a = b.dataset.adm, nm = u.name;
+  const Q = { reset: `รีเซ็ตรหัสผ่านของ ${nm}?\nรหัสเดิมจะใช้ไม่ได้ และเครื่องที่ค้างไว้ต้องเข้าใหม่`, disable: `ปิดการใช้งานบัญชีของ ${nm}?\nจะเข้าระบบไม่ได้ และเครื่องที่ค้างไว้ต้องออกทันที`,
+    enable: `เปิดใช้งานบัญชีของ ${nm}?\nระบบจะออกรหัสชั่วคราวใหม่`, admin: `ให้สิทธิ์ผู้ดูแลระบบแก่ ${nm}?`, unadmin: `ถอนสิทธิ์ผู้ดูแลระบบของ ${nm}?` };
+  if (Q[a] && !confirm(Q[a])) return;
+  admRun({ reset: () => call("adminResetPw", id), unlock: () => call("adminUnlock", id), admin: () => call("adminSetAdmin", id, true),
+    unadmin: () => call("adminSetAdmin", id, false), disable: () => call("adminSetDisabled", id, true), enable: () => call("adminSetDisabled", id, false) }[a]());
+});
+$id("adm-temp").addEventListener("click", e => {
+  if (e.target.id === "adm-hide") { admTemp = null; renderAdmin(); }
+  if (e.target.id === "adm-copy") { const pw = admTemp && admTemp.pw; if (pw && navigator.clipboard) navigator.clipboard.writeText(pw).then(() => { e.target.textContent = "คัดลอกแล้ว"; }).catch(() => {}); }
+});
+$id("adm-add").onsubmit = e => {
+  e.preventDefault(); if (admBusy) return;
+  const nm = $id("adm-name").value.replace(/\s+/g, " ").trim(), ad = $id("adm-isadmin").checked;
+  if (!nm) { notice("กรอกชื่อ-นามสกุลผู้ใช้ใหม่"); $id("adm-name").focus(); return; }
+  if (!confirm(`เพิ่มผู้ใช้ ${nm}${ad ? " (ผู้ดูแลระบบ)" : ""}?`)) return;
+  admRun(call("adminAddUser", nm, ad).then(r => { $id("adm-name").value = ""; $id("adm-isadmin").checked = false; return r; }));
+};
 
 /* ---------- งาน ---------- */
 const isDone = t => t.status === "done";
