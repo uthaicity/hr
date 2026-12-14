@@ -649,6 +649,7 @@ textarea.field { resize: vertical; min-height: 64px; }
       <span style="display:flex;gap:14px;flex-wrap:wrap">
         <label class="who"><input type="checkbox" id="doc-selall"> เลือกทั้งหมดที่แสดง</label>
         <label class="who"><input type="checkbox" id="doc-revoked"> แสดงฉบับที่ยกเลิกแล้ว</label>
+        <label class="who">เรียง <select class="field" id="doc-sort" style="width:auto;padding:4px 8px"><option value="up">อัปโหลดล่าสุดก่อน</option><option value="old">อัปโหลดเก่าสุดก่อน</option><option value="date">ตามวันที่ลงในเอกสาร</option><option value="name">ตามชื่อ</option></select></label>
       </span>
     </div>
     <main class="list" id="doc-list"></main>
@@ -885,11 +886,11 @@ const MOCK = (() => {
     inbox: () => ({ leaveOk: true, checker: true, cancels: 1, leaves: [{ no: "ต1", name: "นางสาวตัวอย่าง ใจดี", t: "ลาป่วย", from: D(-1), to: D(0), d: 2, subAt: iso(0, 8), late: 0 }, { no: "ต2", name: "นายสมมติ ทดสอบ", t: "ลาพักผ่อน", from: D(7), to: D(9), d: 3, subAt: iso(0, 9), late: 0 }] }),
     issueMemoNo: (rec, by) => { const at = new Date().toISOString(), y = String(+(rec.memoDate || at).slice(0, 4) + 543); const used = Math.max(y === memoSet.year ? memoSet.lastNo : 0, ...memoRows.filter(r => r.year === y).map(r => +r.no)); if (y === memoSet.year) memoSet.lastNo = used + 1; const o = Object.assign({}, rec, { id: "m" + Date.now(), no: String(used + 1), year: y, status: rec.status || "reserved", cancelReason: "", files: [], log: [{ at, text: "ออกเลขที่ " + (used + 1) + "/" + y, by }], createdAt: at, createdBy: by, updatedAt: at, updatedBy: by }); delete o._new; delete o._other; memoRows.push(o); return cp(o); },
     saveMemo: (t, b, by) => save("memo", t, b, by),
-    libList: id => { const L = window.LIBM || (window.LIBM = { "": [{ id: "f1", name: "01 ระเบียบ กฎหมาย", folder: true, count: 2, mode: "rw" }, { id: "f2", name: "02 แบบฟอร์ม", folder: true, count: 1, mode: "ro" }, { id: "x1", name: "แผนอัตรากำลัง 3 ปี.pdf", folder: false, size: 2400000, mime: "application/pdf", mtime: "2026-11-20T10:00:00Z", mode: "rw", by: "ตัวอย่าง" }], f1: [{ id: "x2", name: "ระเบียบค่าใช้จ่ายเดินทาง 2569.pdf", folder: false, size: 830000, mime: "application/pdf", mtime: "2026-11-25T10:00:00Z", mode: "rw" }], f2: [{ id: "x3", name: "แบบคำสั่งให้ไปราชการ.docx", folder: false, size: 41000, mime: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", mtime: "2026-12-02T10:00:00Z", mode: "ro" }] }); const top = !id; const fo = top ? { id: "", mode: "rw", crumbs: [{ id: "", name: "คลังเอกสาร" }] } : { id, mode: id === "f2" ? "ro" : "rw", crumbs: [{ id: "", name: "คลังเอกสาร" }, { id, name: L[""].find(x => x.id === id).name }] }; return { ready: true, owner: true, folder: fo, items: cp(L[id] || []), tops: top ? ["01 ระเบียบ กฎหมาย", "02 แบบฟอร์ม"] : null, modes: { "02 แบบฟอร์ม": "ro" } }; },
+    libList: id => { const L = window.LIBM || (window.LIBM = { "": [{ id: "f1", name: "01 ระเบียบ กฎหมาย", folder: true, count: 2, mode: "rw" }, { id: "f2", name: "02 แบบฟอร์ม", folder: true, count: 1, mode: "ro" }, { id: "x1", name: "แผนอัตรากำลัง 3 ปี.pdf", folder: false, size: 2400000, mime: "application/pdf", mtime: "2026-11-20T10:00:00Z", upAt: "2026-11-20T03:15:00Z", mode: "rw", by: "นายตัวอย่าง ทดสอบ" }, { id: "x4", name: "แผนอัตรากำลัง 3 ปี 1.pdf", folder: false, size: 2450000, mime: "application/pdf", mtime: "2026-12-10T09:00:00Z", upAt: "2026-12-10T02:40:00Z", mode: "rw", by: "นางสาวสมมติ ใจดี" }, { id: "x5", name: "แผนอัตรากำลัง 3 ปี (ฉบับเก่า).pdf", folder: false, size: 2100000, mime: "application/pdf", mtime: "2026-10-01T10:00:00Z", ctime: "2026-09-28T01:05:00Z", mode: "rw" }], f1: [{ id: "x2", name: "ระเบียบค่าใช้จ่ายเดินทาง 2569.pdf", folder: false, size: 830000, mime: "application/pdf", mtime: "2026-11-25T10:00:00Z", mode: "rw" }], f2: [{ id: "x3", name: "แบบคำสั่งให้ไปราชการ.docx", folder: false, size: 41000, mime: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", mtime: "2026-12-02T10:00:00Z", mode: "ro" }] }); const top = !id; const fo = top ? { id: "", mode: "rw", crumbs: [{ id: "", name: "คลังเอกสาร" }] } : { id, mode: id === "f2" ? "ro" : "rw", crumbs: [{ id: "", name: "คลังเอกสาร" }, { id, name: L[""].find(x => x.id === id).name }] }; return { ready: true, owner: true, folder: fo, items: cp(L[id] || []), tops: top ? ["01 ระเบียบ กฎหมาย", "02 แบบฟอร์ม"] : null, modes: { "02 แบบฟอร์ม": "ro" } }; },
     libSearch: q => Object.values(window.LIBM || {}).flat().filter(x => x.name.indexOf(q) >= 0).map(x => Object.assign({ path: "01 ระเบียบ กฎหมาย" }, x)),
     libLink: () => "about:blank",
     libView: id => { const x = Object.values(window.LIBM || {}).flat().find(x => x.id === id) || { name: "a.txt", size: 9 }; const ext = (x.name.match(/\.(\w+)$/) || ["", ""])[1].toLowerCase(); return { url: URL.createObjectURL(new Blob(["ไฟล์ตัวอย่าง " + x.name])), name: x.name, size: x.size, ext, type: x.mime || "", viewer: /^(docx?|xlsx?|pptx?)$/.test(ext) ? "about:blank#office" : "" }; },
-    libUploaded: () => ({ ok: true }),
+    libUploaded: (id, by) => { Object.values(window.LIBM || {}).flat().forEach(x => { if (x.id === id) { x.upAt = new Date().toISOString(); x.by = by; } }); return { ok: true }; },
     libDelete: id => { Object.keys(window.LIBM).forEach(k => { window.LIBM[k] = window.LIBM[k].filter(x => x.id !== id); }); return { ok: true }; },
     libSaveSettings: m => m,
     libConnectUrl: () => "about:blank",
@@ -1865,7 +1866,18 @@ function renderInboxBits() {
 }
 
 /* ---------- ระเบียบ/เอกสาร ---------- */
-const sortDocs = arr => arr.slice().sort((a, b) => (b.docDate || "").localeCompare(a.docDate || "") || (b.createdAt || "").localeCompare(a.createdAt || ""));
+/* ผู้อัปโหลดและเวลา: ไฟล์ล่าสุดของเอกสาร (ไม่มีไฟล์ = ตอนสร้างรายการ) */
+function docUp(d) {
+  const f = (d.files || []).filter(x => x.at).sort((a, b) => String(b.at).localeCompare(String(a.at)))[0];
+  return f ? { at: f.at, by: f.by || d.createdBy || "" } : { at: d.createdAt || "", by: d.createdBy || "" };
+}
+let docSort = "up";
+const docByUp = (a, b) => String(docUp(b).at).localeCompare(String(docUp(a).at));
+const sortDocs = arr => arr.slice().sort(
+  docSort === "old" ? (a, b) => -docByUp(a, b)
+  : docSort === "date" ? (a, b) => (b.docDate || "").localeCompare(a.docDate || "") || docByUp(a, b)
+  : docSort === "name" ? (a, b) => String(a.title || "").localeCompare(String(b.title || ""), "th") || docByUp(a, b)
+  : docByUp);
 function docMatches(d, q) {
   if (!q) return true;
   return [d.title, d.docNo, d.note, d.kind, d.category, (d.files || []).map(f => f.name).join(" ")].join(" ").toLowerCase().indexOf(q) >= 0;
@@ -1906,6 +1918,7 @@ function docCard(d) {
       ${d.category ? `<span class="tag">${esc(d.category)}</span>` : ""}
       ${files.length ? `<span>${CLIP} ${files.length} ไฟล์ · ${fmtSize(total)}</span>` : `<span>ยังไม่มีไฟล์</span>`}
       ${used ? `<span>ใช้ใน ${used} งาน</span>` : ""}
+      ${(u => `<span class="doc-up">อัปโหลด ${u.at ? libStamp(u.at) : "—"} · โดย ${u.by ? `<b>${esc(u.by)}</b>` : "—"}</span>`)(docUp(d))}
     </div>
     ${d.note ? `<div class="lastlog">${esc(d.note)}</div>` : ""}
     ${f0 || url ? `<div class="actions">
@@ -1968,6 +1981,7 @@ document.getElementById("doc-list").addEventListener("click", e => {
 document.getElementById("doc-tabs").addEventListener("click", e => { const b = e.target.closest("[data-kind]"); if (b) { docKind = b.dataset.kind; render(); } });
 document.getElementById("doc-q").addEventListener("input", e => { docQ = e.target.value; renderDocs(); });
 document.getElementById("doc-revoked").addEventListener("change", e => { showRevoked = e.target.checked; renderDocs(); });
+document.getElementById("doc-sort").addEventListener("change", e => { docSort = e.target.value; renderDocs(); });
 document.getElementById("doc-new").addEventListener("click", () => {
   const at = new Date().toISOString();
   const d = { id: newId("d"), title: "", kind: docKind || KINDS[0], category: "", docNo: "", docDate: "", status: "active", note: "", url: "", files: [], createdAt: at, createdBy: me, updatedAt: "", updatedBy: "" };
@@ -3030,7 +3044,7 @@ async function downloadMemoRegister(btn) {
    ===================================================================== */
 const LIB_MODE = { rw: "ดู + อัปโหลด", ro: "ดูอย่างเดียว", hide: "ไม่แสดง" };
 let libAi = null;  // ผลจาก "ถาม AI": { queries, tip, picked }
-let lib = null, libFolder = "", libQ = "", libHits = null, libBusy = "", libDel = null, libSet = false, libTimer = 0, libType = "", libSort = "rel";
+let lib = null, libFolder = "", libQ = "", libHits = null, libBusy = "", libDel = null, libSet = false, libTimer = 0, libType = "", libSort = "rel", libFSort = "new";
 const LIB_TYPES = [["", "ทั้งหมด"], ["pdf", "PDF"], ["word", "Word"], ["excel", "Excel"], ["other", "อื่น ๆ"]];
 const libKind = x => { const e = (x.ext || (x.name.match(/\.([a-z0-9]+)$/i) || [, ""])[1]).toLowerCase(); return e === "pdf" ? "pdf" : /^docx?$/.test(e) ? "word" : /^xlsx?$/.test(e) ? "excel" : "other"; };
 const libTerms = () => (libAi ? libAi.queries.join(" ") : libQ).replace(/[๐-๙]/g, d => String(d.charCodeAt(0) - 0x0E50)).toLowerCase().replace(/ล่าสุด|ใหม่สุด|\bpdf\b|\bword\b|\bexcel\b|ไฟล์/g, " ").split(/\s+/).filter(Boolean);
@@ -3041,6 +3055,18 @@ function libMark(s) {
 }
 const libIcon = x => x.folder ? "📁" : /pdf/i.test(x.mime) || /\.pdf$/i.test(x.name) ? "📕" : /word|\.docx?$/i.test(x.mime + x.name) ? "📘" : /sheet|excel|\.xlsx?$/i.test(x.mime + x.name) ? "📗" : /image/i.test(x.mime) ? "🖼️" : "📄";
 const libDate = s => s ? thNum(thFull(s.slice(0, 10))) : "";
+/* วันเวลาอัปโหลด (ไฟล์เก่าก่อนมีบันทึก ใช้วันที่สร้างใน OneDrive แทน) แบบ วว/ดด/ปปปป เวลา */
+const libAt = x => x.upAt || x.ctime || x.mtime || "";
+function libStamp(s) {
+  const d = new Date(s); if (isNaN(d)) return "";
+  return thNum(`${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear() + 543} ${pad(d.getHours())}:${pad(d.getMinutes())} น.`);
+}
+function libWho(x) {
+  if (x.folder) return "";
+  const when = x.upAt ? "อัปโหลด " + libStamp(x.upAt) : x.ctime ? "สร้างไฟล์ " + libStamp(x.ctime) : x.mtime ? "แก้ไขล่าสุด " + libStamp(x.mtime) : "อัปโหลด —";
+  return ` · <span class="lib-who">${when} · โดย ${x.by ? `<b>${esc(x.by)}</b>` : "—"}</span>`;
+}
+const libByNew = (a, b) => libAt(b).localeCompare(libAt(a));
 async function libLoad(folderId) {
   libFolder = folderId || ""; libBusy = "กำลังโหลด…"; renderLib();
   try { lib = await call("libList", libFolder); libBusy = ""; }
@@ -3054,7 +3080,7 @@ function libRow(x, showPath) {
     <span style="flex:1;min-width:0">${x.folder ? `<button class="t-title" data-lopen="${x.id}">${esc(x.name)}</button>` : `<span style="word-break:break-word">${showPath ? libMark(x.name) : esc(x.name)}</span>`}
       ${x.why ? `<div style="font-size:.84rem;margin:2px 0;color:var(--accent,#1f4d2b);font-weight:600">✨ ${esc(x.why)}</div>` : ""}
       ${x.snip ? `<div style="font-size:.84rem;margin:2px 0;word-break:break-word">${libMark(x.snip)}</div>` : ""}
-      <div style="font-size:.78rem;color:var(--muted)">${showPath && x.path ? "📂 " + esc(x.path) + " · " : ""}${x.folder ? thNum(x.count) + " รายการ" : x.size ? fmtSize(x.size) : esc((x.ext || "").toUpperCase())}${x.fresh ? " · ไฟล์ใหม่ (ค้นจากชื่อ)" : ""}${x.mtime ? " · " + libDate(x.mtime) : ""}${x.by ? " · อัปโหลดโดย " + esc(x.by) : ""}${owner && x.mode !== "rw" ? ` · <b>${LIB_MODE[x.mode]}</b>` : ""}</div></span>
+      <div style="font-size:.78rem;color:var(--muted)">${showPath && x.path ? "📂 " + esc(x.path) + " · " : ""}${x.folder ? thNum(x.count) + " รายการ" : x.size ? fmtSize(x.size) : esc((x.ext || "").toUpperCase())}${x.fresh ? " · ไฟล์ใหม่ (ค้นจากชื่อ)" : ""}${libWho(x)}${owner && x.mode !== "rw" ? ` · <b>${LIB_MODE[x.mode]}</b>` : ""}</div></span>
     ${x.folder ? "" : `<button class="btn sm" data-lprev="${esc(x.id)}">เปิดดู</button><button class="btn sm" data-ldl="${esc(x.id)}">ดาวน์โหลด</button>`}
     ${owner && !x.folder ? (libDel === x.id ? `<button class="btn sm danger" data-ldelyes="${esc(x.id)}">ยืนยันลบ</button><button class="btn sm" data-ldelno="1">ไม่ลบ</button>` : `<button class="btn ghost sm" data-ldel="${esc(x.id)}" aria-label="ลบ ${esc(x.name)}">ลบ</button>`) : ""}
   </div>`;
@@ -3071,8 +3097,11 @@ function renderLib() {
   const f = lib.folder, canUp = f.mode === "rw" || lib.owner;
   const crumbs = f.crumbs.map((c, i) => i < f.crumbs.length - 1 ? `<button class="btn ghost sm" data-lopen="${c.id}">${esc(c.name)}</button> ›` : `<b>${esc(c.name)}</b>`).join(" ");
   const items = libHits ? libHits.filter(x => !libType || libKind(x) === libType) : lib.items;
-  const sorted = libHits ? (libSort === "new" ? items.slice().sort((a, b) => (b.mtime || "").localeCompare(a.mtime || "")) : items)
-    : items.slice().sort((a, b) => (b.folder - a.folder) || a.name.localeCompare(b.name, "th"));
+  const byName = (a, b) => a.name.localeCompare(b.name, "th") || libByNew(a, b);
+  const sorted = libHits ? (libSort === "new" ? items.slice().sort(libByNew) : items)
+    : items.slice().sort((a, b) => (b.folder - a.folder) || (a.folder ? byName(a, b) : libFSort === "old" ? -libByNew(a, b) : libFSort === "name" ? byName(a, b) : libByNew(a, b)));
+  const fsort = !libHits && lib.items.some(x => !x.folder) ? `<div style="display:flex;gap:6px;align-items:center;justify-content:flex-end;margin-top:8px;font-size:.85rem">เรียงไฟล์
+      ${[["new", "ใหม่ → เก่า"], ["old", "เก่า → ใหม่"], ["name", "ตามชื่อ"]].map(([k, t]) => `<button class="btn sm${libFSort === k ? " primary" : ""}" data-lfsort="${k}">${t}</button>`).join("")}</div>` : "";
   const cntType = k => libHits.filter(x => !k || libKind(x) === k).length;
   const chips = libHits ? `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px">
       ${LIB_TYPES.map(([k, t]) => `<button class="btn sm${libType === k ? " primary" : ""}" data-ltype="${k}">${t} ${thNum(cntType(k))}</button>`).join("")}
@@ -3089,7 +3118,7 @@ function renderLib() {
         ${!libHits && canUp ? `<label class="btn primary">อัปโหลดเข้าโฟลเดอร์นี้<input type="file" id="lib-file" multiple hidden></label>` : !libHits ? `<span class="who">โฟลเดอร์นี้ดูอย่างเดียว</span>` : ""}
         ${lib.owner && lib.tops && !libHits ? `<button class="btn ghost" id="lib-set">ตั้งสิทธิ์โฟลเดอร์</button>` : ""}
       </span></div>
-    ${chips}
+    ${chips}${fsort}
     ${libBusy ? `<div class="uploading">${esc(libBusy)}</div>` : ""}
     ${libSet && lib.tops ? `<div class="boxed" style="margin-top:10px"><h4>ตั้งสิทธิ์โฟลเดอร์ชั้นแรก (เห็นเฉพาะคุณ)</h4>
       ${lib.tops.map(t => `<label class="lb" style="grid-template-columns:1fr 200px;align-items:center">${esc(t)}<select class="field" data-lmode="${esc(t)}">${Object.keys(LIB_MODE).map(k => `<option value="${k}"${(lib.modes[t] || "rw") === k ? " selected" : ""}>${LIB_MODE[k]}</option>`).join("")}</select></label>`).join("")}
@@ -3193,6 +3222,7 @@ document.getElementById("lib-body").addEventListener("click", async e => {
   else if (b.dataset.lopen !== undefined) { libAi = null; libHits = null; libQ = ""; document.getElementById("lib-q").value = ""; libDel = null; libLoad(b.dataset.lopen); }
   else if (b.dataset.ltype !== undefined) { libType = b.dataset.ltype; renderLib(); }
   else if (b.dataset.lsort) { libSort = b.dataset.lsort; renderLib(); }
+  else if (b.dataset.lfsort) { libFSort = b.dataset.lfsort; renderLib(); }
   else if (b.dataset.lprev) libOpen(b.dataset.lprev, true);
   else if (b.dataset.ldl) libOpen(b.dataset.ldl, false);
   else if (b.dataset.ldel) { libDel = b.dataset.ldel; renderLib(); }
