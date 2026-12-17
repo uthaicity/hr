@@ -374,6 +374,15 @@ form.add { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; }
 .meta .person { color: var(--fg); font-weight: 500; }
 .meta svg { width: 13px; height: 13px; vertical-align: -2px; }
 .tag { background: var(--sunk); padding: 0 8px; border-radius: 6px; }
+button.tag { border: 0; font: inherit; color: inherit; cursor: pointer; }
+button.tag:hover { background: var(--doing-soft); color: var(--accent); }
+.cats { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 0 2px; }
+.cats[hidden] { display: none; }
+.cats button { border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 999px; padding: 4px 12px; font: inherit; font-size: .85rem; cursor: pointer; white-space: nowrap; min-height: 32px; }
+.cats button:hover { border-color: var(--accent); }
+.cats button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); font-weight: 600; }
+.cats button .n { font-size: .78rem; opacity: .75; margin-left: 4px; }
+.cats button.zero { color: var(--muted); }
 
 .stage { background: var(--sunk); border-radius: 10px; padding: 8px 10px; display: grid; gap: 6px; }
 .stage-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 10px; font-size: .88rem; }
@@ -652,6 +661,7 @@ textarea.field { resize: vertical; min-height: 64px; }
         <label class="who">เรียง <select class="field" id="doc-sort" style="width:auto;padding:4px 8px"><option value="up">อัปโหลดล่าสุดก่อน</option><option value="old">อัปโหลดเก่าสุดก่อน</option><option value="date">ตามวันที่ลงในเอกสาร</option><option value="name">ตามชื่อ</option></select></label>
       </span>
     </div>
+    <div class="cats" id="doc-cats" role="group" aria-label="กรองตามหมวด" hidden></div>
     <main class="list" id="doc-list"></main>
     <div class="selbar" id="selbar" hidden></div>
   </div>
@@ -762,6 +772,10 @@ const LEVELS = {
 const STATUS = { todo: "ยังไม่เริ่ม", doing: "กำลังดำเนินการ", done: "เสร็จแล้ว" };
 const CATS = ["สรรหาและบรรจุแต่งตั้ง", "เลื่อนขั้น/ประเมินผล", "ลา/สวัสดิการ", "ทะเบียนประวัติ", "ฝึกอบรม", "หนังสือราชการ", "อื่น ๆ"];
 const KINDS = ["ระเบียบ/กฎหมาย", "คำสั่ง", "หนังสือราชการ", "แบบฟอร์ม", "เอกสารสแกนอื่น ๆ"];
+/* หมวดของระเบียบ/กฎหมาย (เอกสารประเภทอื่นและงานยังใช้ CATS เดิม) */
+const REG_CATS = ["กฎหมายหลักและหลักเกณฑ์ทั่วไป", "สรรหา บรรจุ แต่งตั้ง", "โอน ย้าย ช่วยราชการ", "ตำแหน่งและแผนอัตรากำลัง", "เงินเดือนและค่าตอบแทน", "ประเมินผลและเลื่อนขั้นเงินเดือน", "พนักงานจ้าง", "ลูกจ้างประจำ", "การลา", "สวัสดิการและบำเหน็จบำนาญ", "วินัย ให้ออก อุทธรณ์ร้องทุกข์ และจริยธรรม", "เครื่องราชอิสริยาภรณ์", "อื่น ๆ"];
+const catsFor = kind => kind === KINDS[0] ? REG_CATS : CATS;
+const NO_CAT = "__none__";
 const VIEWS = [ { id: "today", name: "งาน" }, { id: "doing", name: "กำลังดำเนินการ" }, { id: "due", name: "ตามกำหนดส่ง" }, { id: "done", name: "เสร็จแล้ว" } ];
 const TH_DAYS = ["อาทิตย์","จันทร์","อังคาร","พุธ","พฤหัสบดี","ศุกร์","เสาร์"];
 const TH_M = ["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
@@ -807,6 +821,21 @@ function guessCat(n) {
   if (/การลา|ใบลา|ลาป่วย|ลากิจ|ลาพักผ่อน|ลาคลอด|ลาศึกษา|บำเหน็จ|บำนาญ|สวัสดิการ|ค่ารักษา/.test(n)) return "ลา/สวัสดิการ";
   if (/อบรม|ศึกษาดูงาน/.test(n)) return "ฝึกอบรม";
   if (/ทะเบียนประวัติ|ก\.พ\. ?7/.test(n)) return "ทะเบียนประวัติ";
+  return "";
+}
+function guessRegCat(n) {
+  if (/เครื่องราช/.test(n)) return "เครื่องราชอิสริยาภรณ์";
+  if (/วินัย|ให้ออก|อุทธรณ์|ร้องทุกข์|จริยธรรม|ลงโทษ/.test(n)) return "วินัย ให้ออก อุทธรณ์ร้องทุกข์ และจริยธรรม";
+  if (/การลา|ใบลา|ลาป่วย|ลากิจ|ลาพักผ่อน|ลาคลอด|ลาศึกษา|ลาอุปสมบท/.test(n)) return "การลา";
+  if (/บำเหน็จ|บำนาญ|สวัสดิการ|ค่ารักษา|ค่าเช่าบ้าน|การศึกษาบุตร/.test(n)) return "สวัสดิการและบำเหน็จบำนาญ";
+  if (/เลื่อนขั้น|ประเมินผล/.test(n)) return "ประเมินผลและเลื่อนขั้นเงินเดือน";
+  if (/ลูกจ้างประจำ/.test(n)) return "ลูกจ้างประจำ";
+  if (/พนักงานจ้าง/.test(n)) return "พนักงานจ้าง";
+  if (/เงินเดือน|ค่าตอบแทน|ค่าจ้าง|เงินประจำตำแหน่ง|เงินเพิ่ม/.test(n)) return "เงินเดือนและค่าตอบแทน";
+  if (/โอน|ย้าย|ช่วยราชการ/.test(n)) return "โอน ย้าย ช่วยราชการ";
+  if (/อัตรากำลัง|กำหนดตำแหน่ง|โครงสร้างส่วนราชการ/.test(n)) return "ตำแหน่งและแผนอัตรากำลัง";
+  if (/สรรหา|สอบ|บรรจุ|แต่งตั้ง|คัดเลือก/.test(n)) return "สรรหา บรรจุ แต่งตั้ง";
+  if (/พระราชบัญญัติ|พ\.ร\.บ|มาตรฐานทั่วไป/.test(n)) return "กฎหมายหลักและหลักเกณฑ์ทั่วไป";
   return "";
 }
 function guessDate(n) {
@@ -922,7 +951,7 @@ const MOCK = (() => {
 let tasks = [], docs = [], loaded = false, view = "today", who = "", busy = 0;
 let editing = null, editKind = "task", draft = null, confirmDel = false, confirmFile = null, uploading = "", maxMb = 200, chunkSize = 8 * 1048576;
 let selected = new Set(), zipping = "", storeName = "google";
-let docKind = "", docQ = "", showRevoked = false, queue = [];
+let docKind = "", docCat = "", docQ = "", showRevoked = false, queue = [];
 let me = "", isAdmin = false, section = "tasks";
 let staff = [], reqs = [], settings = null;
 let memos = [], memoSettings = null, memoQ = "", memoView = "", memoYear = "", memoCancel = null;
@@ -1890,9 +1919,11 @@ function renderDocs() {
   document.getElementById("doc-tabs").innerHTML = `<button role="tab" data-kind="" aria-selected="${!docKind}">ทั้งหมด<span class="n">${pool.length}</span></button>` +
     KINDS.map(k => `<button role="tab" data-kind="${esc(k)}" aria-selected="${docKind === k}">${k}<span class="n">${cnt(k)}</span></button>`).join("");
 
+  renderDocCats(pool);
+
   const el = document.getElementById("doc-list");
   if (!loaded) { el.innerHTML = `<p class="empty">กำลังโหลดเอกสาร…</p>`; return; }
-  const shown = pool.filter(d => !docKind || (d.kind || KINDS[4]) === docKind);
+  const shown = pool.filter(d => (!docKind || (d.kind || KINDS[4]) === docKind) && (!docCat || (d.category || NO_CAT) === docCat));
   shownIds = shown.filter(d => (d.files || []).length).map(d => d.id);
   renderSel();
   if (!shown.length) {
@@ -1903,8 +1934,25 @@ function renderDocs() {
   el.innerHTML = kinds.map(k => {
     const items = sortDocs(shown.filter(d => (d.kind || KINDS[4]) === k));
     if (!items.length) return "";
-    return `<section class="group"><h2>${k}<span class="hint">${items.length} ฉบับ</span></h2>${items.map(docCard).join("")}</section>`;
+    return `<section class="group"><h2>${k}${docCat ? ` · ${docCat === NO_CAT ? "ไม่ระบุหมวด" : esc(docCat)}` : ""}<span class="hint">${items.length} ฉบับ</span></h2>${items.map(docCard).join("")}</section>`;
   }).join("");
+}
+/* แถวปุ่มหมวดใต้แท็บประเภท: ดึงหมวดจากข้อมูลจริงของประเภทที่เลือก จำนวนเปลี่ยนตามคำค้น */
+function renderDocCats(pool) {
+  const box = document.getElementById("doc-cats");
+  if (!docKind) { docCat = ""; box.hidden = true; box.innerHTML = ""; return; }
+  const ofKind = d => (d.kind || KINDS[4]) === docKind;
+  const known = catsFor(docKind);
+  const seen = new Set(docs.filter(d => ofKind(d) && (showRevoked || d.status !== "revoked")).map(d => d.category || NO_CAT));
+  if (docCat) seen.add(docCat);
+  const extra = Array.from(seen).filter(c => c !== NO_CAT && known.indexOf(c) < 0).sort((a, b) => a.localeCompare(b, "th"));
+  const list = (docKind === KINDS[0] ? known : known.filter(c => seen.has(c))).concat(extra, seen.has(NO_CAT) ? [NO_CAT] : []);
+  if (!list.length || (list.length === 1 && list[0] === NO_CAT && !docCat)) { docCat = ""; box.hidden = true; box.innerHTML = ""; return; }
+  const inKind = pool.filter(ofKind);
+  const cnt = c => inKind.filter(d => (d.category || NO_CAT) === c).length;
+  box.hidden = false;
+  box.innerHTML = `<button type="button" data-cat="" aria-pressed="${!docCat}">ทุกหมวด<span class="n">${inKind.length}</span></button>` +
+    list.map(c => { const n = cnt(c); return `<button type="button" data-cat="${esc(c)}" aria-pressed="${docCat === c}"${n ? "" : ` class="zero"`}>${c === NO_CAT ? "ไม่ระบุหมวด" : esc(c)}<span class="n">${n}</span></button>`; }).join("");
 }
 function docCard(d) {
   const files = d.files || [], f0 = files[0], used = tasksUsingDoc(d.id).length, url = safeUrl(d.url);
@@ -1915,7 +1963,7 @@ function docCard(d) {
     <div class="meta">
       ${d.docNo ? `<span>เลขที่ ${esc(d.docNo)}</span>` : ""}
       ${d.docDate ? `<span>ลงวันที่ ${thFull(d.docDate)}</span>` : ""}
-      ${d.category ? `<span class="tag">${esc(d.category)}</span>` : ""}
+      ${d.category ? `<button type="button" class="tag" data-dcat="${esc(d.category)}" data-dkindof="${esc(d.kind || KINDS[4])}" title="แสดงเฉพาะหมวดนี้">${esc(d.category)}</button>` : ""}
       ${files.length ? `<span>${CLIP} ${files.length} ไฟล์ · ${fmtSize(total)}</span>` : `<span>ยังไม่มีไฟล์</span>`}
       ${used ? `<span>ใช้ใน ${used} งาน</span>` : ""}
       ${(u => `<span class="doc-up">อัปโหลด ${u.at ? libStamp(u.at) : "—"} · โดย ${u.by ? `<b>${esc(u.by)}</b>` : "—"}</span>`)(docUp(d))}
@@ -1976,21 +2024,24 @@ document.getElementById("selbar").addEventListener("click", async e => {
 });
 document.getElementById("doc-list").addEventListener("click", e => {
   const dl = e.target.closest("[data-dl]"); if (dl) return downloadById(dl.dataset.dl, dl);
+  const tg = e.target.closest("[data-dcat]");
+  if (tg) { docKind = tg.dataset.dkindof; docCat = tg.dataset.dcat; render(); document.getElementById("doc-tabs").scrollIntoView({ block: "nearest", behavior: "smooth" }); return; }
   const b = e.target.closest("[data-dact]"); if (b) openEditor("doc", b.dataset.id);
 });
-document.getElementById("doc-tabs").addEventListener("click", e => { const b = e.target.closest("[data-kind]"); if (b) { docKind = b.dataset.kind; render(); } });
+document.getElementById("doc-tabs").addEventListener("click", e => { const b = e.target.closest("[data-kind]"); if (b) { if (docKind !== b.dataset.kind) docCat = ""; docKind = b.dataset.kind; render(); } });
+document.getElementById("doc-cats").addEventListener("click", e => { const b = e.target.closest("[data-cat]"); if (b) { docCat = b.dataset.cat; renderDocs(); } });
 document.getElementById("doc-q").addEventListener("input", e => { docQ = e.target.value; renderDocs(); });
 document.getElementById("doc-revoked").addEventListener("change", e => { showRevoked = e.target.checked; renderDocs(); });
 document.getElementById("doc-sort").addEventListener("change", e => { docSort = e.target.value; renderDocs(); });
 document.getElementById("doc-new").addEventListener("click", () => {
   const at = new Date().toISOString();
-  const d = { id: newId("d"), title: "", kind: docKind || KINDS[0], category: "", docNo: "", docDate: "", status: "active", note: "", url: "", files: [], createdAt: at, createdBy: me, updatedAt: "", updatedBy: "" };
+  const d = { id: newId("d"), title: "", kind: docKind || KINDS[0], category: docKind && docCat && docCat !== NO_CAT ? docCat : "", docNo: "", docDate: "", status: "active", note: "", url: "", files: [], createdAt: at, createdBy: me, updatedAt: "", updatedBy: "" };
   openEditor("doc", d.id, d);
 });
 
 function newDocFromFile(file) {
   const name = stripExt(file.name);
-  return { id: newId("d"), title: name, kind: guessKind(name), category: guessCat(name), docNo: "", docDate: guessDate(name), status: "active", note: "",
+  return { id: newId("d"), title: name, kind: guessKind(name), category: guessKind(name) === KINDS[0] ? guessRegCat(name) : guessCat(name), docNo: "", docDate: guessDate(name), status: "active", note: "",
     url: "", files: [], createdAt: new Date().toISOString(), createdBy: me, updatedAt: "", updatedBy: "" };
 }
 async function bulkUpload(list) {
@@ -2150,7 +2201,7 @@ function renderDocEditor() {
       <label class="lb">เลขที่<input class="field" id="ed-docno" value="${esc(d.docNo)}" placeholder="เช่น 1234/2569"></label>
       <label class="lb">ลงวันที่<input class="field" type="date" id="ed-docdate" value="${esc(d.docDate)}">${d.docDate ? `<span class="be">${thFull(d.docDate)}</span>` : ""}</label>
     </div>
-    <label class="lb">หมวดงาน<select class="field" id="ed-cat"><option value="">— ไม่ระบุ —</option>${CATS.map(c => `<option${d.category === c ? " selected" : ""}>${c}</option>`).join("")}</select></label>
+    <label class="lb">หมวดงาน<select class="field" id="ed-cat"><option value="">— ไม่ระบุ —</option>${(c => c.concat(d.category && c.indexOf(d.category) < 0 ? [d.category] : []))(catsFor(d.kind || KINDS[4])).map(c => `<option${d.category === c ? " selected" : ""}>${esc(c)}</option>`).join("")}</select></label>
     <div class="lb">สถานะ<div class="seg">
       <button type="button" data-dst="active" aria-pressed="${d.status !== "revoked"}">ใช้อยู่</button>
       <button type="button" data-dst="revoked" aria-pressed="${d.status === "revoked"}" style="--sel-bg:var(--u1-soft);--sel-fg:var(--u1)">ยกเลิกแล้ว</button></div></div>
