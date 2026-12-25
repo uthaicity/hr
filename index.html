@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <script>window.GAS_URL="https://script.google.com/macros/s/AKfycbzFczEEqOV5QdNN5oDUniCmLYNAr56FzLq1i_9dP2NSiL2zVIAFij7W7MUYxGnJRKYRYA/exec";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&family=Noto+Sans+Thai:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600&family=Mitr:wght@400;500;600&family=Noto+Sans+Thai:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap">
 <style>
 /* โทนสีและตัวอักษรตามเว็บไซต์เทศบาลเมืองอุทัยธานี: เขียวเข้ม ทอง พื้นครีม */
 :root {
@@ -958,6 +958,147 @@ h1 { font-weight: 500; }
   #revDlg { border-radius: 28px 28px 0 0; }
 }
 </style>
+<style id="note-ui">
+/* ===== โน้ตแปะ + อิโมจิ (25 ธ.ค. 69) =====
+   กระดาษใช้สีจริงของกระดาษโน้ตทั้งโหมดสว่างและมืด ตัวเขียนใช้ฟอนต์ Mali ให้ต่างจากข้อความของระบบ */
+.note { --p: #ffe573; --pi: #6a5500; position: relative; isolation: isolate; display: flex; flex-direction: column; min-height: 168px; min-width: 0;
+  padding: 6px 12px 10px; color: #2b2917; font-family: var(--font-body); }
+.note.c-pink { --p: #ffc3d3; --pi: #8a2948; } .note.c-blue { --p: #bfe2f6; --pi: #1d5475; }
+.note.c-green { --p: #cfeaa9; --pi: #3d5d12; } .note.c-orange { --p: #ffcf99; --pi: #7d4309; }
+/* เอียงเฉพาะแผ่นกระดาษ ตัวหนังสือตรงและคมเสมอ */
+.note::before { content: ""; position: absolute; inset: 0; z-index: -1; transform: rotate(var(--r, 0deg)); border-radius: 2px 2px 26px 3px / 2px 2px 7px 3px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--p) 91%, #5b4a00) 0, color-mix(in srgb, var(--p) 96%, #5b4a00) 30px, var(--p) 34px, var(--p) 72%, color-mix(in srgb, var(--p) 80%, #fff) 100%); }
+.note::after { content: ""; position: absolute; z-index: -2; left: 6px; right: 14px; bottom: 9px; height: 40%; transform: rotate(calc(var(--r, 0deg) - 2.2deg)); box-shadow: 0 10px 13px rgba(31, 42, 36, .34); }
+.note-top { display: flex; align-items: center; min-height: 30px; margin: 0 -6px 2px; }
+.note-top .sp { flex: 1; }
+.n-ib { border: 0; background: none; color: var(--pi); width: 32px; height: 30px; border-radius: 9px; display: grid; place-items: center; cursor: pointer; padding: 0; opacity: .72; }
+.n-ib svg { width: 17px; height: 17px; }
+.n-ib:hover, .n-ib:focus-visible { opacity: 1; background: rgba(255, 255, 255, .5); }
+.n-ib[aria-pressed="true"] { opacity: 1; } .n-ib[aria-pressed="true"] svg { fill: #c0392b; stroke: #8f2419; }
+.note p { margin: 0 0 10px; font: 500 1rem/1.5 "Mali", var(--font-body); overflow-wrap: anywhere; white-space: pre-line; flex: 1; }
+.note .big { display: block; font-size: 1.95rem; line-height: 1.2; margin-bottom: 2px; }
+.note .only { font-size: 3.4rem; line-height: 1.25; text-align: center; }
+.note-by { font-size: .78rem; line-height: 1.45; color: var(--pi); }
+.note-by b { font-weight: 700; } .note-by .you { font-weight: 700; background: rgba(255, 255, 255, .62); border-radius: 6px; padding: 0 5px; }
+.n-task { display: flex; gap: 6px; align-items: baseline; text-align: left; border: 0; border-top: 1px dashed color-mix(in srgb, var(--pi) 45%, transparent); background: none; color: var(--pi); font: 500 .8rem/1.4 var(--font-body); padding: 6px 0 5px; cursor: pointer; width: 100%; }
+.n-task span { text-decoration: underline; text-underline-offset: 2px; text-decoration-color: color-mix(in srgb, var(--pi) 45%, transparent); }
+.n-task:hover span { text-decoration-color: currentColor; }
+
+/* ปุ่มอิโมจิตอบกลับ ใช้ทั้งบนโน้ตและบนการ์ดงาน */
+.reacts { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin-top: 7px; }
+.rx { display: inline-flex; align-items: center; gap: 4px; min-height: 30px; border-radius: 999px; border: 1px solid transparent; padding: 0 9px 0 7px; cursor: pointer; font: 500 .78rem/1 var(--font-body); background: var(--sunk); color: var(--fg); }
+.rx i { font-style: normal; font-size: 1.05rem; line-height: 1; }
+.rx[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.rx.add { padding: 0 7px; color: var(--muted); } .rx.add svg { width: 19px; height: 19px; }
+.rx.add:hover { color: var(--accent); }
+.note .rx { background: rgba(255, 255, 255, .58); color: #2b2917; } .note .rx:hover { background: rgba(255, 255, 255, .85); }
+.note .rx[aria-pressed="true"] { border-color: var(--pi); background: rgba(255, 255, 255, .8); }
+.note .rx.add { color: var(--pi); }
+.note .rx.ack { background: #2f5d47; color: #f2f7f1; padding: 0 12px 0 9px; font-weight: 600; min-height: 34px; } .note .rx.ack:hover { background: #264d3b; }
+
+/* ตั้งกระดาษโน้ต: กดเพื่อเขียนใบใหม่ */
+.pad { position: relative; isolation: isolate; min-height: 168px; border: 0; background: none; cursor: pointer; padding: 0 0 13px; font-family: var(--font-body); color: #5b4a00; display: grid; }
+.pad i { position: absolute; inset: 0 0 0 0; border-radius: 2px; box-shadow: 0 1px 2px rgba(31, 42, 36, .22); }
+.pad i:nth-child(1) { background: #bfe2f6; transform: translate(3px, 0); bottom: 0; }
+.pad i:nth-child(2) { background: #cfeaa9; bottom: 3px; }
+.pad i:nth-child(3) { background: #ffcf99; transform: translate(2px, 0); bottom: 6px; }
+.pad i:nth-child(4) { background: #ffc3d3; transform: translate(-1px, 0); bottom: 9px; }
+.pad i:nth-child(5) { bottom: 12px; border-radius: 2px 2px 26px 3px / 2px 2px 7px 3px; background: linear-gradient(180deg, #f1d667 0, #f7dd6d 30px, #ffe573 34px, #ffe573 72%, #ffeb95 100%); transition: transform .22s var(--ease, ease); transform-origin: 50% 0; }
+.pad span { position: relative; z-index: 1; align-self: center; justify-self: center; display: grid; justify-items: center; gap: 6px; font: 600 1.02rem/1.3 "Mali", var(--font-body); }
+.pad span svg { width: 26px; height: 26px; }
+.pad:hover i:nth-child(5), .pad:focus-visible i:nth-child(5) { transform: perspective(500px) rotateX(16deg); }
+
+/* กระดานรวม และแถวโน้ตบนภาพรวม */
+.nboard { display: grid; grid-template-columns: repeat(auto-fill, minmax(204px, 1fr)); gap: 24px 22px; padding: 6px 4px 18px; align-items: start; }
+.nstrip h3 { margin: 0 0 12px; display: flex; align-items: center; gap: 8px; font: 500 1.05rem/1.3 var(--font-display); }
+.nstrip .row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; align-items: start; padding-bottom: 10px; }
+.nstrip .row > .sk { grid-column: 2 / -1; }
+.nboard .empty { grid-column: 2 / -1; align-self: center; text-align: left; }
+.nboard .off-hint, .nboard .off-hint ~ .empty { grid-column: 1 / -1; } .nboard .off-hint { padding: 0; font-size: .88rem; }
+.note.off { opacity: .74; }
+.note .back { align-self: start; margin-top: 7px; }
+@media (max-width: 860px) {
+  .nstrip .row { display: flex; overflow-x: auto; scroll-snap-type: x proximity; margin: 0 -14px; padding: 4px 14px 18px; scroll-padding-left: 14px; gap: 14px; scrollbar-width: none; }
+  .nstrip .row > * { flex: 0 0 188px; scroll-snap-align: start; } .nstrip .row > .pad { flex-basis: 128px; }
+  .nboard { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 14px; }
+}
+
+/* โน้ตบนการ์ดงาน: จอกว้างแปะขอบขวาเหมือนแปะหน้าแฟ้ม จอแคบอยู่ใต้เนื้องาน */
+#list { container: tlist / inline-size; }
+.task.has-note { align-items: start; } .task.has-note .t-body { align-content: start; }
+.t-notes { grid-column: 2; display: grid; align-content: start; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 14px; align-items: start; min-width: 0; padding: 2px 4px 8px 0; }
+.t-notes .note { min-height: 128px; } .t-notes .note p { font-size: .94rem; }
+.t-notes .more { grid-column: 1 / -1; justify-self: start; }
+@container tlist (min-width: 620px) {
+  .task.has-note { grid-template-columns: auto minmax(0, 1fr) 184px; }
+  .task.has-note .t-notes { grid-column: 3; grid-template-columns: minmax(0, 1fr); margin: 0 -4px 0 4px; }
+}
+@container tlist (max-width: 419px) { .t-notes { grid-column: 1 / -1; } }
+.t-tools { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.t-tools .stick { min-height: 32px; border-radius: 12px; border: 1px solid #ecd15a; background: #fff3b8; color: #5b4a00; display: inline-flex; gap: 6px; align-items: center; padding: 0 11px 0 9px; font: 500 .84rem/1 var(--font-body); cursor: pointer; }
+.t-tools .stick svg { width: 16px; height: 16px; } .t-tools .stick:hover { background: #ffe573; }
+@media (prefers-color-scheme: dark) { .t-tools .stick { background: #3a3218; color: #f6d98b; border-color: #6d5c22; } .t-tools .stick:hover { background: #4a4020; } }
+
+/* กล่องเขียนโน้ต */
+#noteDlg, #emoDlg { border: 0; padding: 0; background: var(--surface); color: var(--fg); box-shadow: var(--shadow); }
+#noteDlg { width: min(560px, calc(100vw - 28px)); max-height: 92vh; overflow-y: auto; border-radius: 28px; }
+#noteDlg::backdrop { background: var(--shade); }
+#noteDlg .in { display: grid; gap: 14px; padding: 20px 22px; }
+#noteDlg h3 { margin: 0; font: 500 1.15rem/1.3 var(--font-display); }
+.nd-top { display: grid; grid-template-columns: 252px minmax(0, 1fr); gap: 22px; align-items: start; }
+.nd-paper.note { min-height: 236px; padding: 14px 16px 12px; --r: -.6deg; }
+.nd-paper textarea { flex: 1; min-height: 168px; border: 0; background: none; resize: none; padding: 22px 0 0; color: inherit; font: 500 1.12rem/1.5 "Mali", var(--font-body); width: 100%; outline: 0; }
+.nd-paper textarea::placeholder { color: var(--pi); opacity: .75; }
+.nd-paper:focus-within::before { outline: 2px solid var(--accent); outline-offset: 3px; }
+.nd-side { display: grid; gap: 14px; align-content: start; min-width: 0; }
+.nd-h { font-size: .82rem; color: var(--muted); margin: 0 0 5px; }
+.nd-emo { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.emo { border: 0; background: none; border-radius: 12px; min-height: 42px; font-size: 1.5rem; line-height: 1; cursor: pointer; padding: 0; color: var(--fg); font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif; }
+.emo:hover, .emo:focus-visible { background: var(--accent-soft); }
+.nd-emo .all { grid-column: span 2; font: 500 .84rem/1.2 var(--font-body); background: var(--sunk); }
+.nd-col { display: flex; gap: 10px; border: 0; margin: 0; padding: 0; }
+.nd-col label { cursor: pointer; display: block; }
+.nd-col input + span { display: block; width: 40px; height: 40px; border-radius: 2px 2px 12px 3px / 2px 2px 5px 3px; box-shadow: 0 1px 3px rgba(31, 42, 36, .3); }
+.nd-col input:checked + span { outline: 3px solid var(--accent); outline-offset: 3px; }
+.nd-col input:focus-visible + span { outline: 3px dashed var(--accent); outline-offset: 3px; }
+.nd-say { display: flex; flex-wrap: wrap; gap: 6px; }
+.nd-say button { border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 999px; min-height: 34px; padding: 0 12px; font: 400 .86rem/1 var(--font-body); cursor: pointer; }
+.nd-say button:hover { background: var(--gold-soft); border-color: var(--gold-bright); }
+.nd-hint { font-size: .84rem; color: var(--muted); margin: -6px 0 0; }
+.nd-foot { display: flex; align-items: center; gap: 8px; } .nd-foot .cnt { margin-right: auto; font-size: .82rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.nd-err { color: var(--u1); font-size: .88rem; font-weight: 600; }
+
+/* ตัวเลือกอิโมจิ */
+#emoDlg { width: min(372px, calc(100vw - 20px)); max-height: min(500px, 86vh); border-radius: 22px; margin: 0; overflow: hidden; border: 1px solid var(--line); }
+#emoDlg[open] { display: flex; }
+#emoDlg::backdrop { background: transparent; }
+#emoDlg .in { display: flex; flex-direction: column; gap: 10px; padding: 12px 12px 0; min-height: 0; width: 100%; }
+.em-six { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.em-six button { border: 0; background: var(--sunk); border-radius: 14px; min-height: 58px; display: grid; justify-items: center; align-content: center; gap: 3px; cursor: pointer; font: 500 .78rem/1.2 var(--font-body); color: var(--fg); }
+.em-six button i { font-style: normal; font-size: 1.45rem; line-height: 1; }
+.em-six button:hover, .em-six button[aria-pressed="true"] { background: var(--accent-soft); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.em-nav { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border-bottom: 1px solid var(--line); padding-bottom: 4px; margin-bottom: -6px; }
+.em-nav .emo { font-size: 1.2rem; min-height: 40px; }
+.em-list { overflow-y: auto; min-height: 0; padding-bottom: 12px; overscroll-behavior: contain; }
+.em-list h4 { margin: 8px 2px 2px; font: 500 .82rem/1.4 var(--font-body); color: var(--muted); }
+.em-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); }
+.emo-row { margin-top: -8px; }
+
+@media (pointer: coarse) { .n-ib { width: 38px; height: 38px; } .rx { min-height: 36px; } .t-tools .stick { min-height: 38px; } }
+@media (max-width: 600px) {
+  #noteDlg { margin: auto 0 0; width: 100%; max-width: 100%; border-radius: 28px 28px 0 0; }
+  #noteDlg .in { padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px)); gap: 12px; }
+  .nd-top { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .nd-paper.note { min-height: 150px; } .nd-paper textarea { min-height: 96px; padding-top: 12px; }
+  .nd-emo { grid-template-columns: repeat(8, minmax(0, 1fr)); } .nd-emo .all { grid-column: 1 / -1; min-height: 38px; }
+  .nd-emo .emo:nth-child(n+9):not(.all) { display: none; }
+  #emoDlg { margin: auto 0 0; width: 100%; max-width: 100%; border-radius: 28px 28px 0 0; max-height: 72vh; border: 0; }
+  #emoDlg::backdrop { background: var(--shade); }
+  #emoDlg .in { padding: 16px 16px 0; }
+}
+@media (max-width: 420px) { .nboard .note { padding: 4px 10px 9px; } .nboard .note p { font-size: .94rem; } }
+@media (forced-colors: active) { .note, .pad { border: 1px solid; } }
+</style>
 </head>
 <body class="locked">
 <section id="login" aria-label="เข้าสู่ระบบ">
@@ -1020,6 +1161,10 @@ h1 { font-weight: 500; }
 
   <div class="panel" id="home-panel" hidden></div>
   <div class="panel" id="plan-panel" hidden></div>
+  <div class="panel" id="notes-panel" hidden>
+    <div class="toolbar"><div class="tabs" role="tablist" id="note-tabs"></div></div>
+    <main class="nboard" id="note-board"></main>
+  </div>
 
   <div class="panel" id="task-panel">
    <div class="task-grid"><div class="task-main">
@@ -1159,6 +1304,8 @@ h1 { font-weight: 500; }
 <nav class="mnav" id="mnav" aria-label="เมนูหลัก (มือถือ)"></nav>
 <dialog id="moreDlg" aria-labelledby="moreTitle"></dialog>
 <dialog id="revDlg" aria-labelledby="revTitle"></dialog>
+<dialog id="noteDlg" aria-labelledby="noteTitle"></dialog>
+<dialog id="emoDlg" aria-label="เลือกอิโมจิ"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="print" aria-hidden="true"></div>
 
@@ -1328,12 +1475,24 @@ const MOCK = (() => {
         { id: "b3", n: "ประกาศผล", s: D(14), e: D(14), done: false, todo: [] }] }
   ];
   rows[1].link = { p: "p2", ph: "b1", td: "y1" };
+  rows[0].react = { "🙏": ["วิชัย"] }; rows[5].react = { "👏": ["สมศรี", "หัวหน้าฝ่าย"] };
+  const noteRows = [
+    { id: "n1", text: "✍️ ฝากแฟ้มไว้กับเลขาฯ แล้ว บ่ายสองแวะรับคืนได้", color: "yellow", to: "ผู้ทดสอบ", task: "s1", pin: false, by: "วิชัย", at: iso(0, 8), react: {}, off: null },
+    { id: "n2", text: "📅 ปิดรับแบบประเมินรอบ 1 พรุ่งนี้ 16.30 น. กองไหนยังไม่ส่งช่วยกันโทรตาม", color: "orange", to: "", task: "s2", pin: true, by: "สมศรี", at: iso(-1, 9), react: { "👍": ["วิชัย", "หัวหน้าฝ่าย"] }, off: null },
+    { id: "n3", text: "📎 อย่าลืมสำเนาคำสั่งเลื่อนระดับ 2 คน ก่อนส่งรายชื่อ", color: "blue", to: "วิชัย", task: "s7", pin: false, by: "ผู้ทดสอบ", at: iso(-1, 14), react: { "✅": ["วิชัย"] }, off: null },
+    { id: "n4", text: "🎂 วันเกิดหัวหน้าฝ่ายสัปดาห์หน้า มาเขียนการ์ดกันที่โต๊ะสมศรี", color: "green", to: "", task: "", pin: false, by: "วิชัย", at: iso(-1, 11), react: { "🎉": ["สมศรี"], "😻": ["หัวหน้าฝ่าย"] }, off: null },
+    { id: "n5", text: "📞 โทรถามกองคลังเรื่องสลิปเงินเดือนเดือนนี้", color: "pink", to: "__me", task: "", pin: false, by: "ผู้ทดสอบ", at: iso(-2, 10), react: {}, off: null },
+    { id: "n6", text: "📥 วางใบลากองช่างไว้บนโต๊ะแล้ว", color: "green", to: "ผู้ทดสอบ", task: "", pin: false, by: "วิชัย", at: iso(-3, 10), react: { "👍": ["ผู้ทดสอบ"] }, off: { by: "ผู้ทดสอบ", at: iso(-2, 9) } }
+  ];
   const tbl = k => ({ doc: docRows, req: reqRows, staff: staffRows, memo: memoRows, plan: planRows }[k] || rows);
   function save(k, t, base, by) { const a = tbl(k), i = a.findIndex(r => r.id === t.id); t.files = i >= 0 ? a[i].files : []; t.updatedAt = new Date().toISOString(); t.updatedBy = by; if (i >= 0) a[i] = cp(t); else a.push(cp(t)); return { ok: true, task: cp(t) }; }
   return {
     getConfig: () => ({ email: "", maxFileMb: 200 }),
-    listAll: () => ({ tasks: cp(rows), docs: cp(docRows), staff: cp(staffRows), reqs: cp(reqRows), settings: cp(mockSettings), memos: cp(memoRows), memoSettings: cp(memoSet), plans: cp(planRows) }),
+    listAll: () => ({ tasks: cp(rows), docs: cp(docRows), staff: cp(staffRows), reqs: cp(reqRows), settings: cp(mockSettings), memos: cp(memoRows), memoSettings: cp(memoSet), plans: cp(planRows), notes: cp(noteRows) }),
     savePlan: (p, b, by) => { const r = save("plan", p, b, by), also = []; (p.phases || []).forEach(ph => (ph.todo || []).forEach(td => { const t = td.task && rows.find(x => x.id === td.task); if (t && t.link && t.link.p === p.id && (t.status === "done") !== !!td.done) { t.status = td.done ? "done" : "todo"; t.doneAt = td.done ? T : ""; t.updatedAt = new Date().toISOString(); also.push({ k: "task", rec: cp(t) }); } })); if (also.length) r.also = also; return r; },
+    saveNote: (n, by) => { const at = new Date().toISOString(); let r = noteRows.find(x => x.id === n.id); if (r) Object.assign(r, n, { editedAt: at }); else noteRows.push(r = Object.assign({ pin: false, by, at, editedAt: "", react: {}, off: null }, n)); return cp(r); },
+    setNote: (id, set, by) => { const r = noteRows.find(x => x.id === id); if ("pin" in set) r.pin = set.pin; if ("off" in set) r.off = set.off ? { by, at: new Date().toISOString() } : null; return cp(r); },
+    reactTo: (k, id, e, on, by) => { const r = (k === "task" ? rows : noteRows).find(x => x.id === id), m = r.react || (r.react = {}), a = (m[e] || []).filter(x => x !== by); if (on) a.push(by); if (a.length) m[e] = a; else delete m[e]; return { react: cp(m) }; },
     deletePlan: id => { planRows = planRows.filter(r => r.id !== id); return { ok: true }; },
     inbox: () => ({ leaveOk: true, checker: true, cancels: 1, leaves: [{ no: "ต1", name: "นางสาวตัวอย่าง ใจดี", t: "ลาป่วย", from: D(-1), to: D(0), d: 2, subAt: iso(0, 8), late: 0 }, { no: "ต2", name: "นายสมมติ ทดสอบ", t: "ลาพักผ่อน", from: D(7), to: D(9), d: 3, subAt: iso(0, 9), late: 0 }] }),
     issueMemoNo: (rec, by) => { const at = new Date().toISOString(), y = String(+(rec.memoDate || at).slice(0, 4) + 543); const used = Math.max(y === memoSet.year ? memoSet.lastNo : 0, ...memoRows.filter(r => r.year === y).map(r => +r.no)); if (y === memoSet.year) memoSet.lastNo = used + 1; const o = Object.assign({}, rec, { id: "m" + Date.now(), no: String(used + 1), year: y, status: rec.status || "reserved", cancelReason: "", files: [], log: [{ at, text: "ออกเลขที่ " + (used + 1) + "/" + y, by }], createdAt: at, createdBy: by, updatedAt: at, updatedBy: by }); delete o._new; delete o._other; memoRows.push(o); return cp(o); },
@@ -1380,7 +1539,7 @@ let staff = [], reqs = [], settings = null;
 let memos = [], memoSettings = null, memoQ = "", memoView = "", memoYear = "", memoCancel = null;
 let plans = [], inboxData = null, popOpen = "", leaveTok = "", authSrc = "";
 section = "home";
-try { const s0 = localStorage.getItem("hr-section"); section = ["home", "tasks", "plan", "docs", "req", "staff", "memo", "lib", "admin"].indexOf(s0) >= 0 ? s0 : "home"; } catch (e) {}
+try { const s0 = localStorage.getItem("hr-section"); section = ["home", "tasks", "notes", "plan", "docs", "req", "staff", "memo", "lib", "admin"].indexOf(s0) >= 0 ? s0 : "home"; } catch (e) {}
 
 function notice(msg) {
   const n = document.getElementById("notice"); n.textContent = msg || ""; n.hidden = !msg;
@@ -1535,7 +1694,7 @@ function showLogin(msg) {
   $id("lgErr").textContent = msg || "";
   ($id("lgName").value ? $id("lgPw") : $id("lgName")).focus();
 }
-function clearData() { tasks = []; docs = []; staff = []; reqs = []; memos = []; plans = []; inboxData = null; popOpen = ""; closePlan(true); hideToast(); ["moreDlg", "revDlg"].forEach(x => { if ($id(x).open) $id(x).close(); }); $id("revDlg").replaceChildren(); histOpen.clear(); settings = null; memoSettings = null; me = ""; isAdmin = false; admUsers = null; admTemp = null; $id("adm-temp").innerHTML = ""; $id("adm-list").innerHTML = "";
+function clearData() { tasks = []; docs = []; staff = []; reqs = []; memos = []; plans = []; notes = []; nd = null; noteView = "all"; noteMore.clear(); inboxData = null; popOpen = ""; closePlan(true); hideToast(); ["moreDlg", "revDlg", "noteDlg", "emoDlg"].forEach(x => { if ($id(x).open) $id(x).close(); }); $id("revDlg").replaceChildren(); $id("noteDlg").replaceChildren(); histOpen.clear(); settings = null; memoSettings = null; me = ""; isAdmin = false; admUsers = null; admTemp = null; $id("adm-temp").innerHTML = ""; $id("adm-list").innerHTML = "";
   leaveTok = ""; authSrc = ""; try { sessionStorage.removeItem("leave.token"); } catch (x) {} }
 function sessionExpired() {
   if (!TOKEN) return;
@@ -1580,10 +1739,10 @@ $id("pwForm").onsubmit = async e => {
 let PREFETCH = null;  // listAll ที่ยิงไว้ตั้งแต่ตอนเปิดหน้า (ใช้ครั้งเดียว)
 async function load(quiet) {
   try {
-    const pre = PREFETCH; PREFETCH = null;
+    const pre = PREFETCH, tick = noteTick; PREFETCH = null;
     const r = (pre && await pre) || await call("listAll");
     const n0 = loaded ? inboxCount() : Infinity;
-    tasks = r.tasks || []; docs = r.docs || []; staff = r.staff || []; reqs = r.reqs || []; settings = r.settings || settings; memos = r.memos || []; memoSettings = r.memoSettings || memoSettings; plans = r.plans || []; loaded = true; setToday();
+    notes = takeNotes(r, tick); tasks = r.tasks || []; docs = r.docs || []; staff = r.staff || []; reqs = r.reqs || []; settings = r.settings || settings; memos = r.memos || []; memoSettings = r.memoSettings || memoSettings; plans = r.plans || []; loaded = true; setToday();
     loadInbox();
     if (!quiet && LIVE) notice("");
     render(); if (inboxCount() > n0) FX.ring();
@@ -1728,9 +1887,10 @@ async function downloadZip(metas, zipName, onPct) {
 }
 
 /* ---------- เปลี่ยนส่วน งาน / ระเบียบ-เอกสาร ---------- */
-const SEC_NAME = { home: "ภาพรวม", tasks: "งาน", plan: "ปฏิทินแผนงาน", docs: "ระเบียบ/เอกสาร", req: "คำร้อง", staff: "บุคลากร", memo: "เลขบันทึก", lib: "คลังเอกสาร", admin: "ผู้ดูแลระบบ" };
+const SEC_NAME = { home: "ภาพรวม", tasks: "งาน", notes: "โน้ตแปะ", plan: "ปฏิทินแผนงาน", docs: "ระเบียบ/เอกสาร", req: "คำร้อง", staff: "บุคลากร", memo: "เลขบันทึก", lib: "คลังเอกสาร", admin: "ผู้ดูแลระบบ" };
 const ic = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const NAV_IC = {
+  notes: ic('<path d="M4 4h16v10l-6 6H4z"/><path d="M14 20v-6h6"/><path d="M8 9h8M8 13h3"/>'),
   home: ic('<rect x="3" y="3" width="7" height="8" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="15" width="7" height="6" rx="2"/>'),
   plan: ic('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18M7 14h6M7 17h10"/>'),
   tasks: ic('<rect x="4" y="4" width="16" height="17" rx="3"/><path d="M9 3h6v3H9zM8 12l2 2 4-4M8 17h8"/>'),
@@ -1935,7 +2095,7 @@ const FX = (() => {
   watch($id("mainnav"), '[aria-selected="true"]', "::before", "y");
   watch($id("mnav"), '[aria-current="page"]', "::before", "x");
   document.querySelectorAll(".tabs").forEach(t => watch(t, '[aria-selected="true"]', "::after", "xw"));
-  return { before, after, resume, flash, ring, openDrawer, closeDrawer, openPop };
+  return { before, after, resume, flash, ring, play, openDrawer, closeDrawer, openPop };
 })();
 
 /* โครงรายการระหว่างรอข้อมูลจากเซิร์ฟเวอร์ */
@@ -1997,12 +2157,13 @@ function render() {
   const nb = (id, n, cls) => `<button role="tab" data-sec="${id}" aria-selected="${section === id}">${NAV_IC[id]}<span>${SEC_NAME[id]}</span><span class="n${cls ? " " + cls : ""}">${loaded && n !== undefined ? n : ""}</span></button>`;
   const planN = plans.filter(p => !planDone(p)).length || "";
   document.getElementById("mainnav").innerHTML = `<div class="nav-h">เมนู</div>` +
-    nb("home") + nb("tasks", openN) + nb("plan", planN) + nb("docs", docN) + nb("req", reqN) + nb("staff", staffN) + nb("memo", memoN) + nb("lib") +
+    nb("home") + nb("tasks", openN) + nb("notes", liveNotes().length || "") + nb("plan", planN) + nb("docs", docN) + nb("req", reqN) + nb("staff", staffN) + nb("memo", memoN) + nb("lib") +
     (isAdmin ? `<div class="nav-h">ผู้ดูแล</div>` + nb("admin") : "") +
     `<a class="navlink" href="${LEAVE_URL}" target="_blank" rel="noopener" data-leave title="เปิดระบบวันลาในแท็บใหม่ ไม่ต้องเข้าสู่ระบบซ้ำ"><span style="display:flex;gap:10px;align-items:center">${NAV_IC.leave}<b>ระบบวันลา</b><span class="ext">↗</span></span><small>รหัสเดียวกับระบบนี้ · เปิดแล้วเข้าได้เลย</small><span class="go">เปิดระบบวันลา</span></a>`;
   document.getElementById("sec-title").textContent = SEC_NAME[section] || "";
   $id("home-panel").hidden = section !== "home";
   $id("plan-panel").hidden = section !== "plan";
+  $id("notes-panel").hidden = section !== "notes";
   document.getElementById("admin-panel").hidden = section !== "admin";
   document.getElementById("task-panel").hidden = section !== "tasks";
   document.getElementById("doc-panel").hidden = section !== "docs";
@@ -2013,6 +2174,7 @@ function render() {
   if (section === "tasks") renderTasks();
   else if (section === "home") renderHome();
   else if (section === "plan") renderPlans();
+  else if (section === "notes") renderNotes();
   else if (section === "docs") renderDocs();
   else if (section === "req") renderReqs();
   else if (section === "memo") renderMemos();
@@ -2020,7 +2182,7 @@ function render() {
   else if (section === "admin") { if (!admUsers && !admBusy) admLoad(); else renderAdmin(); }
   else renderStaff();
   renderInboxBits();
-  navN = { tasks: openN, req: reqN, staff: staffN, memo: memoN }; renderMnav();
+  navN = { notes: liveNotes().length || "", tasks: openN, req: reqN, staff: staffN, memo: memoN }; renderMnav();
   FX.after();
   if (pOpen && pOpen !== "new" && !pSaving && pDraft) { const cur = plans.find(x => x.id === pOpen); if (!cur) closePlan(); else if (cur.updatedAt !== pDraft.updatedAt) { pDraft = clone(cur); renderPlanDrawer(); } }
 }
@@ -2092,6 +2254,265 @@ $id("adm-add").onsubmit = e => {
   if (!confirm(`เพิ่มผู้ใช้ ${nm}${ad ? " (ผู้ดูแลระบบ)" : ""}?`)) return;
   admRun(call("adminAddUser", nm, ad).then(r => { $id("adm-name").value = ""; $id("adm-isadmin").checked = false; return r; }));
 };
+
+/* ---------- โน้ตแปะ + อิโมจิ (25 ธ.ค. 69) ----------
+   โน้ต = {id, text, color, to, task, pin, by, at, editedAt, react: {อิโมจิ: [ชื่อ]}, off: {by, at}|null}
+   to: "" = ทุกคน · ONLY_ME = เฉพาะคนเขียน (เซิร์ฟเวอร์ไม่ส่งให้คนอื่น) · ชื่อคน = ทุกคนเห็น แต่ขึ้นกระดิ่งของคนนั้นจนกว่าจะกดอิโมจิตอบ */
+const ONLY_ME = "__me", NOTE_MAX = 200;
+const NOTE_COLORS = [["yellow", "เหลือง", "#ffe573"], ["pink", "ชมพู", "#ffc3d3"], ["blue", "ฟ้า", "#bfe2f6"], ["green", "เขียว", "#cfeaa9"], ["orange", "ส้ม", "#ffcf99"]];
+const NOTE_SAY = ["✍️ รอลงนาม", "📞 โทรกลับด้วย", "📎 ขอเอกสารเพิ่ม", "👀 ฝากตรวจให้หน่อย", "📥 วางแฟ้มไว้บนโต๊ะแล้ว"];
+const RX_MAIN = [["👍", "รับทราบ"], ["🙏", "ขอบคุณ"], ["👏", "เยี่ยมมาก"], ["✅", "ทำแล้ว"], ["⏰", "ขอด่วน"], ["❓", "ขอถามเพิ่ม"]];
+/* อิโมจิพร้อมคำค้นภาษาไทย: [ชื่อหมวด, ไอคอนหมวด, รายการ] (เลี่ยงตัวใหม่กว่าปี 2562 และธงชาติ ซึ่ง Windows บางเครื่องแสดงไม่ได้) */
+const EMOJI = [
+  ["งานเอกสาร", "📄", "✍️ ลงนาม เซ็น เขียน|📎 แนบ คลิป เอกสาร|📄 เอกสาร กระดาษ หนังสือ|📑 เอกสารคั่นหน้า ดัชนี|📋 รายการ ตรวจ|📁 แฟ้ม โฟลเดอร์|🗂️ แฟ้มแยกเรื่อง จัดเก็บ|🗃️ ทะเบียน จัดเก็บ|📝 จด บันทึก|🖊️ ปากกา เซ็น|📌 หมุด ปัก สำคัญ|📍 ตำแหน่ง หมุด|📥 รับเข้า|📤 ส่งออก|📨 หนังสือเข้า จดหมาย|✉️ จดหมาย อีเมล|🖨️ พิมพ์ ปริ้น|📠 แฟกซ์|💻 คอม คอมพิวเตอร์|📊 กราฟ สรุป รายงาน|📈 เพิ่มขึ้น เลื่อนขั้น|📉 ลดลง|🔍 ค้นหา ตรวจ|📚 ระเบียบ หนังสือ กฎหมาย|⚖️ กฎหมาย วินัย|💰 เงิน เงินเดือน งบ|💳 บัตร|🧾 ใบเสร็จ เบิก|🧮 คำนวณ ลูกคิด|🔑 กุญแจ รหัส|🔒 ล็อก ลับ|🔗 ลิงก์ เชื่อม|✂️ กรรไกร ตัด"],
+  ["เวลาและสถานะ", "⏰", "✅ เสร็จ ทำแล้ว ถูก|☑️ ติ๊ก เสร็จ|❌ ไม่ ผิด ยกเลิก|⚠️ ระวัง เตือน|❗ สำคัญ ด่วน|‼️ สำคัญมาก ด่วนที่สุด|❓ ถาม สงสัย|🔥 ด่วน ร้อน|⏰ เวลา ด่วน ปลุก|⏳ รอ กำลัง|📅 วัน นัด ปฏิทิน|🔔 เตือน กระดิ่ง|🔄 แก้ไข วน อีกครั้ง|🆕 ใหม่|🆗 โอเค|💯 เต็มร้อย ครบ|🚀 เร็ว เริ่ม|🏁 เสร็จสิ้น เส้นชัย|⛔ หยุด ห้าม|🚫 ห้าม งด|⭐ ดาว สำคัญ เด่น|✨ วิบวับ ใหม่ สวย|💡 ไอเดีย ความคิด|🎯 เป้าหมาย|🔴 แดง|🟡 เหลือง|🟢 เขียว|🔵 น้ำเงิน"],
+  ["แมวและสัตว์เลี้ยง", "🐱", "🐱 แมว น่ารัก|😺 แมวยิ้ม น่ารัก|😸 แมวยิ้มกว้าง ดีใจ น่ารัก|😻 แมวตาหัวใจ รัก ชอบ น่ารัก|😽 แมวจุ๊บ น่ารัก|😹 แมวขำ ตลก|😼 แมวเจ้าเล่ห์|🙀 แมวตกใจ|😿 แมวร้องไห้ เศร้า|😾 แมวงอน โกรธ|🐈 แมวเดิน|🐾 อุ้งเท้า รอยเท้า แมว หมา|🧶 ไหมพรม แมว|🥛 นม แมว|🐶 หมา สุนัข น่ารัก|🐕 หมายืน สุนัข|🐩 พุดเดิ้ล หมา สุนัข|🦴 กระดูก หมา|🐰 กระต่าย น่ารัก|🐇 กระต่ายวิ่ง|🐹 แฮมสเตอร์ หนู น่ารัก|🐭 หนู น่ารัก|🐥 ลูกเจี๊ยบ น่ารัก|🐣 ลูกเจี๊ยบฟักไข่ น่ารัก|🐦 นก|🦜 นกแก้ว|🐠 ปลาสวยงาม|🐟 ปลา|🐢 เต่า ช้า|🦔 เม่น น่ารัก"],
+  ["สัตว์อื่น", "🐼", "🐼 แพนด้า น่ารัก|🐻 หมี น่ารัก|🐨 โคอาลา น่ารัก|🦊 จิ้งจอก|🐯 เสือ|🦁 สิงโต|🐘 ช้าง|🐃 ควาย|🐮 วัว|🐴 ม้า|🐷 หมู|🐵 ลิง|🙈 ลิงปิดตา เขิน|🙉 ลิงปิดหู|🙊 ลิงปิดปาก ความลับ|🐔 ไก่|🦆 เป็ด|🦉 นกฮูก|🐧 เพนกวิน น่ารัก|🦥 สลอธ ช้า ขี้เกียจ|🦄 ยูนิคอร์น|🐸 กบ|🐊 จระเข้|🐳 วาฬ|🐬 โลมา|🐙 หมึก|🦋 ผีเสื้อ|🐝 ผึ้ง ขยัน|🐜 มด ขยัน|🐞 เต่าทอง|🐌 หอยทาก ช้า"],
+  ["สีหน้า", "😊", "😀 ยิ้ม|😁 ยิ้มกว้าง|😊 ยิ้มหวาน ขอบคุณ|😄 ดีใจ หัวเราะ|😂 ขำ ตลก|🤣 ขำกลิ้ง ตลก|😉 ขยิบตา|🥰 รัก น่ารัก|😍 ชอบ รัก|😘 ส่งจุ๊บ รัก|🤗 กอด|🤩 ตื่นเต้น ว้าว|🥳 ฉลอง ยินดี|😇 คนดี เทวดา|😎 เท่ สบาย|🤓 ขยัน เรียน|😋 อร่อย|😌 โล่งใจ สบายใจ|🥺 อ้อน ขอร้อง น่ารัก|🤔 คิด สงสัย|😅 เขิน เหงื่อ|😏 ยิ้มมุมปาก|😐 เฉย|😬 เกร็ง|🙄 กลอกตา|😮 ตกใจ|😱 ตกใจมาก กรี๊ด|🤯 หัวจะระเบิด งานล้น|😤 ฮึดสู้|😓 เหนื่อย|😩 ล้า เหนื่อย|🥱 หาว ง่วง|😴 หลับ ง่วง ลา|🤒 ป่วย ลาป่วย|😷 หน้ากาก ป่วย|🤧 หวัด จาม ลาป่วย|🤕 บาดเจ็บ|😭 ร้องไห้|😢 เศร้า เสียใจ|😞 ผิดหวัง|😡 โกรธ|🤫 เงียบ ความลับ|👻 ผี|🤖 หุ่นยนต์"],
+  ["ท่าทาง", "👍", "👍 รับทราบ โอเค ดี|🙏 ขอบคุณ ไหว้ ขอ|👏 เยี่ยม ปรบมือ|👌 โอเค ได้|💪 สู้ กำลังใจ|🤝 ตกลง ร่วมมือ|👊 ชนหมัด สู้|🙌 ดีใจ สำเร็จ|👋 สวัสดี|🤞 โชคดี ลุ้น|✌️ สองนิ้ว สู้|☝️ หนึ่ง ข้อสังเกต|👉 ดูตรงนี้ ชี้|👆 ด้านบน|👇 ด้านล่าง|🤙 โทรมา|👀 ดู ตรวจ|🙋 ยกมือ อาสา|🙇 ขอโทษ ก้มหัว|🤷 ไม่รู้|🤦 กุมขมับ|🏃 รีบ วิ่ง"],
+  ["คนและที่ทำงาน", "🏛️", "👥 กลุ่ม คณะ ประชุม|🧑‍💼 เจ้าหน้าที่ บุคลากร|🧑‍💻 ทำงานคอม|👷 กองช่าง ช่าง|🧑‍🏫 ครู อบรม|🧑‍⚕️ หมอ สาธารณสุข|👮 เทศกิจ ตำรวจ|🧑‍🚒 ดับเพลิง|👶 เด็ก ลาคลอด|👴 เกษียณ ผู้สูงอายุ|👵 เกษียณ ผู้สูงอายุ|🏛️ เทศบาล สำนักงาน|🏢 อาคาร ตึก|🏫 โรงเรียน|🏥 โรงพยาบาล|🏦 ธนาคาร คลัง|🏠 บ้าน|📞 โทร โทรศัพท์|📱 มือถือ|🎤 ประชุม พูด|🎓 อบรม จบ|🏅 เหรียญ เครื่องราช|🚗 รถ เดินทาง ราชการ|🚌 รถบัส อบรม ดูงาน|🚑 รถพยาบาล|🚒 รถดับเพลิง|🛵 มอเตอร์ไซค์|✈️ เครื่องบิน ไปราชการ|🗺️ แผนที่|🔧 ซ่อม|🧹 กวาด ทำความสะอาด|🗑️ ถังขยะ ทิ้ง|💧 น้ำ ประปา|🌳 ต้นไม้ สวน"],
+  ["ของกิน", "☕", "☕ กาแฟ พัก|🍵 ชา|🥤 น้ำหวาน เครื่องดื่ม|🍚 ข้าว กลางวัน|🍜 ก๋วยเตี๋ยว กลางวัน|🍛 ข้าวแกง กลางวัน|🍲 ต้มยำ หม้อไฟ|🍳 ไข่ดาว|🍗 ไก่ทอด|🍤 กุ้ง|🌶️ พริก เผ็ด|🥗 สลัด ผัก|🍞 ขนมปัง|🍰 ขนมเค้ก|🍩 โดนัท ขนม|🍪 คุกกี้ ขนม|🍦 ไอศกรีม|🍫 ช็อกโกแลต ขนม|🍿 ป๊อปคอร์น|🥭 มะม่วง ผลไม้|🍉 แตงโม ผลไม้|🍌 กล้วย ผลไม้|🍍 สับปะรด ผลไม้|🍊 ส้ม ผลไม้|🥥 มะพร้าว ผลไม้"],
+  ["โอกาสพิเศษ", "🎉", "🎉 ยินดี ฉลอง|🎊 ฉลอง ปีใหม่|🎂 วันเกิด เค้ก|🎁 ของขวัญ|🎈 ลูกโป่ง วันเกิด|🏆 ถ้วยรางวัล ชนะ|🥇 ที่หนึ่ง รางวัล|💐 ช่อดอกไม้ แสดงความยินดี|🌹 กุหลาบ ดอกไม้|🌸 ดอกไม้ชมพู|🌻 ทานตะวัน ดอกไม้|🌼 ดอกไม้เหลือง|❤️ หัวใจ รัก|🧡 หัวใจส้ม|💛 หัวใจเหลือง|💚 หัวใจเขียว|💙 หัวใจฟ้า|💜 หัวใจม่วง|💕 หัวใจคู่ รัก|🎄 คริสต์มาส ปีใหม่|💦 สงกรานต์ สาดน้ำ|🌕 พระจันทร์ ลอยกระทง|🏖️ ทะเล พักผ่อน ลาพักผ่อน|☀️ แดด อากาศ|🌧️ ฝน|🌈 สายรุ้ง|🎵 เพลง ดนตรี|⚽ ฟุตบอล กีฬา"]
+].map(([name, tab, s]) => ({ name, tab, items: s.split("|").map(x => { const i = x.indexOf(" "); return { e: x.slice(0, i), k: x.slice(i + 1) }; }) }));
+const EMO_NAME = {}; EMOJI.forEach(g => g.items.forEach(x => { EMO_NAME[x.e] = x.k.split(" ")[0]; }));
+const LEAD_RE = /^((?:\p{Regional_Indicator}{2}|\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier}|\u200D\p{Extended_Pictographic}\uFE0F?)*))\s*/u;
+
+let notes = [], noteView = "all", noteMore = new Set(), emoFor = null;
+const NI = {
+  pin: ic('<path d="M9 4h6l-1 6 3.5 3.5h-11L10 10z"/><path d="M12 13.5V21"/>'), edit: ic('<path d="M4 20l1-4L16.5 4.5l3 3L8 19z"/>'),
+  peel: ic('<path d="M5 4h14v9l-7 7H5z"/><path d="M12 20c0-4 2-7 7-7"/>'), smile: ic('<path d="M20.5 11.5A8.5 8.5 0 1 1 13 4"/><path d="M8.7 14.2c1.7 2.4 5.2 2.4 6.8 0"/><path d="M9.2 10h.01M14.6 10h.01" stroke-width="2.6"/><path d="M18.5 2.5v6M15.5 5.5h6"/>'),
+  stick: ic('<path d="M4 4h16v10l-6 6H4z"/><path d="M14 20v-6h6"/><path d="M8 9h8M8 13h3"/>')
+};
+const nick = n => String(n || "").replace(PREFIX, "").split(/\s+/)[0];
+const tilt = id => { let h = 7; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return ((h % 25) / 10 - 1.2).toFixed(1); };
+const canSee = n => n.to !== ONLY_ME || n.by === me;
+const liveNotes = () => notes.filter(n => !n.off && canSee(n));
+const rxNames = (r, e) => (r && r[e]) || [];
+const answered = n => Object.values(n.react || {}).some(a => a.indexOf(me) >= 0);
+const notesToMe = () => liveNotes().filter(n => n.to === me && n.by !== me && !answered(n));
+const sortNotes = a => a.slice().sort((x, y) => (notesToMe().includes(y) - notesToMe().includes(x)) || (!!y.pin - !!x.pin) || String(y.at).localeCompare(String(x.at)));
+const notesOf = tid => sortNotes(liveNotes().filter(n => n.task === tid));
+const findN = id => notes.find(n => n.id === id);
+
+/* ชิปอิโมจิ: บอกชื่อคนกด เพราะทีมมีไม่กี่คน "👍 วิชัย" ใช้ได้มากกว่า "👍 1" */
+function rxHtml(react, kind, id, lead) {
+  const at = `data-rk="${kind}" data-rid="${esc(id)}"`;
+  return `${lead || ""}${Object.keys(react || {}).filter(e => react[e].length).map(e => {
+    const a = react[e], on = a.indexOf(me) >= 0, who2 = a.slice(0, 2).map(x => x === me ? "คุณ" : nick(x)).join(", ") + (a.length > 2 ? ` +${a.length - 2}` : "");
+    return `<button type="button" class="rx" data-nact="rx" ${at} data-e="${esc(e)}" aria-pressed="${on}" title="${esc(a.join(", "))}" aria-label="${esc((EMO_NAME[e] || e) + " โดย " + a.join(", "))}"><i>${esc(e)}</i>${esc(who2)}</button>`;
+  }).join("")}<button type="button" class="rx add" data-nact="rxadd" ${at} aria-haspopup="dialog" aria-label="ตอบด้วยอิโมจิ" title="ตอบด้วยอิโมจิ">${NI.smile}</button>`;
+}
+function noteHtml(n, onCard) {
+  const m = LEAD_RE.exec(n.text), rest = m ? n.text.slice(m[0].length) : n.text, t = n.task && findT(n.task), id = esc(n.id), waiting = notesToMe().includes(n);
+  const to = n.to === ONLY_ME ? ` <span class="you">🔒 เฉพาะคุณ</span>` : n.to ? ` ถึง ${n.to === me ? `<span class="you">คุณ</span>` : `<b>${esc(nick(n.to))}</b>`}` : "";
+  const b = (act, icon, label, more) => `<button type="button" class="n-ib" data-nact="${act}" data-nid2="${id}" aria-label="${label}" title="${label}"${more || ""}>${icon}</button>`;
+  return `<article class="note c-${esc(n.color)}${n.off ? " off" : ""}" data-nid="${id}" style="--r:${tilt(n.id)}deg">
+    <div class="note-top">${n.off ? "" : b("pin", NI.pin, n.pin ? "เลิกปักหมุด" : "ปักหมุดไว้บนสุด", ` aria-pressed="${!!n.pin}"`)}<span class="sp"></span>${n.off ? "" : (n.by === me ? b("edit", NI.edit, "แก้โน้ต") : "") + b("peel", NI.peel, "ลอกโน้ตออก")}</div>
+    <p>${m ? `<span class="${rest ? "big" : "big only"}">${m[1]}</span>` : ""}${esc(rest)}</p>
+    <div class="note-by"><b>${n.by === me ? "คุณ" : esc(nick(n.by))}</b>${to}<br>${n.off ? `${n.off.by === me ? "คุณ" : esc(nick(n.off.by))}ลอกออก ${fmtStamp(n.off.at)}` : fmtStamp(n.at) + (n.editedAt ? ` <span title="แก้ไข ${esc(fmtStamp(n.editedAt))}">(แก้ไขแล้ว)</span>` : "")}</div>
+    ${t && !onCard ? `<button type="button" class="n-task" data-nact="task" data-nid2="${id}"><span>${esc(short(t.title, 46))}</span></button>` : ""}
+    ${n.off ? `<button type="button" class="btn sm back" data-nact="unpeel" data-nid2="${id}">แปะคืน</button>`
+      : n.to === ONLY_ME ? "" : `<div class="reacts">${rxHtml(n.react, "note", n.id, waiting ? `<button type="button" class="rx ack" data-nact="rx" data-rk="note" data-rid="${id}" data-e="👍"><i>👍</i>รับทราบ</button>` : "")}</div>`}
+  </article>`;
+}
+const padHtml = () => `<button type="button" class="pad" data-nact="new"><i></i><i></i><i></i><i></i><i></i><span>${NI.edit}เขียนโน้ต</span></button>`;
+
+/* ภาพรวม: ตั้งกระดาษ + 3 ใบที่ควรเห็นก่อน (ถึงคุณและยังไม่ตอบ > ปักหมุด > ใหม่สุด) */
+function noteStrip() {
+  const a = sortNotes(liveNotes());
+  return `<section class="nstrip" aria-label="โน้ตแปะ"><h3>โน้ตแปะ <button type="button" class="btn sm ghost" data-go="notes" style="margin-left:auto">ดูกระดาน (${a.length})</button></h3>
+    <div class="row">${padHtml()}${!loaded ? skel(2) : a.slice(0, 3).map(n => noteHtml(n)).join("")}</div></section>`;
+}
+/* การ์ดงาน */
+function cardNotes(t) {
+  const a = notesOf(t.id); if (!a.length) return "";
+  const open = noteMore.has(t.id);
+  return `<div class="t-notes">${(open ? a : a.slice(0, 1)).map(n => noteHtml(n, true)).join("")}${a.length > 1 ? `<button type="button" class="btn sm more" data-nact="more" data-tid2="${esc(t.id)}" aria-expanded="${open}">${open ? "ย่อโน้ต" : `อีก ${a.length - 1} ใบ`}</button>` : ""}</div>`;
+}
+const cardTools = t => `<span class="t-tools"><button type="button" class="stick" data-nact="new" data-tid2="${esc(t.id)}">${NI.stick}แปะโน้ต</button>${rxHtml(t.react, "task", t.id)}</span>`;
+
+/* กระดานรวม */
+const NOTE_VIEWS = [["all", "ทั้งหมด", () => liveNotes()], ["me", "ถึงฉัน", () => liveNotes().filter(n => n.to === me)], ["task", "ติดกับงาน", () => liveNotes().filter(n => n.task && findT(n.task))],
+  ["mine", "เฉพาะฉันเห็น", () => liveNotes().filter(n => n.to === ONLY_ME)], ["off", "ลอกออกแล้ว", () => notes.filter(n => n.off && canSee(n))]];
+function renderNotes() {
+  const P = $id("notes-panel"), cur = NOTE_VIEWS.find(v => v[0] === noteView) || NOTE_VIEWS[0], list = noteView === "off" ? cur[2]().sort((a, b) => b.off.at.localeCompare(a.off.at)) : sortNotes(cur[2]());
+  const none = { all: "ยังไม่มีโน้ต กดตั้งกระดาษเพื่อเขียนใบแรก", me: "ยังไม่มีใครแปะโน้ตถึงคุณ", task: "ยังไม่มีโน้ตที่ติดกับงาน กดแปะโน้ตที่การ์ดงานได้เลย", mine: "ยังไม่มีโน้ตส่วนตัว ตอนเขียนเลือก \"เฉพาะฉันเห็น\"", off: "ยังไม่มีโน้ตที่ลอกออก" }[cur[0]];
+  $id("note-tabs").innerHTML = NOTE_VIEWS.map(v => `<button role="tab" data-nview="${v[0]}" aria-selected="${v === cur}">${v[1]}<span class="n">${loaded ? v[2]().length : ""}</span></button>`).join("");
+  $id("note-board").innerHTML = !loaded ? skel(3) : (noteView === "off" ? `<p class="empty off-hint">ใบที่ลอกออกแสดงย้อนหลัง 90 วัน</p>` : padHtml()) + (list.map(n => noteHtml(n)).join("") || `<p class="empty">${none}</p>`);
+  P.hidden = false;
+}
+
+/* ---------- บันทึก ----------
+   แสดงผลทันทีแล้วค่อยส่ง · คำสั่งของใบเดียวกันส่งทีละคำสั่งตามลำดับที่กด · ถ้าไม่สำเร็จ คืนค่าเดิมและแจ้ง */
+let noteTick = 0, noteBusy = 0; const noteQ = {};
+const putN = n => { const i = notes.findIndex(x => x.id === n.id); if (i >= 0) notes[i] = n; else notes.push(n); };
+async function sendNote(key, undo, done, fn, ...args) {
+  const tk = TOKEN, by = me, q = noteQ[key] || (noteQ[key] = { p: Promise.resolve(), n: 0 }), k = ++q.n;
+  noteTick++; noteBusy++;
+  const run = q.p.then(() => { if (TOKEN !== tk) throw new Error("ออกจากระบบแล้ว"); return call(fn, ...args, by); });
+  q.p = run.catch(() => {});
+  try { const r = await run; if (q.n === k && TOKEN === tk) { done(r); render(); } return r; }
+  catch (e) { if (TOKEN === tk) { undo(); render(); notice("บันทึกไม่สำเร็จ: " + errMsg(e)); } return null; }
+  finally { noteTick++; noteBusy--; }
+}
+/* รีเฟรชอัตโนมัติที่อ่านมาก่อนโน้ต/อิโมจิล่าสุดบันทึกเสร็จ ต้องไม่ทับของที่เพิ่งกด (รอบถัดไปค่อยรับ) */
+function takeNotes(r, tick) {
+  if (!(noteBusy || tick !== noteTick) || !(notes.length || tasks.length)) return r.notes || [];
+  (r.tasks || []).forEach(t => { const o = findT(t.id); if (o) t.react = o.react; });
+  return notes;
+}
+function saveNote(n) {
+  const old = findN(n.id); putN(n); render();
+  return sendNote(n.id, () => { if (old) putN(old); else notes = notes.filter(x => x.id !== n.id); }, putN, "saveNote", { id: n.id, text: n.text, color: n.color, to: n.to, task: n.task });
+}
+function setNote(id, set) {
+  const old = findN(id); if (!old) return;
+  const n = clone(old);
+  if ("pin" in set) n.pin = set.pin;
+  if ("off" in set) n.off = set.off ? { by: me, at: new Date().toISOString() } : null;
+  putN(n); render();
+  return sendNote(id, () => putN(old), putN, "setNote", id, set);
+}
+function toggleRx(react, e) {
+  const r = Object.assign({}, clone(react || {})), a = r[e] || [], i = a.indexOf(me);
+  if (i >= 0) a.splice(i, 1); else a.push(me);
+  if (a.length) r[e] = a; else delete r[e];
+  return r;
+}
+function doRx(kind, id, e) {
+  const get = () => kind === "task" ? findT(id) : findN(id), src = get(); if (!src) return;
+  const old = src.react || {}, on = rxNames(old, e).indexOf(me) < 0, put = r => { const x = get(); if (x) x.react = r; };
+  put(toggleRx(old, e)); render();
+  sendNote(kind === "task" ? "task:" + id : id, () => put(old), r => put(r.react), "reactTo", kind, id, e, on);
+  if (on) popRx(kind, id, e);
+}
+const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const noteEl = id => [...document.querySelectorAll(".wrap [data-nid]")].find(x => x.dataset.nid === id && x.offsetParent);
+function popRx(kind, id, e) {
+  FX.play("rx:" + id + e, () => [...document.querySelectorAll(".wrap .rx i")].find(x => { const b = x.parentNode; return b.dataset.rid === id && b.dataset.e === e && b.offsetParent; }),
+    [{ transform: "scale(.3) rotate(-18deg)" }, { transform: "scale(1.5) rotate(8deg)", offset: .55 }, { transform: "none" }], { duration: 380 });
+}
+/* แปะ: กระดาษลงมาติดหน้าจอ */
+const stickFx = id => FX.play("note:" + id, () => noteEl(id), [{ transform: "translateY(-26px) rotate(-5deg) scale(1.1)", opacity: 0 }, { transform: "translateY(2px) rotate(.6deg) scale(.99)", opacity: 1, offset: .7 }, { transform: "none", opacity: 1 }], { duration: 420 });
+/* ลอก: มุมบนยังติดอยู่ก่อน แล้วค่อยหลุดปลิวออก (ของจริงถูกเอาออกจากหน้าจอไปแล้ว ที่เห็นคือสำเนา) */
+function peelFx(el) {
+  if (!el || calm() || !el.animate) return;
+  const r = el.getBoundingClientRect(), g = el.cloneNode(true);
+  g.inert = true; g.setAttribute("aria-hidden", "true"); g.removeAttribute("data-nid");
+  Object.assign(g.style, { position: "fixed", left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px", margin: 0, zIndex: 70, pointerEvents: "none", transformOrigin: "0 0" });
+  document.body.append(g);
+  g.animate([{ transform: "none", opacity: 1 }, { transform: "perspective(700px) rotateX(-24deg) rotate(3deg)", opacity: 1, offset: .4 }, { transform: "perspective(700px) translate(46px, 130px) rotateX(-40deg) rotate(15deg)", opacity: 0 }], { duration: 520, easing: "cubic-bezier(.4,0,.7,1)", fill: "forwards" }).onfinish = () => g.remove();
+  setTimeout(() => g.remove(), 900);
+}
+function peel(id) {
+  const n = findN(id); if (!n) return;
+  peelFx(noteEl(id));
+  setNote(id, { off: true }); toast("ลอกโน้ตออกแล้ว", { label: "แปะคืน", fn: () => unpeel(id) });
+}
+function unpeel(id) { if (!findN(id)) return; if (noteView === "off") noteView = "all"; setNote(id, { off: false }); stickFx(id); }
+
+/* ---------- เขียน/แก้โน้ต ---------- */
+let nd = null, ndClean = "";
+/* ผู้รับ = ผู้ใช้ในระบบ (กระดิ่งขึ้นตามชื่อที่เข้าสู่ระบบ) · โหมดข้อมูลตัวอย่างใช้ชื่อจากงาน */
+const teamNames = () => Array.from(new Set((LIVE ? LOGIN_LIST.map(p => p.name) : tasks.map(t => t.assignee)).concat(nd && nd.to !== ONLY_ME ? nd.to : "").filter(x => x && x !== me))).sort((a, b) => a.localeCompare(b, "th"));
+function openNote(id, tid, back) {   // back = ร่างที่บันทึกไม่สำเร็จ เปิดกลับมาให้ลองใหม่ ข้อความไม่หาย
+  const old = id && findN(id);
+  nd = back ? back : old ? clone(old) : { id: newId("n"), text: "", color: NOTE_COLORS[0][0], to: "", task: tid || "", pin: false, by: me, at: "", react: {}, off: null, _new: true };
+  const D = $id("noteDlg"), open = tasks.filter(t => !isDone(t) || t.id === nd.task);
+  D.innerHTML = `<form class="in" novalidate><h3 id="noteTitle">${old ? "แก้โน้ต" : "เขียนโน้ต"}</h3>
+    <div class="nd-top"><div class="note nd-paper c-${nd.color}" id="nd-paper"><textarea id="nd-text" maxlength="${NOTE_MAX}" aria-label="ข้อความในโน้ต" placeholder="เขียนตรงนี้ได้เลย">${esc(nd.text)}</textarea></div>
+      <div class="nd-side">
+        <div><div class="nd-h">อิโมจิ (ตัวแรกของโน้ตจะแสดงใหญ่)</div><div class="nd-emo" id="nd-emo">${recentEmo(13).map(e => `<button type="button" class="emo" data-nact="ins" data-e="${e}" aria-label="${esc(EMO_NAME[e] || e)}">${e}</button>`).join("")}<button type="button" class="emo all" data-nact="emo" data-for="nd-text">ดูทั้งหมด</button></div></div>
+        <div><div class="nd-h">สีกระดาษ</div><fieldset class="nd-col"><legend class="vh">สีกระดาษ</legend>${NOTE_COLORS.map(c => `<label title="${c[1]}"><input class="vh" type="radio" name="nd-color" value="${c[0]}"${nd.color === c[0] ? " checked" : ""}><span style="background:${c[2]}"></span><span class="vh">${c[1]}</span></label>`).join("")}</fieldset></div>
+      </div></div>
+    ${old ? "" : `<div class="nd-say" role="group" aria-label="ข้อความที่ใช้บ่อย">${NOTE_SAY.map(s => `<button type="button" data-nact="say" data-say="${s}">${s}</button>`).join("")}</div>`}
+    <div class="row2"><label class="lb">แปะถึง<select class="field" id="nd-to"><option value="">ทุกคน</option>${teamNames().map(p => `<option value="${esc(p)}"${nd.to === p ? " selected" : ""}>${esc(p)}</option>`).join("")}<option value="${ONLY_ME}"${nd.to === ONLY_ME ? " selected" : ""}>เฉพาะฉันเห็น</option></select></label>
+      <label class="lb">ติดไว้กับงาน<select class="field" id="nd-task"><option value="">ไม่ติดกับงาน</option>${open.map(t => `<option value="${esc(t.id)}"${nd.task === t.id ? " selected" : ""}>${esc(short(t.title, 60))}</option>`).join("")}</select></label></div>
+    <p class="nd-hint" id="nd-hint"></p><div class="nd-err" id="nd-err" role="alert" hidden></div>
+    <div class="nd-foot"><span class="cnt" id="nd-cnt"></span><button type="button" class="btn" data-nact="close">ยกเลิก</button><button type="submit" class="btn primary">${old ? "บันทึก" : "แปะโน้ต"}</button></div></form>`;
+  D.showModal(); ndSync(); ndClean = back ? "" : ndKey();
+  if (back) { $id("nd-err").textContent = "บันทึกไม่สำเร็จ ข้อความยังอยู่ กดอีกครั้งเพื่อลองใหม่"; $id("nd-err").hidden = false; }
+  const x = $id("nd-text"); x.focus(); x.setSelectionRange(x.value.length, x.value.length);
+}
+const ndKey = () => JSON.stringify([nd.text, nd.color, nd.to, nd.task]);
+function ndSync() {
+  const D = $id("noteDlg"); nd.text = $id("nd-text").value; nd.to = $id("nd-to").value; nd.task = $id("nd-task").value; nd.color = D.querySelector("[name=nd-color]:checked").value;
+  $id("nd-paper").className = "note nd-paper c-" + nd.color;
+  $id("nd-hint").textContent = nd.to === ONLY_ME ? "คนอื่นในแอปไม่เห็นโน้ตนี้" : nd.to ? `ทุกคนเห็น และขึ้นกระดิ่งของ${nick(nd.to)}จนกว่าจะกดรับทราบ` : "ทุกคนในงานเห็น";
+  $id("nd-cnt").textContent = `${nd.text.length}/${NOTE_MAX}`;
+  if (nd.text.trim()) $id("nd-err").hidden = true;
+}
+function closeNote() { if (ndKey() !== ndClean && !confirm("ยังไม่ได้แปะโน้ตนี้\nกดตกลงเพื่อปิดและทิ้งข้อความ")) return; $id("noteDlg").close(); nd = null; }
+$id("noteDlg").addEventListener("input", ndSync); $id("noteDlg").addEventListener("change", ndSync);
+$id("noteDlg").addEventListener("cancel", e => { if (e.target !== $id("noteDlg")) return; e.preventDefault(); closeNote(); });
+$id("noteDlg").addEventListener("click", e => { if (e.target === $id("noteDlg")) closeNote(); });
+$id("noteDlg").addEventListener("submit", async e => {
+  e.preventDefault(); ndSync();
+  if (!nd.text.trim()) { $id("nd-err").textContent = "เขียนข้อความหรือเลือกอิโมจิก่อน"; $id("nd-err").hidden = false; $id("nd-text").focus(); return; }
+  const n = clone(nd), fresh = n._new; delete n._new; n.text = n.text.trim(); if (fresh) n.at = new Date().toISOString();
+  $id("noteDlg").close(); nd = null; if (n.task) noteMore.add(n.task);
+  if (fresh && section === "notes" && ["off", "me"].indexOf(noteView) >= 0) noteView = "all";
+  const p = saveNote(n); if (fresh) { stickFx(n.id); if (!noteEl(n.id)) toast("แปะโน้ตแล้ว", { label: "ไปดู", fn: () => { noteView = "all"; goSec("notes"); } }); }
+  if (!await p && TOKEN && !document.querySelector("dialog[open]")) openNote(fresh ? "" : n.id, "", Object.assign(clone(n), fresh ? { _new: true } : {}));
+});
+
+/* ---------- ตัวเลือกอิโมจิ ---------- */
+function recentEmo(n) {
+  let a = []; try { a = JSON.parse(localStorage.getItem("hr-emoji") || "[]").filter(e => EMO_NAME[e]); } catch (x) {}
+  return Array.from(new Set(a.concat(["✍️", "📎", "📞", "⏰", "🙏", "👍", "😻", "🔥", "✅", "📅", "👀", "😊", "🎉", "🐾"]))).slice(0, n);
+}
+function useEmo(e) { try { localStorage.setItem("hr-emoji", JSON.stringify([e].concat(recentEmo(12).filter(x => x !== e)).slice(0, 12))); } catch (x) {} }
+function insertEmo(id, e) {
+  const f = $id(id); if (!f) return;
+  const a = f.selectionStart, b = f.selectionEnd, max = f.maxLength > 0 ? f.maxLength : 1e6;
+  if (f.value.length - (b - a) + e.length <= max) { f.setRangeText(e, a, b, "end"); f.dispatchEvent(new Event("input", { bubbles: true })); useEmo(e); }
+  if (!matchMedia("(pointer: coarse)").matches) f.focus();
+}
+const emoBtn = x => `<button type="button" class="emo" data-nact="pick" data-e="${x.e}" title="${esc(x.k)}" aria-label="${esc(x.k)}">${x.e}</button>`;
+function emoList(q) {
+  q = q.trim();
+  const g = q ? [{ name: "", items: EMOJI.flatMap(x => x.items).filter(x => x.k.indexOf(q) >= 0) }] : EMOJI;
+  $id("em-list").innerHTML = g.map(x => x.items.length ? `${x.name ? `<h4>${x.name}</h4>` : ""}<div class="em-grid">${x.items.map(emoBtn).join("")}</div>` : `<p class="empty">ไม่พบอิโมจิที่ตรงกับ "${esc(q)}"</p>`).join("");
+}
+function openEmo(anchor, target) {
+  emoFor = target; const D = $id("emoDlg"), r = target.kind && ((target.kind === "task" ? findT(target.id) : findN(target.id)) || {}).react;
+  D.innerHTML = `<div class="in">${target.kind ? `<div class="em-six">${RX_MAIN.map(([e, l]) => `<button type="button" data-nact="pick" data-e="${e}" aria-pressed="${rxNames(r, e).indexOf(me) >= 0}"><i>${e}</i>${l}</button>`).join("")}</div>` : ""}
+    <input class="field" type="search" id="em-q" placeholder="ค้นหา เช่น แมว, ลงนาม, วันเกิด" aria-label="ค้นหาอิโมจิ">
+    <div class="em-nav" role="group" aria-label="ข้ามไปหมวด">${EMOJI.map((g, i) => `<button type="button" class="emo" data-nact="jump" data-g="${i}" title="${g.name}" aria-label="${g.name}">${g.tab}</button>`).join("")}</div><div class="em-list" id="em-list"></div></div>`;
+  emoList(""); D.style.cssText = ""; D.showModal();
+  if (innerWidth > 600) {   // จอใหญ่: เปิดติดกับปุ่มที่กด และไม่ให้ล้นขอบจอ · มือถือ: ขึ้นเป็นแผ่นจากด้านล่าง
+    const a = anchor.getBoundingClientRect(), w = D.offsetWidth, h = D.offsetHeight, below = a.bottom + 6 + h < innerHeight;
+    D.style.margin = "0"; D.style.left = Math.max(10, Math.min(a.left, innerWidth - w - 10)) + "px"; D.style.top = Math.max(10, below ? a.bottom + 6 : a.top - h - 6) + "px";
+    $id("em-q").focus();
+  } else D.focus();
+}
+$id("emoDlg").addEventListener("input", e => { if (e.target.id === "em-q") emoList(e.target.value); });
+$id("emoDlg").addEventListener("click", e => { if (e.target === $id("emoDlg")) $id("emoDlg").close(); });
+
+/* ---------- การกด ---------- */
+document.addEventListener("click", e => {
+  const v = e.target.closest("[data-nview]"); if (v) { noteView = v.dataset.nview; render(); return; }
+  const o = e.target.closest("[data-onote]"); if (o) { popOpen = ""; renderMe(); noteView = "me"; goSec("notes"); window.scrollTo(0, 0); return; }
+  const b = e.target.closest("[data-nact]"); if (!b) return;
+  const id = b.dataset.nid2, d = b.dataset;
+  switch (d.nact) {
+    case "new": openNote("", d.tid2); break;
+    case "edit": openNote(id); break;
+    case "close": closeNote(); break;
+    case "peel": peel(id); break;
+    case "unpeel": unpeel(id); break;
+    case "pin": { const n = findN(id); if (n) setNote(id, { pin: !n.pin }); break; }
+    case "task": { const n = findN(id); if (n) openEditor("task", n.task); break; }
+    case "more": if (!noteMore.delete(d.tid2)) noteMore.add(d.tid2); render(); break;
+    case "rx": doRx(d.rk, d.rid, d.e); break;
+    case "rxadd": openEmo(b, { kind: d.rk, id: d.rid }); break;
+    case "emo": openEmo(b, { field: d.for }); break;
+    case "jump": { $id("em-q").value = ""; emoList(""); const L = $id("em-list"), h = L.querySelectorAll("h4")[+d.g]; L.scrollTop += h.getBoundingClientRect().top - L.getBoundingClientRect().top; break; }
+    case "ins": insertEmo("nd-text", d.e); break;
+    case "say": { const x = $id("nd-text"); x.value = d.say; ndSync(); x.focus(); x.setSelectionRange(x.value.length, x.value.length); break; }
+    case "pick": { const f = emoFor; $id("emoDlg").close(); if (!f) break; if (f.field) insertEmo(f.field, d.e); else { useEmo(d.e); doRx(f.kind, f.id, d.e); } break; }
+  }
+});
 
 /* ---------- งาน ---------- */
 const isDone = t => t.status === "done";
@@ -2278,11 +2699,11 @@ function progressHtml(t, st) {
   const lg = t.log || [], all = histOpen.has(t.id), id = esc(t.id), rev = revOf(t).cur, notes = lg.filter(l => logKind(l.text) === "note");
   const hist = shown => lg.length > shown || all ? `<button type="button" class="lnk" data-act="hist" data-id="${id}" aria-expanded="${all}">${all ? "ย่อประวัติ" : `ดูประวัติทั้งหมด (${lg.length})`}</button>` : "";
   const full = () => all ? `<div class="hist"><div class="hist-h">ประวัติทั้งหมด (ล่าสุดอยู่บน)</div>${logRows(lg.slice().reverse())}</div>` : "";
-  if (isDone(t)) return `${full()}<div class="actions"><button type="button" class="btn sm rv" data-act="rev" data-id="${id}">${TI.rev}กลับมาแก้ไข</button>${hist(0)}</div>`;
+  if (isDone(t)) return `${full()}<div class="actions"><button type="button" class="btn sm rv" data-act="rev" data-id="${id}">${TI.rev}กลับมาแก้ไข</button>${cardTools(t)}${hist(0)}</div>`;
   if (t.status !== "doing") {
     const d = t.createdAt ? -dayDiff(String(t.createdAt).slice(0, 10)) : 0;
     return `<div class="wait">${TI.rest}<span><b>ยังไม่ได้เริ่มดำเนินการ</b>${d > 0 ? ` · รับงานมาแล้ว ${d} วัน` : " · รับงานวันนี้"}</span></div>${notes.length ? logRows(notes.slice(-1)) : ""}${full()}
-      <div class="actions"><button type="button" class="btn sm" data-act="start" data-id="${id}">เริ่มทำ</button>${hist(1)}</div>`;
+      <div class="actions"><button type="button" class="btn sm" data-act="start" data-id="${id}">เริ่มทำ</button>${cardTools(t)}${hist(1)}</div>`;
   }
   const revBox = rev ? `<div class="revbox"><div class="rv-h">${TI.rev}<b>กลับมาแก้ไข${revOf(t).n > 1 ? ` ครั้งที่ ${revOf(t).n}` : ""}</b><span class="lw">${[rev.from ? "จาก " + esc(rev.from) : "", fmtStamp(rev.at)].filter(Boolean).join(" · ")}</span></div>
       <p>${esc(rev.why)}</p><button type="button" class="btn sm rv" data-act="fixed" data-id="${id}">แก้ไขเสร็จแล้ว</button></div>` : "";
@@ -2297,7 +2718,7 @@ function progressHtml(t, st) {
     const a = lg.filter(l => !MADE_RE.test(l.text) && logKind(l.text) !== "rev").slice(-3).reverse(); shown = Math.max(1, a.length);
     body = `<div class="stage"><div class="stage-top"><span><b>ทำไปแล้ว</b></span></div>${all ? logRows(lg.slice().reverse()) : a.length ? logRows(a) : `<div class="none">ยังไม่มีบันทึกว่าทำอะไรไปแล้ว</div>`}</div>`;
   }
-  return `${revBox}${body}<div class="actions"><button type="button" class="btn sm" data-act="log" data-id="${id}">จดความคืบหน้า</button>${rev ? "" : `<button type="button" class="btn sm rv" data-act="rev" data-id="${id}">${TI.rev}กลับมาแก้ไข</button>`}${hist(shown)}</div>`;
+  return `${revBox}${body}<div class="actions"><button type="button" class="btn sm" data-act="log" data-id="${id}">จดความคืบหน้า</button>${rev ? "" : `<button type="button" class="btn sm rv" data-act="rev" data-id="${id}">${TI.rev}กลับมาแก้ไข</button>`}${cardTools(t)}${hist(shown)}</div>`;
 }
 
 /* บันทึกจากแผ่นรายละเอียด: เดิมเปลี่ยนสถานะ/ติ๊กขั้นตอนแล้วไม่ลงประวัติ จึงไม่รู้ว่าใครทำเมื่อไร → เทียบก่อน/หลังแล้วลงให้ */
@@ -2358,7 +2779,8 @@ function card(t) {
   const carried = !isDone(t) && t.createdAt && t.createdAt < TODAY;
   const nf = (t.files || []).length, nd = docsOfTask(t).length;
   const tag = stTag(t);
-  return `<div class="task${isDone(t) ? " done" : ""}" data-tid="${esc(t.id)}" style="--stripe:var(${L.c})">
+  const tn = isDone(t) ? "" : cardNotes(t);
+  return `<div class="task${isDone(t) ? " done" : ""}${tn ? " has-note" : ""}" data-tid="${esc(t.id)}" style="--stripe:var(${L.c})">
     <button class="check" data-act="toggle" data-id="${t.id}" aria-label="${isDone(t) ? "ยกเลิกเสร็จ" : "ทำเสร็จแล้ว"}: ${esc(t.title)}">${CHECK}</button>
     <div class="t-body">
       <div class="t-head"><button class="t-title" data-act="open" data-id="${t.id}"><span>${esc(t.title)}</span></button><span class="pill ${tag[0]}">${tag[1]}</span></div>
@@ -2377,7 +2799,7 @@ function card(t) {
         ${isDone(t) && t.doneAt ? `<span>เสร็จ ${t.doneAt === TODAY ? "วันนี้" : thShort(t.doneAt)}</span>` : ""}
       </div>
       ${progressHtml(t, st)}
-    </div></div>`;
+    </div>${tn}</div>`;
 }
 
 document.getElementById("list").addEventListener("click", async e => {
@@ -2534,6 +2956,7 @@ function renderHome() {
         <button type="button" class="tile" data-go="tasks" data-view="doing"><b style="color:var(--doing)">${loaded ? open.filter(t => t.status === "doing").length : "–"}</b><span>กำลังดำเนินการ</span></button>
         <button type="button" class="tile late" data-go="tasks" title="งานเลยกำหนด + ขั้นตอนแผนงานที่เลยวันสิ้นสุดแต่ยังไม่ปิด"><b>${loaded ? lateN : "–"}</b><span>เลยกำหนด (รวมขั้นตอนแผน)</span></button>
         <button type="button" class="tile" data-go="plan"><b>${loaded ? plans.filter(p => !planDone(p)).length : "–"}</b><span>แผนงานที่เดินอยู่</span></button></div>
+      ${noteStrip()}
       ${lateStepsHTML()}
       <section class="card"><h3>งานที่ต้องทำ <button type="button" class="btn sm ghost" data-go="tasks" style="margin-left:auto">ดูทั้งหมด →</button></h3>
         ${!loaded ? skel(3) : top.map(t => { const di = dueInfo(t), L = linkOf(t);
@@ -2707,7 +3130,7 @@ async function loadInbox(force) {
 const leaveRows = () => (inboxData && inboxData.leaveOk && inboxData.checker ? inboxData.leaves || [] : []);
 const newReqs = () => reqs.filter(r => r.status === "draft").sort((a, b) => String(a.createdAt || "").localeCompare(String(b.createdAt || "")));
 const dueTasks = () => tasks.filter(t => !isDone(t) && t.due && t.due <= addDays(TODAY, 1)).sort((a, b) => (a.due + (a.time || "")).localeCompare(b.due + (b.time || "")));
-function inboxCount() { return leaveRows().length + ((inboxData && inboxData.cancels) || 0) + newReqs().length + dueTasks().length + lateSteps().length; }
+function inboxCount() { return leaveRows().length + ((inboxData && inboxData.cancels) || 0) + newReqs().length + dueTasks().length + lateSteps().length + notesToMe().length; }
 function inboxHTML(limit) {
   const it = (c, ic, t, s, act, attrs, red) => `<${attrs ? "button type=\"button\"" : "div"} class="it" style="--c:var(${c})" ${attrs || ""}><span class="ic">${ic}</span><span style="min-width:0"><span class="t" style="display:block">${t}</span><span class="s${red ? " red" : ""}" style="display:block">${s}</span></span><span>${act || ""}</span></${attrs ? "button" : "div"}>`;
   const grp = (title, link, rows) => rows.length ? `<div class="ig"><span>${title} · ${rows.length}</span>${link || ""}</div>${rows.slice(0, limit || 99).join("")}${limit && rows.length > limit ? `<div class="sub" style="font-size:.78rem;padding:2px 6px">และอีก ${rows.length - limit} รายการ</div>` : ""}` : "";
@@ -2715,6 +3138,8 @@ function inboxHTML(limit) {
   let h = grp(`ใบลารอตรวจสอบ <span class="src" style="--c:var(--pc2)">ระบบวันลา</span>`, link,
       lv.map(l => it("--pc2", "🗓", esc(l.name), `${esc(l.t)} ${thR(l.from, l.to || l.from)} · ${l.d} วัน${l.subAt ? " · ยื่น " + esc(fmtStamp(l.subAt)) : ""}${l.late ? " · ยื่นย้อนหลัง" : ""}`, ""))
         .concat(cx ? [it("--pc2", "↩", `คำขอยกเลิกวันลา ${cx} รายการ`, "รอผู้ตรวจสอบในระบบวันลา", "")] : []));
+  h = grp(`โน้ตถึงคุณ <span class="src" style="--c:var(--gold-ink)">โน้ตแปะ</span>`, "",
+      notesToMe().map(n => { const m = LEAD_RE.exec(n.text), x = m ? n.text.slice(m[0].length) : n.text; return it("--gold", m ? m[1] : "📝", esc(short(x || m[1], 60)), `${esc(nick(n.by))} · ${esc(fmtStamp(n.at))}`, "", `data-onote="${esc(n.id)}"`); })) + h;
   h += grp(`คำร้องรอดำเนินการ <span class="src" style="--c:var(--pc5)">คำร้อง</span>`, `<a href="#" data-go="req">ดูทั้งหมด</a>`,
       newReqs().map(r => it("--pc5", "📨", esc(r.name || "(ยังไม่ระบุชื่อ)"), `${esc(REQ_KINDS[r.kind] || "คำร้อง")}${r.createdAt ? " · บันทึก " + esc(thShort(String(r.createdAt).slice(0, 10))) : ""}`, "", `data-oreq="${esc(r.id)}"`)));
   h += grp(`งานเลยกำหนด / ใกล้ส่ง <span class="src" style="--c:var(--accent)">งาน</span>`, "",
@@ -3039,6 +3464,7 @@ function renderTaskEditor() {
     <div class="lb">ไฟล์แนบ ${files.length ? `(${files.length})` : ""}${filesHtml(files, "เก็บในโฟลเดอร์ Google Drive ของระบบ")}</div>
     <label class="lb">หมายเหตุ<textarea class="field" id="ed-note">${esc(d.note)}</textarea></label>
     <label class="lb">บันทึกความคืบหน้า<textarea class="field" id="ed-log" placeholder="เช่น ส่งร่างคำสั่งให้หัวหน้าแล้ว รอแก้ไข">${esc(d._note)}</textarea></label>
+    <div class="emo-row"><button type="button" class="btn sm" data-nact="emo" data-for="ed-log">😊 ใส่อิโมจิ</button></div>
     ${d.log.length ? `<div class="lb">ประวัติความคืบหน้า<div class="log">${d.log.slice().reverse().map(l => `<div class="lk-${logKind(l.text)}"><time>${fmtStamp(l.at)}${l.by ? " · " + esc(l.by) : ""}</time>${esc(l.text)}</div>`).join("")}</div></div>` : ""}
     ${footHtml("งาน")}`;
 }
