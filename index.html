@@ -541,6 +541,247 @@ textarea.field { resize: vertical; min-height: 64px; }
 .used { display: grid; gap: 4px; font-size: .9rem; color: var(--fg); }
 .sheet-foot { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: auto; padding-top: 8px; border-top: 1px solid var(--line); }
 .confirm { font-size: .88rem; color: var(--u1); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+/* ==================== การเคลื่อนไหว + หน้าจอมือถือ (25 ธ.ค. 69) ====================
+   สีและตัวอักษรใช้ชุดเดิมทั้งหมด · "เส้นทอง" คือลายประจำของการเคลื่อนไหว (แท็บที่เลือก ขีดฆ่างานเสร็จ ขอบแผ่น)
+   การเคลื่อนไหวทั้งหมดอยู่ใน @media screen + no-preference: เครื่องที่ตั้งลดการเคลื่อนไหวจะแสดงผลทันที และไม่มีผลกับหน้าพิมพ์ */
+:root { --ease: cubic-bezier(.2, .8, .2, 1); --mnav-h: 64px; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* เมนู/แท็บที่เลือก วาดเป็นแถบแยกจากปุ่ม จึงเลื่อนจากปุ่มเดิมไปปุ่มใหม่ได้ */
+.mainnav button { position: relative; z-index: 0; }
+.mainnav button[aria-selected="true"], .mainnav button[aria-selected="true"]:hover { background: none; box-shadow: none; color: var(--on-accent); }
+.mainnav button[aria-selected="true"]::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 12px; background: var(--accent); box-shadow: 0 8px 18px -10px var(--accent); }
+.tabs button { position: relative; }
+.tabs button[aria-selected="true"] { border-bottom-color: transparent; }
+.tabs button[aria-selected="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: 3px; border-radius: 3px 3px 0 0; background: var(--gold); transform-origin: 0 50%; }
+
+/* งาน: แถบขั้นตอน + การ์ดที่กำลังออกจากรายการ */
+.steps i.ok { background: linear-gradient(var(--doing), var(--doing)) 0 0 / 100% 100% no-repeat, var(--line); }
+.check { position: relative; }
+.check svg path { stroke-dasharray: 20; }
+.task.leaving { overflow: hidden; pointer-events: none; }
+.task.leaving.done .t-title { text-decoration: none; }
+.task.leaving.done .t-title > span { background: linear-gradient(var(--gold), var(--gold)) 0 56% / 100% 2px no-repeat; }
+.summary::after { content: ""; position: absolute; inset: 0; pointer-events: none; transform: translateX(-101%); background: linear-gradient(100deg, transparent 35%, color-mix(in srgb, var(--gold-bright) 45%, transparent) 50%, transparent 65%); }
+
+/* แผ่นรายละเอียด: ปุ่มบันทึกอยู่ติดขอบล่างเสมอ */
+.sheet, .sheet.full { padding-bottom: 0; scroll-padding-bottom: 84px; overscroll-behavior: contain; }
+.sheet:focus { outline: none; }
+.sheet .sheet-foot, .sheet.full .sheet-foot { position: sticky; bottom: 0; z-index: 2; background: var(--surface); padding: 12px 0 calc(16px + env(safe-area-inset-bottom, 0px)); }
+.sheet > :last-child:not(.sheet-foot) { margin-bottom: 24px; }
+#sheet-err { scroll-margin-bottom: 84px; }
+.pdrawer { overscroll-behavior: contain; }
+.grab { display: none; }
+
+/* ข้อความแจ้งผล + ปุ่มเลิกทำ */
+#toast { align-items: center; gap: 14px; width: max-content; max-width: calc(100vw - 28px); padding: 10px 18px; }
+#toast.on { display: flex; }
+#toast button { flex: none; border: 0; border-radius: 8px; padding: 4px 12px; cursor: pointer; font-weight: 700; color: inherit; background: color-mix(in srgb, currentColor 18%, transparent); }
+#toast button:hover { background: color-mix(in srgb, currentColor 28%, transparent); }
+
+/* โครงรายการระหว่างรอข้อมูล */
+.sk { display: grid; gap: 10px; }
+.sk-row { display: grid; gap: 10px; padding: 15px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.card .sk-row { border: 0; padding: 8px 6px; }
+.sk-row i { display: block; height: 11px; border-radius: 6px; background: color-mix(in srgb, var(--fg) 9%, var(--surface)); }
+.sk-row i:last-child { width: 46%; }
+
+.tile { display: grid; align-content: start; }
+#pop .pp { transform-origin: calc(100% - 30px) 0; }
+.ib svg { transform-origin: 50% 12%; }
+
+/* แถบเมนูล่าง (มือถือ/แท็บเล็ต) + เมนูเพิ่มเติม */
+.mnav, .m-seal { display: none; }
+#moreDlg { border: 0; border-top: 4px solid var(--gold); border-radius: 22px 22px 0 0; padding: 0; margin: auto 0 0; width: 100%; max-width: 100%; max-height: 84vh; overflow-y: auto; background: var(--surface); color: var(--fg); }
+#moreDlg::backdrop { background: var(--shade); }
+#moreDlg .in { padding: 0 16px calc(20px + env(safe-area-inset-bottom, 0px)); max-width: 640px; margin: 0 auto; }
+#moreDlg h3 { margin: 4px 4px 12px; font: 700 1.15rem/1.3 var(--font-display); color: var(--accent); }
+.more-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.more-grid > * { position: relative; display: grid; justify-items: center; align-content: center; gap: 6px; min-height: 92px; padding: 10px 6px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--fg); font-size: .9rem; font-weight: 600; text-align: center; text-decoration: none; cursor: pointer; }
+.more-grid svg { width: 24px; height: 24px; color: var(--accent-2); }
+.more-grid [aria-current="page"] { border-color: var(--gold); background: var(--gold-soft); }
+.more-grid .n { position: absolute; top: 8px; right: 10px; font-size: .74rem; font-weight: 600; color: var(--muted); }
+.more-grid .leave { grid-column: 1 / -1; display: flex; justify-content: center; align-items: center; gap: 10px; min-height: 54px; background: var(--accent-soft); border-color: transparent; }
+
+@media (max-width: 900px) {
+  .side { display: none; }
+  .m-seal { display: block; width: 38px; height: 38px; }
+  .topbar { position: sticky; }
+  .topbar-in { flex-wrap: nowrap; padding-top: 9px; padding-bottom: 9px; }
+  .topbar-in > div:first-of-type { min-width: 0; margin-right: auto; }
+  .topbar-in { justify-content: flex-start; gap: 12px; }
+  #today { display: block; font-size: .8rem; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .main { padding-bottom: calc(var(--mnav-h) + env(safe-area-inset-bottom, 0px)); }
+  .mnav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 18; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 0 6px env(safe-area-inset-bottom, 0px); background: var(--surface); border-top: 1px solid var(--line); box-shadow: 0 -8px 24px -18px rgba(13, 40, 15, .5); }
+  .mnav button { position: relative; display: grid; justify-items: center; align-content: center; gap: 2px; height: calc(var(--mnav-h) - 1px); padding: 0; border: 0; background: none; color: var(--muted); font-size: .76rem; font-weight: 600; line-height: 1.35; cursor: pointer; }
+  .mnav button[aria-current="page"] { color: var(--accent); font-weight: 700; }
+  .mnav button[aria-current="page"]::before { content: ""; position: absolute; top: -1px; left: 50%; width: 34px; margin-left: -17px; height: 3px; border-radius: 0 0 3px 3px; background: var(--gold); }
+  .mnav .i { position: relative; display: grid; place-items: center; width: 44px; height: 26px; }
+  .mnav svg { width: 23px; height: 23px; }
+  .mnav .n { position: absolute; top: -3px; left: 27px; min-width: 18px; height: 17px; padding: 0 5px; border-radius: 9px; background: var(--accent); color: var(--on-accent); font-size: .68rem; line-height: 17px; font-weight: 700; text-align: center; }
+  #toast { bottom: calc(var(--mnav-h) + 14px + env(safe-area-inset-bottom, 0px)); }
+  .selbar { bottom: calc(var(--mnav-h) + 8px + env(safe-area-inset-bottom, 0px)); }
+  .tabs { scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+}
+
+@media (max-width: 600px) {
+  .wrap { padding-top: 14px; padding-bottom: 24px; gap: 14px; }
+  .panel, .task-main, .home-main, .home-side, .plan-main { gap: 14px; }
+  /* สรุปวันนี้ย่อเหลือแถวเดียว ให้งานแรกอยู่ในจอโดยไม่ต้องเลื่อน */
+  .summary { padding: 14px 14px 12px; gap: 10px; border-radius: 18px; }
+  .summary .eyebrow { display: none; }
+  .sum-top { flex-wrap: nowrap; }
+  .sum-big { font-size: 1.02rem; }
+  .sum-big small { font-size: .78rem; }
+  #sum-left { font-size: .82rem; white-space: nowrap; }
+  .stats { grid-template-columns: 1fr 1.4fr 1fr 1fr; gap: 6px; }
+  .stat { padding: 6px 4px; text-align: center; }
+  .stat b { font-size: 1.2rem; }
+  .stat span { display: block; font-size: .74rem; line-height: 1.3; }
+  .tile { padding: 10px 14px; }
+  .memo-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .mcard { padding: 10px 14px; }
+  .mcard.next { grid-column: 1 / -1; }
+  .tile span { line-height: 1.35; }
+  /* ช่องเพิ่มงานแถวเดียว ความเร่งด่วนโผล่เมื่อเริ่มพิมพ์ */
+  form.add { grid-template-columns: minmax(0, 1fr) auto; }
+  form.add #new-title { grid-column: 1; }
+  form.add #new-urgency { grid-row: 2; grid-column: 1 / -1; display: none; }
+  form.add:focus-within #new-urgency { display: block; }
+  form.add:has(#new-title:not(:placeholder-shown)) #new-urgency { display: block; }   /* แยกกฎ: เบราว์เซอร์ที่ไม่รู้จัก :has จะข้ามเฉพาะบรรทัดนี้ */
+  .check::after { content: ""; position: absolute; inset: -12px; }   /* พื้นที่แตะใหญ่ขึ้น หน้าตาเท่าเดิม */
+  /* แผ่นรายละเอียดขึ้นจากด้านล่าง มีแถบจับลากลงเพื่อปิด */
+  .sheet, .sheet.full { top: auto; left: 0; width: 100%; max-height: 92vh; max-height: 92dvh; border-left: 0; border-radius: 22px 22px 0 0; padding: 0 16px; }
+  .pdrawer { top: auto; left: 0; width: 100%; max-height: 92vh; max-height: 92dvh; border-top: 4px solid var(--gold); border-radius: 22px 22px 0 0; padding-top: 0; }
+  .grab { display: block; position: sticky; top: 0; z-index: 3; flex: none; height: 26px; margin: 0 -16px -12px; background: var(--surface); touch-action: none; cursor: grab; }
+  .pdrawer .grab { margin: 0 -22px -12px; }
+  .grab::before { content: ""; position: absolute; left: 50%; top: 9px; width: 44px; height: 5px; margin-left: -22px; border-radius: 9px; background: color-mix(in srgb, var(--fg) 24%, var(--surface)); }
+}
+#moreDlg .grab { display: block; position: relative; height: 26px; margin: 0; touch-action: none; cursor: grab; }
+#moreDlg .grab::before { content: ""; position: absolute; left: 50%; top: 9px; width: 44px; height: 5px; margin-left: -22px; border-radius: 9px; background: color-mix(in srgb, var(--fg) 24%, var(--surface)); }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* เข้า/ออกด้วย CSS ล้วน: แอตทริบิวต์ hidden ยังบอกสถานะจริงทันที โค้ดเดิมที่เช็ก .hidden จึงทำงานเหมือนเดิม
+     เบราว์เซอร์เก่าที่ไม่รู้จัก allow-discrete จะเปิด/ปิดทันทีแบบเดิม */
+  .shade { transition: opacity .26s ease, display .26s allow-discrete; }
+  .shade[hidden] { opacity: 0; pointer-events: none; }
+  .sheet { transition: transform .32s var(--ease), display .32s allow-discrete; }
+  .sheet[hidden] { transform: translateX(100%); pointer-events: none; }
+  @starting-style { .shade:not([hidden]) { opacity: 0; } .sheet:not([hidden]) { transform: translateX(100%); } }
+  .pdrawer { transition: transform .28s var(--ease); }
+  .sheet.dragging, .pdrawer.dragging, #moreDlg.dragging { transition: none; }
+  body.locked .shade, body.locked .sheet, body.locked #toast { transition: none; }
+
+  #toast { opacity: 0; transform: translate(-50%, 14px); transition: opacity .2s ease, transform .28s var(--ease), display .28s allow-discrete; }
+  #toast.on { opacity: 1; transform: translate(-50%, 0); }
+  @starting-style { #toast.on { opacity: 0; transform: translate(-50%, 14px); } }
+
+  #moreDlg { transform: translateY(100%); transition: transform .3s var(--ease), overlay .3s allow-discrete, display .3s allow-discrete; }
+  #moreDlg[open] { transform: none; }
+  #moreDlg::backdrop { opacity: 0; transition: opacity .26s ease, overlay .26s allow-discrete, display .26s allow-discrete; }
+  #moreDlg[open]::backdrop { opacity: 1; }
+  @starting-style { #moreDlg[open] { transform: translateY(100%); } #moreDlg[open]::backdrop { opacity: 0; } }
+  body.locked #moreDlg, body.locked #moreDlg::backdrop { transition: none; }
+
+  .btn, .tile, .check, .ib, .uchip, .seg button, .mnav .i, .more-grid > *, .pcard, .staff { transition: transform .16s var(--ease), background-color .16s ease, border-color .16s ease, box-shadow .16s ease; }
+  .btn:active:not(:disabled), .seg button:active, .ib:active, .uchip:active, .more-grid > *:active { transform: scale(.96); }
+  .tile:active, .pcard:active, .staff:active { transform: scale(.985); }
+  .check:active, .mnav button:active .i { transform: scale(.86); }
+  .sk-row i { background: linear-gradient(90deg, color-mix(in srgb, var(--fg) 7%, var(--surface)) 30%, color-mix(in srgb, var(--fg) 15%, var(--surface)) 50%, color-mix(in srgb, var(--fg) 7%, var(--surface)) 70%) 0 0 / 300% 100%; animation: sk 1.4s linear infinite; }
+  @keyframes sk { from { background-position: 100% 0; } to { background-position: -50% 0; } }
+}
+@media screen and (prefers-reduced-motion: no-preference) and (max-width: 600px) {
+  .sheet[hidden] { transform: translateY(100%); }
+  @starting-style { .sheet:not([hidden]) { transform: translateY(100%); } }
+}
+@media (hover: hover) {
+  .tile:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+  .task:not(.done) .check:hover { background: color-mix(in srgb, var(--stripe) 12%, transparent); color: var(--stripe); }
+  .task:not(.done) .check:hover svg { opacity: .55; }
+}
+
+/* ==================== งาน: ทำอะไรไปแล้ว / ยังไม่เริ่ม / กลับมาแก้ไข ====================
+   สีตัวอักษร: เขียว = ทำแล้ว · น้ำเงิน = กำลังทำ · ม่วง = กลับมาแก้ไข · ทองเข้ม = ยังไม่เริ่ม · เทา = ยังไม่ถึง (มีไอคอนและคำกำกับทุกครั้ง) */
+:root { --rev: #7b3fc4; --rev-soft: #f6f0fd; }
+@media (prefers-color-scheme: dark) { :root { --rev: #cbabf6; --rev-soft: #2a2139; } }
+.pill.todo { background: var(--gold-soft); color: var(--gold-ink); }
+.pill.rev { background: var(--rev-soft); color: var(--rev); font-weight: 700; }
+.tabs .n-todo { color: var(--gold-ink); font-weight: 700; }
+.tabs .n-doing { color: var(--doing); font-weight: 700; }
+.tabs .n-rev { color: var(--rev); font-weight: 700; }
+.tabs .n-done { color: var(--accent-2); font-weight: 700; }
+.up .wn b { font-weight: 700; }
+.st-todo { color: var(--gold-ink); } .st-doing { color: var(--doing); } .st-rev { color: var(--rev); }
+.meta .fixd { color: var(--rev); }
+.stage-top b.ok { color: var(--accent-2); }
+.steps i.ok { background: linear-gradient(var(--accent-2), var(--accent-2)) 0 0 / 100% 100% no-repeat, var(--line); }   /* แถบกับตัวอักษรใช้สีเดียวกัน */
+.steps i.now { opacity: .6; }
+
+.did { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: .88rem; }
+.did li { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 0 6px; align-items: start; line-height: 1.5; }
+.did .li { display: grid; place-items: center; height: 1.5em; }
+.did .li svg { width: 16px; height: 16px; }
+.did .lt { overflow-wrap: anywhere; white-space: pre-line; }
+.did .lt b { font-weight: 600; }
+.lw { color: var(--muted); font-size: .78rem; font-weight: 400; line-height: 1.7; white-space: nowrap; }
+.did .lk-ok .li, .did .lk-ok .lt { color: var(--accent-2); }
+.did .lk-go .li, .did .lk-go .lt { color: var(--doing); font-weight: 600; }
+.did .lk-rev .li, .did .lk-rev .lt { color: var(--rev); font-weight: 600; }
+.did .lk-back .li, .did .lk-back .lt { color: var(--u2); }
+.did .lk-rest .li, .did .lk-rest .lt, .did .lk-sys .li, .did .lk-sys .lt, .did .lk-note .li { color: var(--muted); }
+.did .lk-note .lt { color: var(--fg); }
+.newest, .hist { display: grid; gap: 3px; border-top: 1px solid var(--line); padding-top: 6px; margin-top: 2px; }
+.t-body > .hist { border-top: 0; margin-top: 0; background: var(--sunk); border-radius: 10px; padding: 8px 10px; }
+.hist-h { font-size: .78rem; font-weight: 600; color: var(--muted); }
+.stage .none { font-size: .88rem; color: var(--muted); }
+.wait { display: flex; align-items: center; gap: 6px; font-size: .88rem; color: var(--gold-ink); }
+.wait svg { width: 16px; height: 16px; flex: none; }
+
+.revbox { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; background: var(--rev-soft); border: 1px solid color-mix(in srgb, var(--rev) 32%, transparent); border-radius: 10px; padding: 8px 10px; color: var(--rev); }
+.rv-h { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 0 7px; font-size: .88rem; }
+.rv-h svg { width: 16px; height: 16px; }
+.revbox p { margin: 0; font-size: .92rem; font-weight: 500; color: var(--fg); overflow-wrap: anywhere; white-space: pre-line; }
+.btn.rv { color: var(--rev); border-color: color-mix(in srgb, var(--rev) 40%, transparent); }
+.t-body .actions { align-items: center; }
+.lnk { border: 0; background: none; padding: 4px 2px; margin-left: auto; font-size: .82rem; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.lnk:hover { color: var(--accent); }
+
+.log .lk-ok { border-left-color: var(--accent-2); color: var(--accent-2); }
+.log .lk-go { border-left-color: var(--doing); color: var(--doing); }
+.log .lk-rev { border-left-color: var(--rev); color: var(--rev); font-weight: 600; }
+.log .lk-back { border-left-color: var(--u2); color: var(--u2); }
+.log .lk-sys { color: var(--muted); }
+.log time { font-weight: 400; }
+
+#revDlg { border: 0; border-top: 4px solid var(--rev); border-radius: 18px; padding: 0; width: min(520px, calc(100vw - 28px)); max-height: 90vh; overflow-y: auto; background: var(--surface); color: var(--fg); box-shadow: var(--shadow); }
+#revDlg::backdrop { background: var(--shade); }
+#revDlg .in { display: grid; gap: 12px; padding: 18px 20px; }
+#revDlg h3 { margin: 0; font: 700 1.15rem/1.3 var(--font-display); color: var(--rev); }
+.rv-t { font-weight: 600; margin-top: -6px; overflow-wrap: anywhere; }
+.rv-foot { display: flex; justify-content: flex-end; gap: 8px; }
+.rv-err { color: var(--u1); font-size: .88rem; font-weight: 600; }
+
+@media (max-width: 600px) {
+  .did li { grid-template-columns: 18px minmax(0, 1fr); }
+  .did li .lw { grid-column: 2; line-height: 1.35; }
+  .revbox { grid-template-columns: minmax(0, 1fr); }
+  .revbox .btn { justify-self: start; margin-top: 4px; }
+  #revDlg { margin: auto 0 0; width: 100%; max-width: 100%; border-radius: 22px 22px 0 0; }
+  #revDlg .in { padding: 16px 16px calc(18px + env(safe-area-inset-bottom, 0px)); }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  #revDlg { transition: opacity .2s ease, transform .26s var(--ease); }
+  @starting-style { #revDlg[open] { opacity: 0; transform: translateY(18px); } }
+}
+/* แก้การจัดวางจากเว็บรอบ 17 ธ.ค. 69 */
+/* ไม่ให้ตารางหรือเนื้อหากว้างดันกล่องจนล้นจอ */
+.task-main, .task-side > *, .home-main, .home-side, .plan-main, .row2 > *, .grid3 > *, .grid4 > * { min-width: 0; }
+@media (max-width: 760px) {
+  #lib-body div:has(> button[data-lprev]) { flex-wrap: wrap; row-gap: 6px; }
+  #lib-body div:has(> button[data-lprev]) > span:nth-child(2) { flex: 1 1 calc(100% - 40px) !important; }
+  #lib-body div:has(> button[data-lprev]) > button[data-lprev] { margin-left: 30px; }
+}
 </style>
 <style id="theme-c">
 /* ===== หน้าตาแบบ C (อบอุ่น): เขียว #2f5d47 + เหลืองอ่อน #f6d98b บนพื้น #eef3ec · หัวข้อ Mitr เนื้อความ Noto Sans Thai =====
@@ -689,42 +930,32 @@ h1 { font-weight: 500; }
 .lg-btn { min-height: 52px; }
 .lg-sug { border-radius: 16px; }
 
-/* ไม่ให้ตารางหรือเนื้อหากว้างดันกล่องจนล้นจอ */
-.task-main, .task-side > *, .home-main, .home-side, .plan-main, .row2 > *, .grid3 > *, .grid4 > * { min-width: 0; }
-
-/* ===== มือถือ: เมนูเป็นแถบด้านล่าง ===== */
+/* ===== ให้เมนูล่าง การเคลื่อนไหว และสีสถานะงานของ UI 25 ธ.ค. 69 ทำงานกับสีแบบ C ===== */
+:root { --doing: #1d4ed8; --doing-soft: #eef3ff; }
+@media (prefers-color-scheme: dark) { :root { --doing: #8bb0f5; --doing-soft: #1d2840; } }
+.mainnav button[aria-selected="true"], .mainnav button[aria-selected="true"]:hover { background: none; }
+.mainnav button[aria-selected="true"]::before { background: #2f5d47; border-radius: 16px; box-shadow: none; }
+.tabs button { position: relative; z-index: 0; }
+.tabs button[aria-selected="true"] { background: none; }
+.tabs button[aria-selected="true"]::after { inset: 0; height: auto; z-index: -1; border-radius: 999px; background: #2f5d47; }
+.mnav .n { background: #f6d98b; color: #4a3a0a; }
+.steps i { background: #cbd8ce; }
+.m-seal { border-color: #f6d98b; } .m-seal svg circle:first-of-type { fill: #2f5d47; }
+@media (prefers-color-scheme: dark) { .steps i { background: var(--line); } }
+#moreDlg, #revDlg { border-radius: 28px; }
+#moreDlg { border-radius: 28px 28px 0 0; }
+.more-grid > * { border-radius: 20px; }
+.revbox, .t-body > .hist { border-radius: 14px; }
 @media (max-width: 760px) {
-  body:not(.locked) { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
-  .side { position: fixed; top: auto; left: 0; right: 0; bottom: 0; height: auto; z-index: 19; padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
-    background: var(--surface); border: 0; box-shadow: 0 -1px 0 var(--line), 0 -10px 24px -18px rgba(31,42,36,.35); }
-  .side-brand, .side-foot { display: none; }
-  .side { overflow: hidden; }
-  .mainnav { flex: 1 1 auto; min-width: 0; width: 100%; flex-direction: row; overflow-x: auto; overflow-y: hidden; gap: 2px; scrollbar-width: none; }
-  .mainnav::-webkit-scrollbar { display: none; }
-  .mainnav button, .mainnav a.navlink { position: relative; flex: 1 0 70px; max-width: 92px; width: auto; min-height: 56px; flex-direction: column; justify-content: flex-start; align-items: center; gap: 3px;
-    padding: 6px 2px 9px; margin: 0; border-radius: 14px; background: none; color: var(--muted); font-size: 11.5px; font-weight: 500; line-height: 1.25; white-space: normal; text-align: center; }
-  .mainnav a.navlink > span { flex-direction: column; gap: 3px !important; align-items: center !important; }
-  .mainnav a.navlink b { font-size: 11.5px; font-weight: 500; }
-  .mainnav a.navlink .ext, .mainnav a.navlink small, .mainnav a.navlink .go { display: none; }
-  .mainnav svg { width: 22px; height: 22px; }
-  .mainnav button:hover, .mainnav a.navlink:hover { background: var(--sunk); }
-  .mainnav button[aria-selected="true"] { background: none; color: var(--fg); font-weight: 600; }
-  .mainnav button[aria-selected="true"]::after { content: ""; position: absolute; bottom: 2px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: #2f5d47; }
-  @media (prefers-color-scheme: dark) { .mainnav button[aria-selected="true"]::after { background: var(--accent); } }
-  .mainnav .n { position: absolute; top: 2px; left: calc(50% + 6px); margin: 0; min-width: 18px; height: 18px; line-height: 18px; padding: 0 5px; font-size: 10px; background: #f6d98b; color: #4a3a0a; font-weight: 600; }
-  .mainnav button[aria-selected="true"] .n { background: #f6d98b; color: #4a3a0a; }
-  .topbar-in { padding-top: 14px; padding-bottom: 6px; }
-  .wrap { padding-top: 10px; }
-  .card, .summary { padding: 18px 16px; border-radius: 24px; }
-  #toast { bottom: calc(88px + env(safe-area-inset-bottom)); }
-  .selbar { bottom: calc(86px + env(safe-area-inset-bottom)); }
   .toolbar { flex-direction: column; flex-wrap: nowrap; align-items: stretch; }
   .tabs { align-self: stretch; min-width: 0; max-width: 100%; }
   .who { align-self: stretch; min-width: 0; max-width: 100%; padding-bottom: 0; }
   .who select { flex: 1 1 auto; min-width: 0; max-width: 100%; }
-  #lib-body div:has(> button[data-lprev]) { flex-wrap: wrap; row-gap: 6px; }
-  #lib-body div:has(> button[data-lprev]) > span:nth-child(2) { flex: 1 1 calc(100% - 40px) !important; }
-  #lib-body div:has(> button[data-lprev]) > button[data-lprev] { margin-left: 30px; }
+}
+@media (max-width: 600px) {
+  .summary { padding: 14px 14px 12px; border-radius: 24px; }
+  .sheet, .sheet.full, .pdrawer { border-radius: 28px 28px 0 0; }
+  #revDlg { border-radius: 28px 28px 0 0; }
 }
 </style>
 </head>
@@ -763,12 +994,12 @@ h1 { font-weight: 500; }
 <aside class="side" aria-label="เมนูหลัก">
 <div class="side-brand">
   <span class="seal" aria-hidden="true"><svg viewBox="0 0 64 64">
-    <circle cx="32" cy="32" r="31" fill="#0e3d14"/>
+    <g id="sealArt"><circle cx="32" cy="32" r="31" fill="#0e3d14"/>
     <circle cx="32" cy="32" r="26.5" fill="none" stroke="#f4c430" stroke-width="1.2" stroke-dasharray="2 2.4"/>
     <rect x="21" y="17" width="22" height="30" rx="3" fill="#fbf9f2"/>
     <rect x="27" y="14" width="10" height="6" rx="2" fill="#c9a227"/>
     <path d="M25 26.5l2 2 3.5-4M25 33.5l2 2 3.5-4" fill="none" stroke="#1b5e20" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M33 26h6M33 33h6M25 40h14" stroke="#bac0b3" stroke-width="2" stroke-linecap="round"/>
+    <path d="M33 26h6M33 33h6M25 40h14" stroke="#bac0b3" stroke-width="2" stroke-linecap="round"/></g>
   </svg></span>
   <div class="txt">
     <h1>งานการเจ้าหน้าที่</h1>
@@ -780,7 +1011,7 @@ h1 { font-weight: 500; }
 <div class="side-foot">งานการเจ้าหน้าที่ ฝ่ายอำนวยการ<br>สำนักปลัดเทศบาล · ใช้ภายในหน่วยงาน</div>
 </aside>
 <div class="main">
-<div class="topbar"><div class="topbar-in"><div><h2 id="sec-title">งาน</h2><span id="today"></span></div>
+<div class="topbar"><div class="topbar-in"><span class="seal m-seal" aria-hidden="true"><svg viewBox="0 0 64 64"><use href="#sealArt"/></svg></span><div><h2 id="sec-title">งาน</h2><span id="today"></span></div>
   <div class="topr" id="topr"><button class="ib" type="button" id="bell" data-pop="bell" aria-haspopup="dialog" aria-label="รอดำเนินการ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="badge" id="bell-n" hidden></span></button>
     <div class="me" id="me"></div><div id="pop"></div></div></div></div>
 <div class="wrap">
@@ -923,8 +1154,11 @@ h1 { font-weight: 500; }
 </div></div>
 
 <div class="shade" id="shade" hidden></div>
-<aside class="sheet" id="sheet" hidden aria-label="รายละเอียด"></aside>
+<aside class="sheet" id="sheet" hidden tabindex="-1" aria-label="รายละเอียด"></aside>
 <div id="player"></div>
+<nav class="mnav" id="mnav" aria-label="เมนูหลัก (มือถือ)"></nav>
+<dialog id="moreDlg" aria-labelledby="moreTitle"></dialog>
+<dialog id="revDlg" aria-labelledby="revTitle"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="print" aria-hidden="true"></div>
 
@@ -961,7 +1195,7 @@ const KINDS = ["ระเบียบ/กฎหมาย", "คำสั่ง",
 const REG_CATS = ["กฎหมายหลักและหลักเกณฑ์ทั่วไป", "สรรหา บรรจุ แต่งตั้ง", "โอน ย้าย ช่วยราชการ", "ตำแหน่งและแผนอัตรากำลัง", "เงินเดือนและค่าตอบแทน", "ประเมินผลและเลื่อนขั้นเงินเดือน", "พนักงานจ้าง", "ลูกจ้างประจำ", "การลา", "สวัสดิการและบำเหน็จบำนาญ", "วินัย ให้ออก อุทธรณ์ร้องทุกข์ และจริยธรรม", "เครื่องราชอิสริยาภรณ์", "อื่น ๆ"];
 const catsFor = kind => kind === KINDS[0] ? REG_CATS : CATS;
 const NO_CAT = "__none__";
-const VIEWS = [ { id: "today", name: "งาน" }, { id: "doing", name: "กำลังดำเนินการ" }, { id: "due", name: "ตามกำหนดส่ง" }, { id: "done", name: "เสร็จแล้ว" } ];
+const VIEWS = [ { id: "today", name: "งาน" }, { id: "todo", name: "ยังไม่เริ่ม" }, { id: "doing", name: "กำลังดำเนินการ" }, { id: "rev", name: "กลับมาแก้ไข" }, { id: "due", name: "ตามกำหนดส่ง" }, { id: "done", name: "เสร็จแล้ว" } ];
 const TH_DAYS = ["อาทิตย์","จันทร์","อังคาร","พุธ","พฤหัสบดี","ศุกร์","เสาร์"];
 const TH_M = ["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
 const TH_MS = ["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
@@ -1038,14 +1272,18 @@ const MOCK = (() => {
   let rows = [
     { id: "s1", title: "ทำคำสั่งแต่งตั้งคณะกรรมการสอบคัดเลือกพนักงานจ้าง", urgency: 1, status: "doing", category: "สรรหาและบรรจุแต่งตั้ง", assignee: "สมศรี", assignedBy: "ปลัดเทศบาล", due: T, time: "15:00", note: "",
       steps: [{ t: "ร่างคำสั่ง", done: true }, { t: "ตรวจรายชื่อกรรมการ", done: true }, { t: "เสนอนายกฯ ลงนาม", done: false }, { t: "แจ้งเวียนกรรมการ", done: false }],
-      log: [{ at: iso(-1, 16), text: "ร่างคำสั่งเสร็จ รอตรวจรายชื่อ", by: "สมศรี" }],
+      log: [{ at: iso(-2, 9), text: "สร้างงาน", by: "สมศรี" }, { at: iso(-2, 10), text: "เริ่มดำเนินการ", by: "สมศรี" }, { at: iso(-1, 11), text: "เสร็จขั้นที่ 1: ร่างคำสั่ง", by: "สมศรี" },
+        { at: iso(-1, 15), text: "แนบไฟล์ ร่างคำสั่งแต่งตั้ง.docx", by: "สมศรี" }, { at: iso(-1, 16), text: "เสร็จขั้นที่ 2: ตรวจรายชื่อกรรมการ", by: "วิชัย" }, { at: iso(0, 8), text: "ส่งแฟ้มเข้าห้องนายกฯ แล้ว รอลงนาม", by: "สมศรี" }],
       files: [{ id: "f1", name: "ร่างคำสั่งแต่งตั้ง.docx", size: 48200, url: "#", at: iso(-1, 15), by: "สมศรี" }], docs: ["d3"], createdAt: D(-2), updatedAt: iso(-1, 16), updatedBy: "สมศรี" },
     { id: "s2", title: "รวบรวมแบบประเมินผลการปฏิบัติงานรอบ 1/2570", urgency: 2, status: "todo", category: "เลื่อนขั้น/ประเมินผล", assignee: "วิชัย", assignedBy: "หัวหน้าฝ่าย", due: D(1), time: "", note: "",
       steps: [{ t: "แจ้งเวียนแบบประเมิน", done: false }, { t: "ติดตามจากทุกกอง", done: false }, { t: "สรุปผลเสนอคณะกรรมการ", done: false }], log: [], files: [], docs: ["d2"], createdAt: T, updatedAt: "", updatedBy: "" },
     { id: "s3", title: "บันทึกวันลาประจำเดือนพฤศจิกายนเข้าระบบ", urgency: 3, status: "doing", category: "ลา/สวัสดิการ", assignee: "สมศรี", assignedBy: "", due: D(3), time: "", note: "",
-      steps: [{ t: "รวบรวมใบลา", done: true }, { t: "ตรวจยอดวันลาสะสม", done: false }, { t: "บันทึกเข้าระบบ", done: false }], log: [], files: [], docs: ["d1"], createdAt: D(-1), updatedAt: "", updatedBy: "" },
+      steps: [{ t: "รวบรวมใบลา", done: true }, { t: "ตรวจยอดวันลาสะสม", done: false }, { t: "บันทึกเข้าระบบ", done: false }],
+      log: [{ at: iso(-1, 9), text: "เริ่มดำเนินการ", by: "สมศรี" }, { at: iso(-1, 14), text: "เสร็จขั้นที่ 1: รวบรวมใบลา", by: "สมศรี" }, { at: iso(0, 7), text: "กลับมาแก้ไข จาก หัวหน้าฝ่าย: ใบลาป่วยของกองช่างขาดใบรับรองแพทย์ 1 ใบ ให้ขอเพิ่มก่อนบันทึก", by: "สมศรี" }], files: [], docs: ["d1"], createdAt: D(-1), updatedAt: "", updatedBy: "" },
     { id: "s4", title: "ส่งรายชื่อผู้เข้าอบรมหลักสูตรนักทรัพยากรบุคคล", urgency: 2, status: "todo", category: "ฝึกอบรม", assignee: "วิชัย", assignedBy: "", due: D(-1), time: "", note: "", steps: [], log: [], files: [], docs: [], createdAt: D(-3), updatedAt: "", updatedBy: "" },
     { id: "s5", title: "ปรับปรุงทะเบียนประวัติพนักงานที่ย้ายเข้าใหม่", urgency: 4, status: "todo", category: "ทะเบียนประวัติ", assignee: "", assignedBy: "", due: "", time: "", note: "", steps: [], log: [], files: [], docs: [], createdAt: T, updatedAt: "", updatedBy: "" },
+    { id: "s7", title: "ตรวจรายชื่อผู้มีสิทธิขอพระราชทานเครื่องราชอิสริยาภรณ์", urgency: 3, status: "doing", category: "ทะเบียนประวัติ", assignee: "วิชัย", assignedBy: "ปลัดเทศบาล", due: D(6), time: "", note: "", steps: [],
+      log: [{ at: iso(-3, 9), text: "สร้างงาน", by: "วิชัย" }, { at: iso(-3, 10), text: "เริ่มดำเนินการ", by: "วิชัย" }, { at: iso(-2, 14), text: "ตรวจทะเบียนประวัติครบแล้ว 12 คน", by: "วิชัย" }, { at: iso(-1, 13), text: "ขอสำเนาคำสั่งเลื่อนระดับเพิ่ม 2 คน รอกองคลังส่งให้", by: "วิชัย" }], files: [], docs: [], createdAt: D(-3), updatedAt: iso(-1, 13), updatedBy: "วิชัย" },
     { id: "s6", title: "สรุปรายงานการประชุมคณะทำงานบุคคล", urgency: 3, status: "done", category: "หนังสือราชการ", assignee: "สมศรี", assignedBy: "", due: T, time: "", note: "", steps: [], log: [], files: [], docs: [], createdAt: D(-1), doneAt: T, updatedAt: "", updatedBy: "" }
   ];
   let docRows = [
@@ -1191,7 +1429,7 @@ function renderPop() {
 }
 document.getElementById("topr").addEventListener("click", e => {
   const p = e.target.closest("[data-pop]");
-  if (p) { popOpen = popOpen === p.dataset.pop ? "" : p.dataset.pop; renderMe(); return; }
+  if (p) { popOpen = popOpen === p.dataset.pop ? "" : p.dataset.pop; renderMe(); FX.openPop(); return; }
   const a = e.target.closest("[data-acct]");
   if (a) { popOpen = ""; renderMe(); if (a.dataset.acct === "pw") openPw(false); else logout(); }
 });
@@ -1201,7 +1439,16 @@ document.addEventListener("click", e => {
   else if (popOpen && e.target.closest("#pop [data-go], #pop [data-plan], #pop [data-leave]")) { setTimeout(() => { popOpen = ""; renderMe(); }, 0); }
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && popOpen) { popOpen = ""; renderMe(); } });
-function toast(msg) { const t = $id("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 2800); }
+/* act = {label, fn} ใส่ปุ่มท้ายข้อความ (เช่น เลิกทำ) · ชี้เมาส์หรือโฟกัสค้างไว้ ข้อความจะไม่หายไปก่อน */
+function toast(msg, act) {
+  const t = $id("toast"), s = document.createElement("span"); s.textContent = msg; t.replaceChildren(s);
+  if (act) { const b = document.createElement("button"); b.type = "button"; b.textContent = act.label; b.onclick = () => { hideToast(); act.fn(); }; t.append(b); }
+  toast.ms = act ? 6000 : 2800; t.classList.add("on"); armToast();
+}
+function armToast() { clearTimeout(toast.h); toast.h = setTimeout(hideToast, toast.ms); }
+function hideToast() { clearTimeout(toast.h); $id("toast").classList.remove("on"); }
+["pointerenter", "focusin"].forEach(k => document.getElementById("toast").addEventListener(k, () => clearTimeout(toast.h)));
+["pointerleave", "focusout"].forEach(k => document.getElementById("toast").addEventListener(k, () => { if ($id("toast").classList.contains("on")) armToast(); }));
 
 /* เปิดระบบวันลาโดยไม่ต้องเข้าใหม่: ระบบวันลาเก็บ token ใน sessionStorage คีย์ leave.token (เว็บโดเมนเดียวกัน)
    แท็บที่เปิดด้วย window.open จะได้สำเนา sessionStorage ของแท็บนี้ จึงเข้าได้ทันที (ถ้าหมดอายุ ระบบวันลาจะขอรหัสเดิม) */
@@ -1288,7 +1535,7 @@ function showLogin(msg) {
   $id("lgErr").textContent = msg || "";
   ($id("lgName").value ? $id("lgPw") : $id("lgName")).focus();
 }
-function clearData() { tasks = []; docs = []; staff = []; reqs = []; memos = []; plans = []; inboxData = null; popOpen = ""; closePlan(true); settings = null; memoSettings = null; me = ""; isAdmin = false; admUsers = null; admTemp = null; $id("adm-temp").innerHTML = ""; $id("adm-list").innerHTML = "";
+function clearData() { tasks = []; docs = []; staff = []; reqs = []; memos = []; plans = []; inboxData = null; popOpen = ""; closePlan(true); hideToast(); ["moreDlg", "revDlg"].forEach(x => { if ($id(x).open) $id(x).close(); }); $id("revDlg").replaceChildren(); histOpen.clear(); settings = null; memoSettings = null; me = ""; isAdmin = false; admUsers = null; admTemp = null; $id("adm-temp").innerHTML = ""; $id("adm-list").innerHTML = "";
   leaveTok = ""; authSrc = ""; try { sessionStorage.removeItem("leave.token"); } catch (x) {} }
 function sessionExpired() {
   if (!TOKEN) return;
@@ -1335,10 +1582,11 @@ async function load(quiet) {
   try {
     const pre = PREFETCH; PREFETCH = null;
     const r = (pre && await pre) || await call("listAll");
+    const n0 = loaded ? inboxCount() : Infinity;
     tasks = r.tasks || []; docs = r.docs || []; staff = r.staff || []; reqs = r.reqs || []; settings = r.settings || settings; memos = r.memos || []; memoSettings = r.memoSettings || memoSettings; plans = r.plans || []; loaded = true; setToday();
     loadInbox();
     if (!quiet && LIVE) notice("");
-    render();
+    render(); if (inboxCount() > n0) FX.ring();
   } catch (e) { loaded = true; notice("โหลดข้อมูลไม่สำเร็จ: " + errMsg(e)); render(); }
 }
 
@@ -1494,7 +1742,252 @@ const NAV_IC = {
   admin: ic('<path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/>'),
   leave: ic('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4"/>')
 };
+/* ---------- การเคลื่อนไหวของหน้าจอ (FX) ----------
+   หน้าจอวาดใหม่ทั้งแผงทุกครั้งที่บันทึก (ก่อนและหลังเซิร์ฟเวอร์ตอบ) การเคลื่อนไหวจึงต้อง
+   1) เล่นเฉพาะเมื่อมีอะไรเปลี่ยนจริง (เทียบภาพก่อน/หลังใน after)  2) เล่นต่อจากเดิมบนชิ้นส่วนที่วาดใหม่ (resume)
+   ข้อมูลและการบันทึกไม่ผ่านที่นี่เลย ถ้าเบราว์เซอร์ไม่รองรับหรือผู้ใช้ตั้งลดการเคลื่อนไหว หน้าจอจะเปลี่ยนทันทีแบบเดิม */
+const FX = (() => {
+  const rm = matchMedia("(prefers-reduced-motion: reduce)"), phone = matchMedia("(max-width: 600px)");
+  const EASE = "cubic-bezier(.2,.8,.2,1)", live = new Map(), counts = new Map();
+  let prev = null, ghosts = [], seen = null, ticking = false;
+  const ready = () => !!TOKEN && !rm.matches && !!Element.prototype.animate && document.visibilityState === "visible";
+  const panel = () => document.querySelector(".wrap > .panel:not([hidden])");
+  const cardOf = id => [...document.querySelectorAll("#list .task:not(.leaving)")].find(n => n.dataset.tid === id) || null;
+
+  function play(key, find, frames, o) {
+    if (!ready()) return;
+    const el = find(); if (!el) return;
+    const opt = Object.assign({ duration: 240, easing: EASE, fill: "backwards" }, o);
+    live.set(key, { find, frames, opt, t0: performance.now() });
+    el.animate(frames, opt).id = key;
+  }
+  function resume() {
+    const t = performance.now();
+    live.forEach((x, key) => {
+      const dt = t - x.t0;
+      if (dt >= x.opt.duration + (x.opt.delay || 0)) { live.delete(key); return; }
+      const el = x.find(); if (!el || el.getAnimations({ subtree: true }).some(a => a.id === key)) return;
+      const a = el.animate(x.frames, x.opt); a.id = key; a.currentTime = dt;
+    });
+  }
+
+  /* ตัวเลขวิ่ง: ค่าจริงอยู่ในหน้าจอแล้วตั้งแต่วาด ที่นี่แค่แสดงค่าระหว่างทาง */
+  function count(key, find, from, to) {
+    if (!ready() || from === to) return;
+    counts.set(key, { find, from, to, t0: performance.now() });
+    if (!ticking) { ticking = true; requestAnimationFrame(tick); }
+  }
+  function tick() {
+    counts.forEach((c, k) => {
+      const p = Math.min(1, (performance.now() - c.t0) / 450), el = c.find();
+      if (el) el.textContent = Math.round(c.from + (c.to - c.from) * (1 - Math.pow(1 - p, 3)));
+      if (p >= 1) counts.delete(k);
+    });
+    if (counts.size) requestAnimationFrame(tick); else ticking = false;
+  }
+
+  const gapOf = el => parseFloat(getComputedStyle(el.parentNode).rowGap) || 0;
+  function heightFrames(el) {
+    const cs = getComputedStyle(el);
+    return [{ height: "0px", marginTop: -gapOf(el) + "px", paddingTop: "0px", paddingBottom: "0px", borderTopWidth: "0px", borderBottomWidth: "0px", opacity: 0, overflow: "hidden" },
+      { height: el.offsetHeight + "px", marginTop: "0px", paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom, borderTopWidth: cs.borderTopWidth, borderBottomWidth: cs.borderBottomWidth, opacity: 1, overflow: "hidden" }];
+  }
+  function grow(key, find) { const el = find(); if (el) play(key, find, heightFrames(el), { duration: 300 }); }
+
+  /* การ์ดที่ออกจากรายการ: เก็บการ์ดเดิมไว้ในตำแหน่งเดิม เล่นจนจบแล้วเอาออก (ข้อมูลเปลี่ยนไปแล้วตั้งแต่กด) */
+  function mount(g) {
+    const list = $id("list"), secs = [...list.querySelectorAll("section.group")];
+    let sec = secs.find(s => s.dataset.g === g.group);
+    if (!sec) {
+      sec = g.sec || (g.sec = Object.assign(document.createElement("section"), { className: "group" }));
+      if (!sec.firstChild) { sec.dataset.g = g.group; sec.append(g.head.cloneNode(true)); }
+      const pre = g.groupsBefore.map(n => secs.find(s => s.dataset.g === n)).find(Boolean);
+      if (pre) pre.after(sec); else list.prepend(sec);
+    }
+    const kids = [...sec.querySelectorAll(".task")], ref = g.before.map(id => kids.find(k => k.dataset.tid === id)).find(Boolean);
+    if (ref) ref.after(g.node); else sec.querySelector("h2").after(g.node);
+  }
+  function drop(g) {
+    ghosts = ghosts.filter(x => x !== g); g.node.remove();
+    if (g.sec && !g.sec.querySelector(".task")) g.sec.remove();
+  }
+  function ghost(c, order) {
+    const t = findT(c.id), fin = !c.done && !!t && isDone(t), node = c.node;
+    const inGroup = order.filter(x => x.group === c.group), groups = [...new Set(order.map(x => x.group))];
+    const g = { id: c.id, node, group: c.group, head: c.head,
+      before: inGroup.slice(0, inGroup.findIndex(x => x.id === c.id)).map(x => x.id).reverse(), groupsBefore: groups.slice(0, groups.indexOf(c.group)).reverse() };
+    node.classList.add("leaving"); node.inert = true; node.setAttribute("aria-hidden", "true");
+    ghosts.push(g); mount(g);
+    if (fin) {
+      const p = node.querySelector(".pill"), sp = node.querySelector(".stage-top span"), b = node.querySelector(".stage .btn");
+      if (p) { p.style.minWidth = p.offsetWidth + "px"; p.style.textAlign = "center"; p.className = "pill done"; p.textContent = STATUS.done; }   // กว้างเท่าเดิม ชื่องานจะได้ไม่ตัดบรรทัดใหม่
+      node.classList.add("done"); node.querySelectorAll(".steps i").forEach(i => { i.className = "ok"; });
+      if (sp && node.querySelector(".steps")) sp.innerHTML = '<b class="ok">ครบทุกขั้นตอนแล้ว</b>'; if (b) b.style.visibility = "hidden";
+      const run = (el, frames, o) => el && el.animate(frames, Object.assign({ easing: EASE, fill: "backwards" }, o));
+      const chk = node.querySelector(".check");
+      run(chk, [{ backgroundColor: "transparent", transform: "scale(.86)" }, { transform: "scale(1.12)", offset: .6 }, { transform: "scale(1)" }], { duration: 260 });
+      run(chk, [{ boxShadow: "0 0 0 0 var(--gold)" }, { boxShadow: "0 0 0 9px transparent" }], { duration: 480, delay: 90 });
+      run(node.querySelector(".check path"), [{ strokeDashoffset: 20 }, { strokeDashoffset: 0 }], { duration: 260, delay: 70 });
+      run(node.querySelector(".t-title > span"), [{ backgroundSize: "0% 2px" }, { backgroundSize: "100% 2px" }], { duration: 320, delay: 180 });
+    }
+    const box = g.sec || node, frames = heightFrames(box).reverse(), delay = fin ? 640 : 0;
+    const a = box.animate(frames, { duration: 280, delay, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" });
+    a.onfinish = () => drop(g); setTimeout(() => drop(g), delay + 900);
+  }
+  function clearGhosts() { ghosts.slice().forEach(drop); }
+
+  /* ภาพของแผงที่เพิ่งวาด: ใช้เทียบกับครั้งถัดไป */
+  function shot() {
+    const s = { sec: section, ctx: view + "|" + who, loaded, nums: [], cards: [], allDone: false };
+    const sel = { home: "#home-panel .tile b", tasks: "#stats .stat b" }[section];
+    if (sel) s.nums = [...document.querySelectorAll(sel)].map(b => parseInt(b.textContent));
+    s.sel = sel;
+    if (section === "tasks") {
+      document.querySelectorAll("#list section.group").forEach(g => g.querySelectorAll(".task").forEach(n => s.cards.push({ id: n.dataset.tid, node: n, group: g.dataset.g, head: g.querySelector("h2"),
+        ok: n.querySelectorAll(".steps i.ok").length, stage: !!n.querySelector(".stage"), done: n.classList.contains("done") })));
+      s.allDone = loaded && !visible().some(t => !isDone(t)) && visible().some(t => t.doneAt === TODAY);
+    }
+    return s;
+  }
+  function before() {
+    const f = document.activeElement, act = f && f.closest && f.closest("#list [data-act]");
+    seen = { focus: act ? [act.dataset.act, act.dataset.id] : null, bar: [...$id("bar").children].map(x => x.getBoundingClientRect().width),
+      order: section === "tasks" ? [...document.querySelectorAll("#list section.group")].flatMap(g => [...g.querySelectorAll(".task")].map(n => ({ id: n.dataset.tid, group: g.dataset.g }))) : [] };
+  }
+  function after() {
+    const was = prev, cur = prev = shot(), b4 = seen; seen = null;
+    counts.forEach((c, k) => { const el = c.find(); if (!el || parseInt(el.textContent) !== c.to) counts.delete(k); });
+    if (b4 && b4.focus && document.activeElement === document.body) {
+      const el = [...document.querySelectorAll("#list [data-act]")].find(x => x.dataset.act === b4.focus[0] && x.dataset.id === b4.focus[1]);
+      if (el) el.focus({ preventScroll: true });
+    }
+    if (!ready()) { clearGhosts(); live.clear(); return; }
+    const num = (i, from) => { const s = cur.sel; if (!isNaN(cur.nums[i])) count(s + i, () => document.querySelectorAll(s)[i], from || 0, cur.nums[i]); };
+    if (!was || was.sec !== cur.sec || was.loaded !== cur.loaded) {
+      clearGhosts();
+      if (was) play("panel", panel, [{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], { duration: 260 });
+      if (cur.loaded && !(was && was.loaded)) cur.nums.forEach((n, i) => num(i, 0));
+    } else if (was.ctx !== cur.ctx) {
+      clearGhosts(); play("list", () => $id("list"), [{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 200 });
+    } else {
+      cur.nums.forEach((n, i) => { if (was.nums[i] !== n) num(i, was.nums[i]); });
+      const now = new Map(cur.cards.map(c => [c.id, c])), old = new Map(was.cards.map(c => [c.id, c]));
+      ghosts.filter(g => now.has(g.id)).forEach(drop);
+      ghosts.forEach(mount);
+      const gone = was.cards.filter(c => !now.has(c.id)), fresh = cur.cards.filter(c => !old.has(c.id));
+      if (gone.length + fresh.length <= 4) {
+        gone.forEach(c => ghost(c, b4 ? b4.order : []));
+        fresh.forEach(c => { grow("in:" + c.id, () => cardOf(c.id)); flash(c.id, 260); });
+      }
+      cur.cards.forEach(c => {
+        const o = old.get(c.id); if (!o) return;
+        if (c.stage && !o.stage) grow("stage:" + c.id, () => { const n = cardOf(c.id); return n && n.querySelector(".stage"); });
+        for (let i = o.ok; i < c.ok; i++) play("seg:" + c.id + i, () => { const n = cardOf(c.id); return n && n.querySelectorAll(".steps i")[i]; }, [{ backgroundSize: "0% 100%" }, { backgroundSize: "100% 100%" }], { duration: 420 });
+        if (c.ok > o.ok) play("cur:" + c.id, () => { const n = cardOf(c.id); return n && n.querySelector(".stage-top span"); }, [{ opacity: 0, transform: "translateX(10px)" }, { opacity: 1, transform: "none" }], { duration: 300, delay: 120 });
+      });
+      if (cur.allDone && !was.allDone) play("sheen", () => document.querySelector(".summary"), [{ transform: "translateX(-101%)" }, { transform: "translateX(101%)" }], { duration: 1200, delay: 500, easing: "ease-in-out", pseudoElement: "::after" });
+    }
+    if (cur.sec === "tasks") [...$id("bar").children].forEach((x, i) => {
+      const from = (b4 && b4.bar[i]) || 0, to = x.getBoundingClientRect().width;
+      if (Math.abs(from - to) > 1 && !live.has("bar" + i)) play("bar" + i, () => $id("bar").children[i], [{ width: from + "px" }, { width: to + "px" }], { duration: 520 });
+    });
+    resume();
+  }
+
+  /* แถวที่เพิ่งบันทึก: พื้นทองอ่อนจางลง ให้เห็นว่าไปอยู่ตรงไหน */
+  function flash(id, delay) {
+    const find = () => { const p = panel(), b = p && [...p.querySelectorAll("[data-tid], [data-id]")].find(x => !x.closest(".leaving") && (x.dataset.tid === id || x.dataset.id === id)); return b && b.closest(".task, .doc, .req, .staff, tr"); };
+    play("flash:" + id, find, [{ backgroundColor: "var(--gold-soft)" }, { backgroundColor: "var(--gold-soft)", offset: .35 }, {}], { duration: 1300, delay: delay || 0, easing: "ease-out" });
+  }
+
+  /* กระดิ่งสั่นเฉพาะเมื่อโหลดข้อมูลแล้วมีเรื่องเพิ่มจริง ไม่ใช่จากการกดของผู้ใช้เอง */
+  const ring = () => play("bell", () => $id("bell").querySelector("svg"), [0, 14, -11, 7, -4, 0].map(d => ({ transform: `rotate(${d}deg)` })), { duration: 620, easing: "ease-out" });
+
+  /* แผงแผนงาน (วาดใหม่ทุกครั้งที่บันทึกอัตโนมัติ จึงเลื่อนเข้าเฉพาะตอนเปิด) */
+  const away = () => phone.matches ? "translateY(100%)" : "translateX(100%)";
+  function openDrawer() {
+    play("drw", () => document.querySelector("#player .pdrawer"), [{ transform: away() }, { transform: "none" }], { duration: 320 });
+    play("drs", () => document.querySelector("#player .pshade"), [{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: "ease" });
+  }
+  function closeDrawer() {
+    const d = document.querySelector("#player .pdrawer"), s = document.querySelector("#player .pshade");
+    if (!d || !s || !ready()) return;
+    const from = getComputedStyle(d).transform, op = getComputedStyle(s).opacity, top = d.scrollTop, box = document.createElement("div");
+    live.delete("drw"); live.delete("drs"); box.inert = true; box.setAttribute("aria-hidden", "true"); box.style.pointerEvents = "none";
+    box.append(s, d); box.querySelectorAll("[id]").forEach(x => x.removeAttribute("id")); document.body.append(box); d.scrollTop = top;
+    s.animate([{ opacity: op }, { opacity: 0 }], { duration: 240, fill: "forwards" });
+    d.animate([{ transform: from }, { transform: away() }], { duration: 240, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" }).onfinish = () => box.remove();
+    setTimeout(() => box.remove(), 700);
+  }
+  const openPop = () => play("pop", () => document.querySelector("#pop .pp"), [{ opacity: 0, transform: "translateY(-6px) scale(.96)" }, { opacity: 1, transform: "none" }], { duration: 180 });
+
+  /* แถบของเมนู/แท็บที่เลือก เลื่อนจากปุ่มเดิมไปปุ่มใหม่ */
+  function watch(box, sel, pseudo, axis) {
+    let last = null;
+    new MutationObserver(() => {
+      const s = box.querySelector(sel), o = last;
+      const c = last = s && s.offsetParent ? { i: [...box.children].indexOf(s), x: s.offsetLeft, y: s.offsetTop, w: s.offsetWidth } : null;
+      if (c && o && o.i !== c.i) play("pill:" + (box.id || pseudo), () => box.querySelector(sel),
+        [{ transform: axis === "y" ? `translateY(${o.y - c.y}px)` : axis === "x" ? `translateX(${o.x - c.x}px)` : `translateX(${o.x - c.x}px) scaleX(${o.w / c.w})` }, { transform: "none" }], { duration: 300, pseudoElement: pseudo });
+      else resume();
+    }).observe(box, { childList: true, subtree: true, attributes: true, attributeFilter: ["aria-selected", "aria-current"] });
+  }
+  watch($id("mainnav"), '[aria-selected="true"]', "::before", "y");
+  watch($id("mnav"), '[aria-current="page"]', "::before", "x");
+  document.querySelectorAll(".tabs").forEach(t => watch(t, '[aria-selected="true"]', "::after", "xw"));
+  return { before, after, resume, flash, ring, openDrawer, closeDrawer, openPop };
+})();
+
+/* โครงรายการระหว่างรอข้อมูลจากเซิร์ฟเวอร์ */
+const skel = (n, msg) => `<div class="sk" role="status"><span class="vh">${msg || "กำลังโหลด…"}</span>${Array.from({ length: n }, (_, i) => `<div class="sk-row" aria-hidden="true"><i style="width:${[78, 62, 86, 70][i % 4]}%"></i><i></i></div>`).join("")}</div>`;
+
+/* แถบเมนูล่าง (จอไม่เกิน 900px) · อยากสลับเมนูในแถบ แก้ลำดับใน MNAV ที่เดียว ที่เหลือไปอยู่ใน "เพิ่มเติม" เอง */
+const MNAV = ["home", "tasks", "plan", "docs"], MNAME = { plan: "แผนงาน", docs: "เอกสาร" };
+let navN = {};
+function renderMnav() {
+  $id("mnav").innerHTML = MNAV.map(id => `<button type="button" data-sec="${id}"${section === id ? ' aria-current="page"' : ""}><span class="i">${NAV_IC[id]}${id === "tasks" && loaded && navN.tasks ? `<span class="n">${navN.tasks}</span>` : ""}</span>${MNAME[id] || SEC_NAME[id]}</button>`).join("") +
+    `<button type="button" data-more aria-haspopup="dialog"${MNAV.indexOf(section) < 0 ? ' aria-current="page"' : ""}><span class="i">${ic('<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>')}</span>เพิ่มเติม</button>`;
+}
+function openMore() {
+  const rest = Object.keys(SEC_NAME).filter(id => MNAV.indexOf(id) < 0 && (id !== "admin" || isAdmin));
+  $id("moreDlg").innerHTML = `<div class="in"><div class="grab" aria-hidden="true"></div><h3 id="moreTitle">เมนูเพิ่มเติม</h3><div class="more-grid">${rest.map(id => `<button type="button" data-sec="${id}"${section === id ? ' aria-current="page"' : ""}>${NAV_IC[id]}${SEC_NAME[id]}${loaded && navN[id] ? `<span class="n">${navN[id]}</span>` : ""}</button>`).join("")}
+    <a class="leave" href="${LEAVE_URL}" target="_blank" rel="noopener" data-leave>${NAV_IC.leave}เปิดระบบวันลา ↗</a></div></div>`;
+  $id("moreDlg").showModal();
+}
+$id("mnav").addEventListener("click", e => {
+  if (e.target.closest("[data-more]")) { openMore(); return; }
+  const b = e.target.closest("[data-sec]"); if (b) { goSec(b.dataset.sec); window.scrollTo(0, 0); }
+});
+$id("moreDlg").addEventListener("click", e => {
+  const b = e.target.closest("[data-sec]");
+  if (b || e.target === $id("moreDlg") || e.target.closest("[data-leave]")) $id("moreDlg").close();
+  if (b) { goSec(b.dataset.sec); window.scrollTo(0, 0); }
+});
+matchMedia("(max-width: 900px)").addEventListener("change", e => { if (!e.matches && $id("moreDlg").open) $id("moreDlg").close(); });
+
+/* แถบจับด้านบนแผ่น (มือถือ): ลากลงเพื่อปิด */
+new MutationObserver(() => {
+  const s = $id("sheet"); if (s.firstElementChild && !s.firstElementChild.classList.contains("grab")) s.insertAdjacentHTML("afterbegin", '<div class="grab" aria-hidden="true"></div>');
+}).observe($id("sheet"), { childList: true });
+document.addEventListener("pointerdown", e => {
+  const h = e.target.closest(".grab"), box = h && h.closest(".sheet, .pdrawer, #moreDlg"); if (!box || e.button) return;
+  const y0 = e.clientY, t0 = performance.now(); let dy = 0;
+  try { h.setPointerCapture(e.pointerId); } catch (x) {}
+  box.classList.add("dragging");
+  const move = ev => { if (ev.pointerId !== e.pointerId) return; dy = Math.max(0, ev.clientY - y0); box.style.transform = dy ? `translateY(${dy}px)` : ""; };
+  const end = ev => {
+    if (ev.pointerId !== e.pointerId) return;
+    window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", end); window.removeEventListener("pointercancel", end);
+    const go = ev.type === "pointerup" && (dy > 110 || (dy > 30 && dy / Math.max(1, performance.now() - t0) > .55));
+    box.classList.remove("dragging");
+    if (go) { if (box.id === "sheet") askClose(); else if (box.id === "moreDlg") box.close(); else closePlan(); }
+    box.style.transform = "";
+  };
+  window.addEventListener("pointermove", move); window.addEventListener("pointerup", end); window.addEventListener("pointercancel", end);
+});
+
 function render() {
+  FX.before();
   const openN = tasks.filter(t => t.status !== "done").length;
   const docN = docs.filter(d => d.status !== "revoked").length;
   const reqN = reqs.filter(r => r.status !== "delivered" && r.status !== "rejected").length;
@@ -1527,15 +2020,19 @@ function render() {
   else if (section === "admin") { if (!admUsers && !admBusy) admLoad(); else renderAdmin(); }
   else renderStaff();
   renderInboxBits();
+  navN = { tasks: openN, req: reqN, staff: staffN, memo: memoN }; renderMnav();
+  FX.after();
   if (pOpen && pOpen !== "new" && !pSaving && pDraft) { const cur = plans.find(x => x.id === pOpen); if (!cur) closePlan(); else if (cur.updatedAt !== pDraft.updatedAt) { pDraft = clone(cur); renderPlanDrawer(); } }
 }
 document.getElementById("mainnav").addEventListener("click", e => {
-  const b = e.target.closest("[data-sec]"); if (!b) return;
-  if (section === "admin" && b.dataset.sec !== "admin") admTemp = null;   // รหัสชั่วคราวแสดงครั้งเดียว ออกจากแท็บแล้วล้าง
-  section = b.dataset.sec; try { localStorage.setItem("hr-section", section); } catch (err) {}
+  const b = e.target.closest("[data-sec]"); if (b) goSec(b.dataset.sec);
+});
+function goSec(id) {
+  if (section === "admin" && id !== "admin") admTemp = null;   // รหัสชั่วคราวแสดงครั้งเดียว ออกจากแท็บแล้วล้าง
+  section = id; try { localStorage.setItem("hr-section", section); } catch (err) {}
   if (section === "admin") admUsers = null;   // โหลดรายชื่อล่าสุดทุกครั้งที่เปิดแท็บ
   render();
-});
+}
 
 /* ---------- ผู้ดูแลระบบ (เฉพาะ admin · เซิร์ฟเวอร์ตรวจสิทธิ์ซ้ำทุกคำสั่ง) ---------- */
 const LEAVE_URL = "https:\/\/uthaicity.github.io/leave/";
@@ -1641,7 +2138,7 @@ function renderTaskSide(all) {
   if (calSel) { items = sortTasks(all.filter(t => t.due === calSel)); title = `งานกำหนดส่ง ${thShort(calSel)}`; }
   else { items = all.filter(t => t.due && !isDone(t)).sort((a, b) => (a.due + (a.time || "99")).localeCompare(b.due + (b.time || "99")) || a.urgency - b.urgency).slice(0, 6); title = "ใกล้ครบกำหนด"; }
   $id("up-title").innerHTML = esc(title) + (calSel ? ` <button type="button" class="btn sm ghost" data-cal="clear" style="margin-left:auto">ดูทั้งหมด</button>` : "");
-  $id("up-list").innerHTML = !loaded ? `<p class="empty">กำลังโหลด…</p>` : items.length ? items.map(t => {
+  $id("up-list").innerHTML = !loaded ? skel(2) : items.length ? items.map(t => {
     const L = LEVELS[t.urgency] || LEVELS[4], di = dueInfo(t);
     return `<button type="button" class="up" data-up="${esc(t.id)}"><span class="ic" style="background:var(${L.c}-soft);color:var(${L.c})">${+t.due.slice(8)}<br>${TH_MS[+t.due.slice(5, 7) - 1]}</span>
       <span><span class="tt">${esc(t.title)}</span><span class="wn${di && di.cls === "late" ? " late" : ""}">${di ? esc(di.text) : (isDone(t) ? "เสร็จแล้ว" : "")}${t.assignee ? " · " + esc(t.assignee) : ""}</span></span></button>`;
@@ -1672,14 +2169,20 @@ function renderTasks() {
     document.getElementById("sum-left").textContent = open.length ? `เหลืออีก ${open.length} งาน` : (denom ? "ทำครบทุกงานแล้ว" : "");
   }
   const w = n => denom ? (n / denom * 100) + "%" : "0";
-  document.getElementById("bar").innerHTML = `<span style="width:${w(doneToday.length)};background:var(--accent-2)"></span><span style="width:${w(doing.length)};background:var(--gold-bright);opacity:.7"></span>`;
+  document.getElementById("bar").innerHTML = `<span style="width:${w(doneToday.length)};background:var(--accent-2)"></span><span style="width:${w(doing.length)};background:var(--doing);opacity:.75"></span>`;
   document.getElementById("stats").innerHTML = [
-    [open.filter(t => t.status === "todo").length, "ยังไม่เริ่ม"], [doing.length, "กำลังดำเนินการ"],
-    [doneToday.length, "เสร็จวันนี้"], [late.length, "เลยกำหนด", late.length ? "var(--red)" : ""]
+    [open.filter(t => t.status === "todo").length, "ยังไม่เริ่ม", "var(--gold-ink)"], [doing.length, "กำลังดำเนินการ", "var(--doing)"],
+    [doneToday.length, "เสร็จวันนี้", "var(--accent-2)"], [late.length, "เลยกำหนด", late.length ? "var(--red)" : ""]
   ].map(([n, l, c]) => `<div class="stat"><b style="${c ? "color:" + c : ""}">${n}</b><span>${l}</span></div>`).join("");
 
-  const counts = { today: open.length, doing: doing.length, due: open.filter(t => t.due).length, done: all.filter(isDone).length };
-  document.getElementById("tabs").innerHTML = VIEWS.map(v => `<button role="tab" data-view="${v.id}" aria-selected="${view === v.id}">${v.name}<span class="n">${counts[v.id]}</span></button>`).join("");
+  const counts = { today: open.length, todo: open.filter(t => t.status === "todo").length, rev: open.filter(inRev).length, doing: doing.length, due: open.filter(t => t.due).length, done: all.filter(isDone).length };
+  // แท็บ "กลับมาแก้ไข" โผล่เฉพาะตอนมีงานค้างแก้
+  document.getElementById("tabs").innerHTML = VIEWS.filter(v => v.id !== "rev" || counts.rev || view === "rev").map(v => `<button role="tab" data-view="${v.id}" aria-selected="${view === v.id}">${v.name}<span class="n n-${v.id}">${counts[v.id]}</span></button>`).join("");
+
+  if (renderTasks.view !== view) {
+    renderTasks.view = view; const T = document.getElementById("tabs"), s = T.querySelector('[aria-selected="true"]');
+    if (s) { const a = s.getBoundingClientRect(), b = T.getBoundingClientRect(); if (a.left < b.left || a.right > b.right) T.scrollLeft += a.left - b.left - 32; }
+  }
 
   const people = Array.from(new Set(tasks.map(t => t.assignee).filter(Boolean))).sort((a, b) => a.localeCompare(b, "th"));
   if (who && who !== "__none" && people.indexOf(who) < 0) who = "";
@@ -1689,13 +2192,13 @@ function renderTasks() {
     `<option value="__none"${who === "__none" ? " selected" : ""}>ยังไม่มีผู้รับผิดชอบ</option>`;
 
   const list = document.getElementById("list");
-  if (!loaded) { list.innerHTML = `<p class="empty">กำลังโหลดรายการงาน…</p>`; return; }
+  if (!loaded) { list.innerHTML = skel(4, "กำลังโหลดรายการงาน…"); return; }
   const groups = buildGroups(all).filter(g => g.items.length);
   if (!groups.length) {
-    const msg = { today: "ไม่มีงานค้าง เพิ่มงานใหม่ได้จากช่องด้านบน", doing: "ยังไม่มีงานที่กำลังทำ กด \"เริ่มทำ\" ที่งานใดก็ได้", due: "ยังไม่มีงานที่ตั้งวันกำหนดส่ง กดชื่องานเพื่อใส่วันส่ง", done: "ยังไม่มีงานที่เสร็จ ติ๊กช่องหน้างานเมื่อทำเสร็จ" }[view];
+    const msg = { today: "ไม่มีงานค้าง เพิ่มงานใหม่ได้จากช่องด้านบน", todo: "ไม่มีงานที่รอเริ่ม ทุกงานเริ่มดำเนินการแล้ว", rev: "ไม่มีงานที่ค้างแก้ไข", doing: "ยังไม่มีงานที่กำลังทำ กด \"เริ่มทำ\" ที่งานใดก็ได้", due: "ยังไม่มีงานที่ตั้งวันกำหนดส่ง กดชื่องานเพื่อใส่วันส่ง", done: "ยังไม่มีงานที่เสร็จ ติ๊กช่องหน้างานเมื่อทำเสร็จ" }[view];
     list.innerHTML = `<p class="empty">${msg}</p>`; return;
   }
-  list.innerHTML = groups.map(g => `<section class="group">
+  list.innerHTML = groups.map(g => `<section class="group" data-g="${esc(g.name)}">
       <h2>${g.color ? `<span class="dot" style="background:var(${g.color})"></span>` : ""}${g.name}<span class="hint">${g.items.length} งาน${g.hint ? " · " + g.hint : ""}</span></h2>
       ${g.items.map(card).join("")}</section>`).join("");
 }
@@ -1704,7 +2207,8 @@ function buildGroups(all) {
   const open = all.filter(t => !isDone(t));
   const byUrg = arr => [1, 2, 3, 4].map(u => ({ name: LEVELS[u].name, hint: LEVELS[u].hint, color: LEVELS[u].c, items: sortTasks(arr.filter(t => +t.urgency === u)) }));
   if (view === "today") return byUrg(open);
-  if (view === "doing") return byUrg(open.filter(t => t.status === "doing"));
+  if (view === "doing" || view === "todo") return byUrg(open.filter(t => t.status === view));
+  if (view === "rev") return byUrg(open.filter(inRev));
   if (view === "done") {
     const done = all.filter(isDone).sort((a, b) => (b.doneAt || "").localeCompare(a.doneAt || ""));
     return [{ name: "เสร็จวันนี้", items: done.filter(t => t.doneAt === TODAY) }, { name: "เสร็จก่อนหน้านี้", items: done.filter(t => t.doneAt !== TODAY) }];
@@ -1719,21 +2223,148 @@ function buildGroups(all) {
   ].map(x => ({ name: x.name, color: x.color, items: sortTasks(open.filter(x.test)) }));
 }
 
+/* ---------- ความคืบหน้าบนการ์ดงาน + งานกลับมาแก้ไข (25 ธ.ค. 69) ----------
+   ทุกอย่างอ่านจากประวัติงาน (log) ที่ระบบเก็บอยู่แล้ว ไม่เพิ่มคอลัมน์ในชีต และไม่ต้องแก้ Apps Script
+   "กลับมาแก้ไข" = มีบรรทัด "กลับมาแก้ไข จาก …: เหตุผล" ที่ยังไม่มีบรรทัด "แก้ไขเสร็จแล้ว" ตามมา (สถานะในชีตยังเป็น doing) */
+const REV_RE = /^กลับมาแก้ไข(?: จาก ([^:\n]{1,80}))?: ?([\s\S]+)$/, FIXED = "แก้ไขเสร็จแล้ว", MADE_RE = /^(สร้างงาน|สร้างจากแผนงาน)$/;
+const DONE_RE = /^(ทำงานเสร็จแล้ว|ทำเสร็จแล้ว \(ติ๊กจากแผนงาน\))$/, REOPEN_RE = /^(เปิดงานกลับมาทำต่อ|เปิดกลับมาทำต่อ \(จากแผนงาน\))$/;
+function revOf(t) {
+  let n = 0, cur = null, held = null;
+  (t.log || []).forEach(l => {
+    const x = String(l.text || ""), m = REV_RE.exec(x);
+    if (m) { n++; cur = { from: (m[1] || "").trim(), why: m[2].trim(), at: l.at, by: l.by }; }
+    else if (x === FIXED) cur = held = null;
+    else if (DONE_RE.test(x)) { held = cur; cur = null; }
+    else if (/^เลิกทำ: /.test(x)) cur = held || cur;   // กดเสร็จพลาดแล้วเลิกทำ: เรื่องที่ค้างแก้ยังอยู่
+    else if (REOPEN_RE.test(x)) cur = held = null;
+  });
+  return { n, cur: isDone(t) ? null : cur };
+}
+const inRev = t => !!revOf(t).cur;
+const stTag = t => inRev(t) ? ["rev", "กลับมาแก้ไข"] : [t.status, STATUS[t.status] || ""];
+
+/* ชนิดของบรรทัดประวัติ → สีและไอคอน (มีไอคอน/คำกำกับเสมอ ไม่พึ่งสีอย่างเดียว) */
+function logKind(x) {
+  x = String(x || "");
+  if (REV_RE.test(x)) return "rev";
+  if (x === FIXED || DONE_RE.test(x) || /^เสร็จขั้นที่ \d+: /.test(x)) return "ok";
+  if (x === "เริ่มดำเนินการ") return "go";
+  if (REOPEN_RE.test(x) || /^(เลิกทำ: |ยกเลิกขั้นที่ \d+: |ย้อนกลับไปขั้นที่ \d+: )/.test(x)) return "back";
+  if (MADE_RE.test(x) || /^(แนบไฟล์ |ลบไฟล์แนบ )/.test(x)) return "sys";
+  return "note";
+}
+const TI = {
+  ok: ic('<path d="M5 12.5l4.5 4.5L19 7.5"/>'), go: ic('<path d="M8 5.5v13l10-6.5z" fill="currentColor"/>'), rest: ic('<circle cx="12" cy="12" r="6"/>'),
+  rev: ic('<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>'), back: ic('<path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v5h5"/>'),
+  note: ic('<path d="M5 7h14M5 12h14M5 17h9"/>'), sys: ic('<circle cx="12" cy="12" r="2.5" fill="currentColor"/>')
+};
+const stampOf = l => l ? [fmtStamp(l.at), l.by].filter(Boolean).map(esc).join(" · ") : "";
+const logRow = (k, text, l, tag) => `<li class="lk-${k}"><span class="li">${TI[k] || TI.note}</span><span class="lt">${tag ? `<b>${tag}</b> ` : ""}${text}</span>${stampOf(l) ? `<span class="lw">${stampOf(l)}</span>` : ""}</li>`;
+const logRows = a => `<ul class="did">${a.map(l => logRow(logKind(l.text), esc(l.text), l)).join("")}</ul>`;
+
+const histOpen = new Set();   // การ์ดที่กางประวัติไว้ (จำไว้เพราะรายการวาดใหม่ทุกครั้งที่บันทึก)
+
+function stepsHtml(t, st, all) {
+  const S = t.steps, lg = t.log || [];
+  const stamp = s => lg.filter(l => /^เสร็จขั้นที่ \d+: /.test(l.text) && l.text.replace(/^เสร็จขั้นที่ \d+: /, "") === s.t).pop();
+  const ok = S.map((s, i) => i).filter(i => S[i].done), rest = S.map((s, i) => i).filter(i => !S[i].done && i !== st.cur);
+  const hideOk = all || ok.length <= 4 ? 0 : ok.length - 3, hideRest = all || rest.length <= 2 ? 0 : rest.length - 1;
+  const skip = new Set(ok.slice(0, hideOk).concat(hideRest ? rest.slice(-hideRest) : []));
+  return `<ul class="did">${hideOk ? logRow("ok", `ทำแล้วก่อนหน้านี้อีก ${hideOk} ขั้น`) : ""}${S.map((s, i) => skip.has(i) ? "" :
+    s.done ? logRow("ok", esc(s.t), stamp(s), "ทำแล้ว") : i === st.cur ? logRow("go", esc(s.t), null, "กำลังทำ") : logRow("rest", esc(s.t), null, "ยังไม่ทำ")).join("")}${hideRest ? logRow("rest", `เหลืออีก ${hideRest} ขั้น`) : ""}</ul>`;
+}
+/* กล่องกลางการ์ด: บอกว่าทำอะไรไปแล้ว ตอนนี้อยู่ตรงไหน ติดแก้อะไร */
+function progressHtml(t, st) {
+  const lg = t.log || [], all = histOpen.has(t.id), id = esc(t.id), rev = revOf(t).cur, notes = lg.filter(l => logKind(l.text) === "note");
+  const hist = shown => lg.length > shown || all ? `<button type="button" class="lnk" data-act="hist" data-id="${id}" aria-expanded="${all}">${all ? "ย่อประวัติ" : `ดูประวัติทั้งหมด (${lg.length})`}</button>` : "";
+  const full = () => all ? `<div class="hist"><div class="hist-h">ประวัติทั้งหมด (ล่าสุดอยู่บน)</div>${logRows(lg.slice().reverse())}</div>` : "";
+  if (isDone(t)) return `${full()}<div class="actions"><button type="button" class="btn sm rv" data-act="rev" data-id="${id}">${TI.rev}กลับมาแก้ไข</button>${hist(0)}</div>`;
+  if (t.status !== "doing") {
+    const d = t.createdAt ? -dayDiff(String(t.createdAt).slice(0, 10)) : 0;
+    return `<div class="wait">${TI.rest}<span><b>ยังไม่ได้เริ่มดำเนินการ</b>${d > 0 ? ` · รับงานมาแล้ว ${d} วัน` : " · รับงานวันนี้"}</span></div>${notes.length ? logRows(notes.slice(-1)) : ""}${full()}
+      <div class="actions"><button type="button" class="btn sm" data-act="start" data-id="${id}">เริ่มทำ</button>${hist(1)}</div>`;
+  }
+  const revBox = rev ? `<div class="revbox"><div class="rv-h">${TI.rev}<b>กลับมาแก้ไข${revOf(t).n > 1 ? ` ครั้งที่ ${revOf(t).n}` : ""}</b><span class="lw">${[rev.from ? "จาก " + esc(rev.from) : "", fmtStamp(rev.at)].filter(Boolean).join(" · ")}</span></div>
+      <p>${esc(rev.why)}</p><button type="button" class="btn sm rv" data-act="fixed" data-id="${id}">แก้ไขเสร็จแล้ว</button></div>` : "";
+  let body, shown = 0;
+  if (st) {
+    const last = notes[notes.length - 1];
+    body = `<div class="stage"><div class="stage-top"><span>${st.cur >= 0 ? `ทำแล้ว <b class="ok">${st.okN}</b> จาก ${st.total} ขั้น` : `<b class="ok">ครบทุกขั้นตอนแล้ว</b>${rev ? "" : " · ติ๊กเสร็จได้เลย"}`}</span>
+        ${st.cur >= 0 ? `<button type="button" class="btn sm" data-act="next" data-id="${id}">ขั้นนี้เสร็จแล้ว</button>` : ""}</div>
+      <div class="steps" aria-hidden="true">${t.steps.map((s, i) => `<i class="${s.done ? "ok" : (i === st.cur ? "now" : "")}"></i>`).join("")}</div>
+      ${stepsHtml(t, st, all)}${last && !all ? `<div class="newest"><span class="hist-h">บันทึกล่าสุด</span>${logRows([last])}</div>` : ""}${full()}</div>`;
+  } else {
+    const a = lg.filter(l => !MADE_RE.test(l.text) && logKind(l.text) !== "rev").slice(-3).reverse(); shown = Math.max(1, a.length);
+    body = `<div class="stage"><div class="stage-top"><span><b>ทำไปแล้ว</b></span></div>${all ? logRows(lg.slice().reverse()) : a.length ? logRows(a) : `<div class="none">ยังไม่มีบันทึกว่าทำอะไรไปแล้ว</div>`}</div>`;
+  }
+  return `${revBox}${body}<div class="actions"><button type="button" class="btn sm" data-act="log" data-id="${id}">จดความคืบหน้า</button>${rev ? "" : `<button type="button" class="btn sm rv" data-act="rev" data-id="${id}">${TI.rev}กลับมาแก้ไข</button>`}${hist(shown)}</div>`;
+}
+
+/* บันทึกจากแผ่นรายละเอียด: เดิมเปลี่ยนสถานะ/ติ๊กขั้นตอนแล้วไม่ลงประวัติ จึงไม่รู้ว่าใครทำเมื่อไร → เทียบก่อน/หลังแล้วลงให้ */
+function changeLog(cur, t, note) {
+  const at = new Date().toISOString(), out = [], add = text => out.push({ at, text, by: me }), pool = (cur.steps || []).slice();
+  if (isDone(cur) && !isDone(t)) add("เปิดงานกลับมาทำต่อ");
+  else if (t.status === "doing" && cur.status !== "doing") add("เริ่มดำเนินการ");
+  (t.steps || []).forEach((s, i) => {
+    const k = pool.findIndex(x => x.t === s.t), was = k >= 0 ? pool.splice(k, 1)[0] : null;
+    if (s.done && !(was && was.done)) add(`เสร็จขั้นที่ ${i + 1}: ${s.t}`);
+    else if (!s.done && was && was.done) add(`ยกเลิกขั้นที่ ${i + 1}: ${s.t}`);
+  });
+  if (note) add(note);
+  if (isDone(t) && !isDone(cur)) add("ทำงานเสร็จแล้ว");
+  return out;
+}
+
+/* กล่องบันทึกงานกลับมาแก้ไข */
+function openRev(id) {
+  const t = findT(id), D = $id("revDlg"); if (!t || D.open) return;
+  const done = (t.steps || []).map((s, i) => i).filter(i => t.steps[i].done);
+  const names = Array.from(new Set(tasks.map(x => x.assignedBy).filter(Boolean).concat(["หัวหน้าฝ่ายอำนวยการ", "หัวหน้าสำนักปลัดเทศบาล", "ปลัดเทศบาล", "นายกเทศมนตรี"])));
+  D.dataset.id = id;
+  D.innerHTML = `<form class="in" novalidate><h3 id="revTitle">งานกลับมาแก้ไข</h3><div class="rv-t">${esc(t.title)}</div>
+    <label class="lb">ต้องแก้อะไร<textarea class="field" id="rv-why" maxlength="500" rows="3" placeholder="เช่น แก้ชื่อกรรมการคนที่ 3 และวันที่ประชุม"></textarea></label>
+    <label class="lb">ใครส่งกลับมา<input class="field" id="rv-from" list="rv-names" maxlength="80" value="${esc(t.assignedBy || "")}" placeholder="เช่น ปลัดเทศบาล"></label>
+    <datalist id="rv-names">${names.map(n => `<option value="${esc(n)}"></option>`).join("")}</datalist>
+    ${done.length ? `<label class="lb">ต้องย้อนไปทำขั้นไหนใหม่<select class="field" id="rv-step"><option value="">ไม่ย้อน แก้แล้วทำต่อจากเดิม</option>${done.map(i => `<option value="${i}">ขั้นที่ ${i + 1}: ${esc(short(t.steps[i].t, 60))}</option>`).join("")}</select></label>` : ""}
+    <div class="rv-err" id="rv-err" role="alert" hidden></div>
+    <div class="rv-foot"><button type="button" class="btn" id="rv-cancel">ยกเลิก</button><button type="submit" class="btn primary" id="rv-save">บันทึก</button></div></form>`;
+  D.showModal(); $id("rv-why").focus();
+}
+function closeRev() {
+  const D = $id("revDlg"), w = $id("rv-why");
+  if (w && w.value.trim() && !confirm("ยังไม่ได้บันทึกเรื่องที่ต้องแก้\nกดตกลงเพื่อปิดและทิ้งข้อความ")) return;
+  D.close();
+}
+$id("revDlg").addEventListener("cancel", e => { e.preventDefault(); closeRev(); });
+$id("revDlg").addEventListener("click", e => { if (e.target.id === "rv-cancel") $id("revDlg").close(); else if (e.target === $id("revDlg")) closeRev(); });
+$id("revDlg").addEventListener("submit", async e => {
+  e.preventDefault();
+  const D = $id("revDlg"), err = m => { const x = $id("rv-err"); if (x) { x.textContent = m; x.hidden = !m; } }, b = $id("rv-save");
+  const why = $id("rv-why").value.trim(), from = $id("rv-from").value.replace(/[:\n]/g, " ").trim(), back = $id("rv-step") && $id("rv-step").value !== "" ? +$id("rv-step").value : -1;
+  if (!why) { err("กรุณาพิมพ์ว่าต้องแก้อะไร"); $id("rv-why").focus(); return; }
+  const id = D.dataset.id, t = findT(id); if (!t) { err("ไม่พบงานนี้แล้ว อาจถูกลบไป"); return; }
+  const n = clone(t), at = new Date().toISOString(), from0 = view;
+  n.status = "doing"; n.doneAt = ""; n.log = (n.log || []).concat([{ at, text: `กลับมาแก้ไข${from ? " จาก " + from : ""}: ${why}`, by: me }]);
+  if (back >= 0 && n.steps[back]) { n.steps.forEach((s, i) => { if (i >= back) s.done = false; }); n.log.push({ at, text: `ย้อนกลับไปขั้นที่ ${back + 1}: ${n.steps[back].t}`, by: me }); }
+  err(""); b.disabled = true; b.textContent = "กำลังบันทึก…";
+  const r = await saveRec("task", n);
+  if (r) { D.close(); FX.flash(id); toast("บันทึกแล้ว: งานกลับมาแก้ไข", from0 === "done" ? { label: "ไปดู", fn: () => { view = "rev"; render(); } } : null); return; }
+  if (!$id("rv-save")) return;
+  b.disabled = false; b.textContent = "บันทึก"; err("บันทึกไม่สำเร็จ ข้อความยังอยู่ครบ กรุณากดบันทึกอีกครั้ง");
+});
+
 function card(t) {
   const L = LEVELS[t.urgency] || LEVELS[4], d = dueInfo(t), st = stageOf(t);
   const carried = !isDone(t) && t.createdAt && t.createdAt < TODAY;
-  const lg = t.log || [], last = lg[lg.length - 1], nf = (t.files || []).length, nd = docsOfTask(t).length;
-  const stageHtml = (t.status === "doing" && st) ? `<div class="stage">
-      <div class="stage-top"><span>${st.cur >= 0 ? `ถึงขั้นที่ <b>${st.cur + 1}/${st.total}</b> · ${esc(st.curText)}` : `<b>ครบทุกขั้นตอนแล้ว</b> · ติ๊กเสร็จได้เลย`}</span>
-        ${st.cur >= 0 ? `<button class="btn sm" data-act="next" data-id="${t.id}">ขั้นนี้เสร็จแล้ว</button>` : ""}</div>
-      <div class="steps" aria-hidden="true">${t.steps.map((s, i) => `<i class="${s.done ? "ok" : (i === st.cur ? "now" : "")}"></i>`).join("")}</div></div>` : "";
-  return `<div class="task${isDone(t) ? " done" : ""}" style="--stripe:var(${L.c})">
+  const nf = (t.files || []).length, nd = docsOfTask(t).length;
+  const tag = stTag(t);
+  return `<div class="task${isDone(t) ? " done" : ""}" data-tid="${esc(t.id)}" style="--stripe:var(${L.c})">
     <button class="check" data-act="toggle" data-id="${t.id}" aria-label="${isDone(t) ? "ยกเลิกเสร็จ" : "ทำเสร็จแล้ว"}: ${esc(t.title)}">${CHECK}</button>
     <div class="t-body">
-      <div class="t-head"><button class="t-title" data-act="open" data-id="${t.id}">${esc(t.title)}</button><span class="pill ${t.status}">${STATUS[t.status] || ""}</span></div>
+      <div class="t-head"><button class="t-title" data-act="open" data-id="${t.id}"><span>${esc(t.title)}</span></button><span class="pill ${tag[0]}">${tag[1]}</span></div>
       <div class="meta">
         ${t.assignee ? `<span class="person">${esc(t.assignee)}</span>` : `<span>ยังไม่มีผู้รับผิดชอบ</span>`}
-        ${view !== "today" && view !== "doing" ? `<span style="color:var(${L.c})">${L.name}</span>` : ""}
+        ${view === "due" || view === "done" ? `<span style="color:var(${L.c})">${L.name}</span>` : ""}
         ${d ? `<span class="${d.cls}">${d.text}</span>` : ""}
         ${t.category ? `<span class="tag">${esc(t.category)}</span>` : ""}
         ${(L2 => L2 ? `<button type="button" class="ptag" data-ptag="${esc(L2.p.id)}" style="--c:var(${PC(L2.p)})" title="เปิดแผนงาน">🗂 ${esc(short(L2.p.title, 30))} › ${esc(L2.ph.n)}</button>` : "")(linkOf(t))}
@@ -1741,12 +2372,11 @@ function card(t) {
         ${nf ? `<span>${CLIP} ${nf} ไฟล์</span>` : ""}
         ${nd ? `<span>อ้างอิง ${nd} เอกสาร</span>` : ""}
         ${st && t.status !== "doing" ? `<span>${st.okN}/${st.total} ขั้นตอน</span>` : ""}
-        ${carried ? `<span class="soon">ยกมาจากวันก่อน</span>` : ""}
+        ${carried && t.status !== "todo" ? `<span class="soon">ยกมาจากวันก่อน</span>` : ""}
+        ${tag[0] !== "rev" && revOf(t).n ? `<span class="fixd">เคยแก้ไข ${revOf(t).n} ครั้ง</span>` : ""}
         ${isDone(t) && t.doneAt ? `<span>เสร็จ ${t.doneAt === TODAY ? "วันนี้" : thShort(t.doneAt)}</span>` : ""}
       </div>
-      ${stageHtml}
-      ${last && !isDone(t) ? `<div class="lastlog">อัปเดตล่าสุด ${fmtStamp(last.at)}${last.by ? " โดย " + esc(last.by) : ""}: ${esc(last.text)}</div>` : ""}
-      ${t.status === "todo" ? `<div class="actions"><button class="btn sm" data-act="start" data-id="${t.id}">เริ่มทำ</button></div>` : ""}
+      ${progressHtml(t, st)}
     </div></div>`;
 }
 
@@ -1754,6 +2384,9 @@ document.getElementById("list").addEventListener("click", async e => {
   const b = e.target.closest("[data-act]"); if (!b) return;
   const t = findT(b.dataset.id); if (!t) return;
   if (b.dataset.act === "open") return openEditor("task", t.id);
+  if (b.dataset.act === "hist") { if (!histOpen.delete(t.id)) histOpen.add(t.id); render(); return; }
+  if (b.dataset.act === "rev") return openRev(t.id);
+  if (b.dataset.act === "log") { openEditor("task", t.id); const x = document.getElementById("ed-log"); x.scrollIntoView({ block: "center" }); x.focus({ preventScroll: true }); return; }
   const n = clone(t), at = new Date().toISOString();
   n.log = n.log || [];
   if (b.dataset.act === "toggle") {
@@ -1761,12 +2394,31 @@ document.getElementById("list").addEventListener("click", async e => {
     else { n.status = "done"; n.doneAt = TODAY; (n.steps || []).forEach(s => s.done = true); n.log.push({ at, text: "ทำงานเสร็จแล้ว", by: me }); }
   } else if (b.dataset.act === "start") {
     n.status = "doing"; n.log.push({ at, text: "เริ่มดำเนินการ", by: me });
+  } else if (b.dataset.act === "fixed") {
+    n.log.push({ at, text: FIXED, by: me });
   } else if (b.dataset.act === "next") {
     const i = (n.steps || []).findIndex(s => !s.done); if (i < 0) return;
     n.steps[i].done = true; n.log.push({ at, text: `เสร็จขั้นที่ ${i + 1}: ${n.steps[i].t}`, by: me });
   }
-  await saveRec("task", n);
+  const p = saveRec("task", n);
+  if (b.dataset.act === "toggle") {
+    if (isDone(n)) toast(`เสร็จแล้ว: ${short(t.title, 36)}`, { label: "เลิกทำ", fn: () => undoDone(t, p) }); else hideToast();
+    p.then(r => { if (!r) hideToast(); });   // บันทึกไม่ผ่าน/ชนกับคนอื่น: ไม่ค้างคำว่าเสร็จแล้วไว้
+  }
+  // กดเริ่มจากแท็บ "ยังไม่เริ่ม" / แก้เสร็จจากแท็บ "กลับมาแก้ไข": การ์ดย้ายแท็บ บอกให้รู้ว่าไปไหน
+  if ((b.dataset.act === "start" && view === "todo") || (b.dataset.act === "fixed" && view === "rev")) p.then(r => { if (r) toast("ย้ายไปแท็บกำลังดำเนินการแล้ว", { label: "ไปดู", fn: () => { view = "doing"; render(); } }); });
+  await p;
 });
+/* เลิกทำ: คืนสถานะและขั้นตอนที่เคยติ๊กไว้ก่อนกดเสร็จ (รอให้การบันทึกครั้งก่อนจบก่อน จะได้ไม่ชนกันเอง) */
+async function undoDone(old, saving) {
+  if (!(await saving)) return;
+  const cur = findT(old.id); if (!cur || !isDone(cur)) return;
+  const n = clone(cur), was = old.steps || [];
+  n.status = old.status; n.doneAt = old.doneAt || "";
+  (n.steps || []).forEach((s, i) => { if (was[i] && was[i].t === s.t) s.done = !!was[i].done; });
+  n.log = (n.log || []).concat([{ at: new Date().toISOString(), text: "เลิกทำ: เปิดงานกลับมาทำต่อ", by: me }]);
+  await saveRec("task", n);
+}
 document.getElementById("tabs").addEventListener("click", e => { const b = e.target.closest("[data-view]"); if (b) { view = b.dataset.view; render(); } });
 document.getElementById("who").addEventListener("change", e => { who = e.target.value; render(); });
 document.getElementById("add-form").addEventListener("submit", async e => {
@@ -1775,7 +2427,7 @@ document.getElementById("add-form").addEventListener("submit", async e => {
   const t = { id: newId("t"), title, urgency: +document.getElementById("new-urgency").value, status: "todo", category: "", assignee: me, assignedBy: "",
     due: "", time: "", note: "", steps: [], log: [{ at: new Date().toISOString(), text: "สร้างงาน", by: me }], files: [], docs: [], createdAt: TODAY, doneAt: "", updatedAt: "", updatedBy: "" };
   e.target.reset(); document.getElementById("new-urgency").value = "4";
-  if (view === "done") view = "today";
+  if (["done", "doing", "rev"].indexOf(view) >= 0) view = "today";   // งานใหม่ยังไม่เริ่ม อยู่แท็บเหล่านี้จะมองไม่เห็น
   await saveRec("task", t);
 });
 
@@ -1878,17 +2530,17 @@ function renderHome() {
   const open = tasks.filter(t => !isDone(t)), lateN = open.filter(isLate).length + lateSteps().length;
   const top = sortTasks(open).slice(0, 6);
   $id("home-panel").innerHTML = `<div class="home-grid"><div class="home-main">
-      <div class="tiles"><button type="button" class="tile" data-go="tasks"><b>${open.length}</b><span>งานค้าง</span></button>
-        <button type="button" class="tile" data-go="tasks"><b>${open.filter(t => t.status === "doing").length}</b><span>กำลังดำเนินการ</span></button>
-        <button type="button" class="tile late" data-go="tasks" title="งานเลยกำหนด + ขั้นตอนแผนงานที่เลยวันสิ้นสุดแต่ยังไม่ปิด"><b>${lateN}</b><span>เลยกำหนด (รวมขั้นตอนแผน)</span></button>
-        <button type="button" class="tile" data-go="plan"><b>${plans.filter(p => !planDone(p)).length}</b><span>แผนงานที่เดินอยู่</span></button></div>
+      <div class="tiles"><button type="button" class="tile" data-go="tasks" data-view="today"><b>${loaded ? open.length : "–"}</b><span>งานค้าง</span></button>
+        <button type="button" class="tile" data-go="tasks" data-view="doing"><b style="color:var(--doing)">${loaded ? open.filter(t => t.status === "doing").length : "–"}</b><span>กำลังดำเนินการ</span></button>
+        <button type="button" class="tile late" data-go="tasks" title="งานเลยกำหนด + ขั้นตอนแผนงานที่เลยวันสิ้นสุดแต่ยังไม่ปิด"><b>${loaded ? lateN : "–"}</b><span>เลยกำหนด (รวมขั้นตอนแผน)</span></button>
+        <button type="button" class="tile" data-go="plan"><b>${loaded ? plans.filter(p => !planDone(p)).length : "–"}</b><span>แผนงานที่เดินอยู่</span></button></div>
       ${lateStepsHTML()}
       <section class="card"><h3>งานที่ต้องทำ <button type="button" class="btn sm ghost" data-go="tasks" style="margin-left:auto">ดูทั้งหมด →</button></h3>
-        ${!loaded ? `<p class="empty">กำลังโหลด…</p>` : top.map(t => { const di = dueInfo(t), L = linkOf(t);
+        ${!loaded ? skel(3) : top.map(t => { const di = dueInfo(t), L = linkOf(t);
           return `<button type="button" class="up" data-up="${esc(t.id)}"><span class="ic" style="background:var(${(LEVELS[t.urgency] || LEVELS[4]).c}-soft);color:var(${(LEVELS[t.urgency] || LEVELS[4]).c})">${t.due ? `${+t.due.slice(8)}<br>${TH_MS[+t.due.slice(5, 7) - 1]}` : "–"}</span>
-            <span><span class="tt">${esc(t.title)}</span><span class="wn${di && di.cls === "late" ? " late" : ""}">${di ? esc(di.text) : "ยังไม่กำหนดวันส่ง"}${t.assignee ? " · " + esc(t.assignee) : ""}${L ? " · 🗂 " + esc(short(L.p.title, 26)) : ""}</span></span></button>`; }).join("") || `<p class="empty">ไม่มีงานค้าง</p>`}</section>
+            <span><span class="tt">${esc(t.title)}</span><span class="wn${di && di.cls === "late" ? " late" : ""}"><b class="st-${stTag(t)[0]}">${stTag(t)[1]}${(z => t.status === "doing" && z ? ` (${z.okN}/${z.total})` : "")(stageOf(t))}</b> · ${di ? esc(di.text) : "ยังไม่กำหนดวันส่ง"}${t.assignee ? " · " + esc(t.assignee) : ""}${L ? " · 🗂 " + esc(short(L.p.title, 26)) : ""}</span></span></button>`; }).join("") || `<p class="empty">ไม่มีงานค้าง</p>`}</section>
       <section class="card"><h3>แผนงานที่กำลังเดิน <button type="button" class="btn sm ghost" data-go="plan" style="margin-left:auto">เปิดปฏิทินแผนงาน →</button></h3>
-        ${plans.filter(p => !planDone(p)).map(pplanCard).join("") || `<p class="empty">ยังไม่มีแผนงาน</p>`}</section>
+        ${!loaded ? skel(2) : plans.filter(p => !planDone(p)).map(pplanCard).join("") || `<p class="empty">ยังไม่มีแผนงาน</p>`}</section>
     </div>
     <div class="home-side"><section class="card inbox"><h3>รอดำเนินการจากทุกเมนู</h3>${inboxHTML(3)}</section>
       <section class="card">${planCal(false)}<div style="text-align:right;margin-top:8px"><button class="btn sm" type="button" data-go="plan">เปิดปฏิทินเต็ม →</button></div></section>
@@ -1907,14 +2559,14 @@ const TPL = {
   eval: { name: "ประเมินผล/เลื่อนขั้น", kind: "เลื่อนขั้น/ประเมินผล", steps: [["แจ้งเวียนกำหนดการ", 0, 2], ["ผู้บังคับบัญชาประเมิน", 3, 21], ["คณะกรรมการกลั่นกรอง", 24, 26], ["แจ้งผล", 30, 30]] },
   blank: { name: "กำหนดเอง", kind: "อื่น ๆ", steps: [["ขั้นตอนที่ 1", 0, 6]] }
 };
-function openPlan(id) { pOpen = id; pDraft = id === "new" ? null : clone(plans.find(x => x.id === id) || null); if (id !== "new" && !pDraft) pOpen = ""; renderPlanDrawer(); }
-function closePlan(silent) { pOpen = ""; pDraft = null; const L = $id("player"); if (L) L.innerHTML = ""; if (!silent) document.body.style.overflow = ""; }
+function openPlan(id) { const first = !pOpen; pOpen = id; pDraft = id === "new" ? null : clone(plans.find(x => x.id === id) || null); if (id !== "new" && !pDraft) pOpen = ""; renderPlanDrawer(); if (first) FX.openDrawer(); }
+function closePlan(silent) { pOpen = ""; pDraft = null; const L = $id("player"); if (!silent) FX.closeDrawer(); if (L) L.innerHTML = ""; if (!silent) document.body.style.overflow = ""; }
 function renderPlanDrawer() {
   const L = $id("player");
   if (!pOpen) { L.innerHTML = ""; return; }
   if (pOpen === "new") {
     const t = TPL[pNewTpl], s0 = ($id("np-start") && $id("np-start").value) || TODAY, title = $id("np-title") ? $id("np-title").value : t.name;
-    L.innerHTML = `<div class="pshade" data-pclose></div><aside class="pdrawer" role="dialog" aria-label="วางแผนงานใหม่"><div class="hd"><h2 style="margin:0;flex:1">วางแผนงานใหม่</h2><button class="btn ghost sm" type="button" data-pclose aria-label="ปิด">✕</button></div>
+    L.innerHTML = `<div class="pshade" data-pclose></div><aside class="pdrawer" role="dialog" aria-label="วางแผนงานใหม่"><div class="grab" aria-hidden="true"></div><div class="hd"><h2 style="margin:0;flex:1">วางแผนงานใหม่</h2><button class="btn ghost sm" type="button" data-pclose aria-label="ปิด">✕</button></div>
       <div><div class="sub" style="font-weight:600;margin-bottom:6px">เริ่มจากแม่แบบ</div><div class="tpl">${Object.entries(TPL).map(([k, v]) => `<button type="button" aria-pressed="${k === pNewTpl}" data-tpl="${k}"><b>${v.name}</b>${v.steps.length} ขั้นตอน</button>`).join("")}</div></div>
       <label class="f">ชื่อแผนงาน<input class="field" id="np-title" maxlength="200" value="${esc(title)}"></label>
       <div class="grid2"><label class="f">วันเริ่ม<input class="field" type="date" id="np-start" value="${s0}"></label>
@@ -1926,7 +2578,7 @@ function renderPlanDrawer() {
   const p = pDraft; if (!p) { L.innerHTML = ""; return; }
   const c = curPhase(p), ps = p.phases || [], s = ps.length ? ps.reduce((a, x) => x.s < a ? x.s : a, ps[0].s) : TODAY, e = ps.length ? ps.reduce((a, x) => x.e > a ? x.e : a, ps[0].e) : TODAY;
   const keep = { top: (L.querySelector(".pdrawer") || {}).scrollTop || 0 };
-  L.innerHTML = `<div class="pshade" data-pclose></div><aside class="pdrawer" role="dialog" aria-label="แผนงาน" style="--c:var(${PC(p)})">
+  L.innerHTML = `<div class="pshade" data-pclose></div><aside class="pdrawer" role="dialog" aria-label="แผนงาน" style="--c:var(${PC(p)})"><div class="grab" aria-hidden="true"></div>
     <div class="hd"><input class="field" data-pf="title" maxlength="200" value="${esc(p.title)}" aria-label="ชื่อแผนงาน"><button class="btn ghost sm" type="button" data-pclose aria-label="ปิด">✕</button></div>
     <div class="grid2"><label class="f">ผู้รับผิดชอบ<input class="field" data-pf="owner" maxlength="80" value="${esc(p.owner || "")}"></label>
       <label class="f">หมวด<select class="field" data-pf="kind">${CATS.concat(CATS.indexOf(p.kind) < 0 && p.kind ? [p.kind] : []).map(k => `<option${k === p.kind ? " selected" : ""}>${esc(k)}</option>`).join("")}</select></label></div>
@@ -1951,6 +2603,7 @@ function renderPlanDrawer() {
       <span style="flex:1"></span><span class="sub" style="align-self:center">${pSaving ? "กำลังบันทึก…" : "บันทึกอัตโนมัติ"}</span><button class="btn danger sm" type="button" data-pdelplan>ลบแผนงาน</button></div>
   </aside>`;
   const d = L.querySelector(".pdrawer"); if (d) d.scrollTop = keep.top;
+  FX.resume();
 }
 /* บันทึกแผน (ทุกการเปลี่ยนแปลงบันทึกทันที) · ถ้าชนกับคนอื่น โหลดฉบับล่าสุดมาแสดงแทน */
 async function savePlanDraft() {
@@ -2047,9 +2700,9 @@ document.addEventListener("change", e => {
 let inboxAt = 0, inboxBusy = false;
 async function loadInbox(force) {
   if (inboxBusy || !TOKEN || (!force && Date.now() - inboxAt < 110000)) { renderInboxBits(); return; }
-  inboxBusy = true;
+  inboxBusy = true; const n0 = inboxData ? inboxCount() : Infinity;
   try { inboxData = await call("inbox"); inboxAt = Date.now(); } catch (e) { inboxData = { leaveOk: false, why: "down" }; }
-  inboxBusy = false; renderInboxBits();
+  inboxBusy = false; renderInboxBits(); if (loaded && inboxCount() > n0) FX.ring();
 }
 const leaveRows = () => (inboxData && inboxData.leaveOk && inboxData.checker ? inboxData.leaves || [] : []);
 const newReqs = () => reqs.filter(r => r.status === "draft").sort((a, b) => String(a.createdAt || "").localeCompare(String(b.createdAt || "")));
@@ -2107,7 +2760,7 @@ function renderDocs() {
   renderDocCats(pool);
 
   const el = document.getElementById("doc-list");
-  if (!loaded) { el.innerHTML = `<p class="empty">กำลังโหลดเอกสาร…</p>`; return; }
+  if (!loaded) { el.innerHTML = skel(4, "กำลังโหลดเอกสาร…"); return; }
   const shown = pool.filter(d => (!docKind || (d.kind || KINDS[4]) === docKind) && (!docCat || (d.category || NO_CAT) === docCat));
   shownIds = shown.filter(d => (d.files || []).length).map(d => d.id);
   renderSel();
@@ -2275,13 +2928,27 @@ function openEditor(kind, id, fresh) {
   if (kind === "task") { draft.steps = draft.steps || []; draft.log = draft.log || []; draft.docs = draft.docs || []; draft._note = ""; }
   if (kind === "req") { draft.extra = draft.extra || {}; draft.log = draft.log || []; draft.files = draft.files || []; }
   confirmDel = false; confirmFile = null; uploading = ""; memoCancel = null;
-  renderEditor();
-  document.getElementById("shade").hidden = false; document.getElementById("sheet").hidden = false;
-  document.getElementById("sheet").classList.toggle("full", kind === "req" || kind === "memo"); document.getElementById("sheet").scrollTop = 0;
+  renderEditor(); showSheet(kind === "req" || kind === "memo");
   const f0 = document.getElementById("ed-title") || document.getElementById("ed-staff") || document.querySelector("#sheet input");
-  if (f0) f0.focus();
+  // จอสัมผัส: เปิดดูรายการเดิม ไม่ต้องเด้งแป้นพิมพ์ขึ้นมาบัง
+  if (f0 && (fresh || !matchMedia("(pointer: coarse)").matches)) f0.focus({ preventScroll: true }); else document.getElementById("sheet").focus({ preventScroll: true });
 }
-function closeEditor() { editing = null; draft = null; document.getElementById("shade").hidden = true; document.getElementById("sheet").hidden = true; document.getElementById("sheet").classList.remove("full"); }
+function showSheet(full) {
+  const s = document.getElementById("sheet"); s.classList.toggle("full", !!full);
+  document.getElementById("shade").hidden = false; s.hidden = false; s.scrollTop = 0; markClean();
+}
+/* ปิดด้วยการแตะนอกแผ่น / ลากลง / Esc: ถ้ามีสิ่งที่แก้แล้วยังไม่บันทึก ถามก่อนทิ้ง (ปุ่ม "ยกเลิก" ปิดทันทีเหมือนเดิม) */
+let cleanDraft = "";
+const DRAFT_SKIP = ["log", "files", "updatedAt", "updatedBy", "_new", "_del"];
+const draftKey = () => JSON.stringify(draft, (k, v) => DRAFT_SKIP.indexOf(k) >= 0 ? undefined : v);
+function markClean() { if (!draft) return; readDraft(); cleanDraft = draftKey(); }
+function askClose() {
+  if (!draft || uploading) return;
+  readDraft();
+  if (draftKey() !== cleanDraft && !confirm("ยังไม่ได้บันทึกสิ่งที่แก้ไว้\nกดตกลงเพื่อปิดและทิ้งการแก้ไข")) return;
+  closeEditor();
+}
+function closeEditor() { editing = null; draft = null; document.getElementById("shade").hidden = true; document.getElementById("sheet").hidden = true; }
 const val = id => { const el = document.getElementById(id); return el ? el.value : ""; };
 function readDraft() {
   if (!draft) return;
@@ -2338,6 +3005,7 @@ function renderTaskEditor() {
   document.getElementById("sheet").innerHTML = `
     <h3>รายละเอียดงาน</h3>
     ${saved.updatedAt ? `<div class="stamp">แก้ล่าสุด ${fmtStamp(saved.updatedAt)}${saved.updatedBy ? " โดย " + esc(saved.updatedBy) : ""}</div>` : ""}
+    ${(r => r ? `<div class="revbox"><div class="rv-h">${TI.rev}<b>กลับมาแก้ไข</b><span class="lw">${[r.from ? "จาก " + esc(r.from) : "", fmtStamp(r.at)].filter(Boolean).join(" · ")}</span></div><p>${esc(r.why)}</p></div>` : "")(revOf(saved).cur)}
     <label class="lb">ชื่องาน<input class="field" id="ed-title" value="${esc(d.title)}"></label>
     <div class="lb">ความเร่งด่วน<div class="seg">${[1, 2, 3, 4].map(u => `<button type="button" data-urg="${u}" aria-pressed="${+d.urgency === u}" style="--sel-bg:var(${LEVELS[u].c}-soft);--sel-fg:var(${LEVELS[u].c})">${LEVELS[u].name}</button>`).join("")}</div></div>
     <div class="lb">สถานะ<div class="seg">${Object.keys(STATUS).map(s => `<button type="button" data-st="${s}" aria-pressed="${d.status === s}">${STATUS[s]}</button>`).join("")}</div></div>
@@ -2371,7 +3039,7 @@ function renderTaskEditor() {
     <div class="lb">ไฟล์แนบ ${files.length ? `(${files.length})` : ""}${filesHtml(files, "เก็บในโฟลเดอร์ Google Drive ของระบบ")}</div>
     <label class="lb">หมายเหตุ<textarea class="field" id="ed-note">${esc(d.note)}</textarea></label>
     <label class="lb">บันทึกความคืบหน้า<textarea class="field" id="ed-log" placeholder="เช่น ส่งร่างคำสั่งให้หัวหน้าแล้ว รอแก้ไข">${esc(d._note)}</textarea></label>
-    ${d.log.length ? `<div class="lb">ประวัติความคืบหน้า<div class="log">${d.log.slice().reverse().map(l => `<div><time>${fmtStamp(l.at)}${l.by ? " · " + esc(l.by) : ""}</time>${esc(l.text)}</div>`).join("")}</div></div>` : ""}
+    ${d.log.length ? `<div class="lb">ประวัติความคืบหน้า<div class="log">${d.log.slice().reverse().map(l => `<div class="lk-${logKind(l.text)}"><time>${fmtStamp(l.at)}${l.by ? " · " + esc(l.by) : ""}</time>${esc(l.text)}</div>`).join("")}</div></div>` : ""}
     ${footHtml("งาน")}`;
 }
 
@@ -2415,7 +3083,7 @@ async function uploadFiles(list) {
     readDraft(); setUploading("กำลังบันทึกก่อนแนบไฟล์…");
     const saved = await saveRec(kind, kind === "doc" ? docFromDraft() : reqFromDraft());
     if (!saved) { setUploading(""); busy--; return; }
-    if (draft && editing === id) { draft._new = false; draft.updatedAt = saved.updatedAt; }
+    if (draft && editing === id) { draft._new = false; draft.updatedAt = saved.updatedAt; markClean(); }
   }
   const ok = files.filter(file => {
     if (!file.size) { notice(`ไฟล์ ${file.name} ว่างเปล่า จึงไม่ได้อัปโหลด`); return false; }
@@ -2482,9 +3150,9 @@ sheet.addEventListener("click", async e => {
     try { await call({ doc: "deleteDoc", req: "deleteReq" }[kind] || "deleteTask", id); } catch (err) { if (old) putR(kind, old); render(); notice("ลบไม่สำเร็จ: " + errMsg(err)); }
   }
   else if (b.id === "ed-save") {
-    if (kind === "doc") { const t = docFromDraft(); closeEditor(); await saveRec("doc", t); return; }
-    if (kind === "req") { const t = reqFromDraft(); closeEditor(); await saveRec("req", t); return; }
-    if (kind === "staff") { const t = staffFromDraft(); closeEditor(); await saveRec("staff", t); return; }
+    if (kind === "doc") { const t = docFromDraft(); closeEditor(); const p = saveRec("doc", t); FX.flash(t.id); await p; return; }
+    if (kind === "req") { const t = reqFromDraft(); closeEditor(); const p = saveRec("req", t); FX.flash(t.id); await p; return; }
+    if (kind === "staff") { const t = staffFromDraft(); closeEditor(); const p = saveRec("staff", t); FX.flash(t.id); await p; return; }
     if (kind === "memo" || kind === "memoset") return;
     if (kind === "settings") { const s = clone(draft); delete s._new; closeEditor(); try { settings = await call("saveSettings", s, me); notice(""); } catch (err) { notice("บันทึกการตั้งค่าไม่สำเร็จ: " + errMsg(err)); } render(); return; }
     const cur = findT(id) || draft;
@@ -2492,14 +3160,14 @@ sheet.addEventListener("click", async e => {
     t.title = t.title.trim() || cur.title || "งานไม่มีชื่อ";
     t.steps = t.steps.filter(s => s.t.trim());
     t.files = cur.files || []; t.log = cur.log || t.log;
-    if (note) t.log = t.log.concat([{ at: new Date().toISOString(), text: note, by: me }]);
+    t.log = t.log.concat(changeLog(cur, t, note));
     if (t.status === "done") t.doneAt = t.doneAt || TODAY; else t.doneAt = "";
     t.updatedAt = cur.updatedAt;
-    closeEditor(); await saveRec("task", t);
+    closeEditor(); const p = saveRec("task", t); FX.flash(t.id); await p;
   }
 });
-document.getElementById("shade").addEventListener("click", () => { if (!uploading) closeEditor(); });
-document.addEventListener("keydown", e => { if (e.key === "Escape" && editing && !uploading) closeEditor(); });
+document.getElementById("shade").addEventListener("click", askClose);
+document.addEventListener("keydown", e => { if (e.key === "Escape" && editing && !document.querySelector("dialog[open]")) askClose(); });
 window.addEventListener("beforeunload", e => { if (busy > 0) { e.preventDefault(); e.returnValue = ""; } });
 
 /* =====================================================================
@@ -2590,7 +3258,7 @@ function renderReqs() {
     Object.keys(REQ_STATUS).map(s => `<button role="tab" data-rv="${s}" aria-selected="${reqView === s}">${REQ_STATUS[s]}<span class="n">${cnt(s)}</span></button>`).join("");
   document.getElementById("req-lastno").textContent = settings ? `เลขหนังสือรับรองล่าสุด ${settings.lastNo || 0}/${settings.year}` : "";
   const el = document.getElementById("req-list");
-  if (!loaded) { el.innerHTML = `<p class="empty">กำลังโหลดคำร้อง…</p>`; return; }
+  if (!loaded) { el.innerHTML = skel(3, "กำลังโหลดคำร้อง…"); return; }
   const shown = pool.filter(r => !reqView || (r.status || "draft") === reqView)
     .sort((a, b) => (b.reqDate || "").localeCompare(a.reqDate || "") || (b.createdAt || "").localeCompare(a.createdAt || ""));
   if (!shown.length) { el.innerHTML = `<p class="empty">${reqs.length ? "ไม่มีคำร้องในกลุ่มนี้" : "ยังไม่มีคำร้อง กดปุ่ม \"+ ขอหนังสือรับรอง…\" ด้านบนเพื่อเริ่ม"}</p>`; return; }
@@ -2627,7 +3295,7 @@ document.querySelector("#req-panel .reqbar").addEventListener("click", e => {
   } else if (e.target.closest("#req-settings")) {
     editKind = "settings"; editing = "settings"; draft = clone(settings || {}); draft._new = true;
     confirmDel = false; renderEditor();
-    document.getElementById("shade").hidden = false; document.getElementById("sheet").hidden = false;
+    showSheet();
   }
 });
 
@@ -2783,7 +3451,7 @@ sheetEl.addEventListener("click", async e => {
       const r = await call("issueCertNo", id, date, me);
       putR("req", r);
       if (settings && String(r.certYear) === String(settings.year)) settings.lastNo = Math.max(num(settings.lastNo), num(r.certNo));
-      if (draft && editing === id) { Object.assign(draft, { certNo: r.certNo, certYear: r.certYear, certDate: r.certDate, status: r.status, log: r.log, updatedAt: r.updatedAt, _new: false }); renderEditor(); }
+      if (draft && editing === id) { Object.assign(draft, { certNo: r.certNo, certYear: r.certYear, certDate: r.certDate, status: r.status, log: r.log, updatedAt: r.updatedAt, _new: false }); renderEditor(); markClean(); }
       render();
     } catch (err) { notice("ออกเลขไม่สำเร็จ: " + errMsg(err)); if (draft) renderEditor(); }
   }
@@ -2793,7 +3461,7 @@ async function markPrinted() {
   draft.status = "printed";
   draft.log = (draft.log || []).concat([{ at: new Date().toISOString(), text: "พิมพ์คำร้องเสนอ", by: me }]);
   const saved = await saveRec("req", reqFromDraft());
-  if (saved && draft) { draft._new = false; draft.updatedAt = saved.updatedAt; renderEditor(); }
+  if (saved && draft) { draft._new = false; draft.updatedAt = saved.updatedAt; renderEditor(); markClean(); }
 }
 
 /* ---------- แบบพิมพ์ ---------- */
@@ -3065,7 +3733,7 @@ function renderMemos() {
   document.getElementById("memo-tabs").innerHTML = `<button role="tab" data-mv="" aria-selected="${!memoView}">ทั้งหมด<span class="n">${pool.length}</span></button>` +
     Object.keys(MEMO_ST).map(s => `<button role="tab" data-mv="${s}" aria-selected="${memoView === s}">${MEMO_ST[s].replace(/ \(.*\)/, "")}<span class="n">${cnt(s)}</span></button>`).join("");
   const el = document.getElementById("memo-list");
-  if (!loaded) { el.innerHTML = `<p class="empty">กำลังโหลดทะเบียน…</p>`; return; }
+  if (!loaded) { el.innerHTML = skel(5, "กำลังโหลดทะเบียน…"); return; }
   const shown = pool.filter(m => !memoView || memoSt(m) === memoView).sort((a, b) => memoCmp(b, a));
   if (!shown.length) { el.innerHTML = `<p class="empty">${memos.length ? "ไม่มีรายการในกลุ่มนี้" : "ยังไม่มีเลขบันทึกในระบบ กด \"+ ขอเลขบันทึกใหม่\" ด้านบนเพื่อเริ่ม"}</p>`; return; }
   el.innerHTML = `<table class="memo-tbl"><thead><tr><th>เลขที่</th><th>ลงวันที่</th><th>เรื่อง / เรียน</th><th class="hide-sm">ผู้ขอเลข</th><th>สถานะ</th><th></th></tr></thead><tbody>${shown.map(m => {
@@ -3098,7 +3766,7 @@ document.getElementById("memo-settings").addEventListener("click", () => {
   editKind = "memoset"; editing = "memoset";
   draft = { prefix: memoPrefix(), lastNo: memoSettings ? memoSettings.lastNo : 0, year: memoSettings ? memoSettings.year : nowYear(), _new: true };
   confirmDel = false; renderEditor();
-  document.getElementById("shade").hidden = false; document.getElementById("sheet").hidden = false;
+  showSheet();
 });
 document.getElementById("memo-word").addEventListener("click", e => downloadMemoRegister(e.currentTarget));
 
@@ -3198,7 +3866,7 @@ sheet.addEventListener("click", async e => {
       memos.push(r);
       if (memoSettings && r.year === memoSettings.year) memoSettings.lastNo = Math.max(Number(memoSettings.lastNo) || 0, Number(r.no) || 0);
       notice(""); memoYear = r.year; memoCancel = null;
-      editing = r.id; draft = clone(r); draft._new = false; renderEditor(); render();
+      editing = r.id; draft = clone(r); draft._new = false; renderEditor(); markClean(); render();
     } catch (err) { notice("ออกเลขไม่สำเร็จ: " + errMsg(err)); b.disabled = false; b.textContent = "ออกเลข"; }
     busy--;
   }
@@ -3220,7 +3888,7 @@ sheet.addEventListener("click", async e => {
   else if (b.id === "memo-cancel-yes") {
     const why = val("memo-why").trim();
     if (!why) { notice("กรุณาระบุเหตุผลที่ยกเลิกเลข"); document.getElementById("memo-why").focus(); return; }
-    try { const r = await call("cancelMemo", id, why, me); putR("memo", r); memoCancel = null; notice(""); if (draft && editing === id) { draft = clone(r); renderEditor(); } render(); }
+    try { const r = await call("cancelMemo", id, why, me); putR("memo", r); memoCancel = null; notice(""); if (draft && editing === id) { draft = clone(r); renderEditor(); markClean(); } render(); }
     catch (err) { notice("ยกเลิกเลขไม่สำเร็จ: " + errMsg(err)); }
   }
   else if (b.id === "memo-save") {
@@ -3234,7 +3902,7 @@ sheet.addEventListener("click", async e => {
     }
     if (draft.memoDate && String(+draft.memoDate.slice(0, 4) + 543) === cur.year) t.memoDate = draft.memoDate;
     else if (draft.memoDate !== cur.memoDate) notice(`เปลี่ยนวันที่ข้ามปีไม่ได้ เพราะเลขนี้เป็นของปี ${thNum(cur.year)} (วันที่คงเดิม)`);
-    memoCancel = null; closeEditor(); await saveRec("memo", t);
+    memoCancel = null; closeEditor(); const p = saveRec("memo", t); FX.flash(t.id); await p;
   }
   else if (b.id === "memoset-save") {
     readMemoSetDraft();
