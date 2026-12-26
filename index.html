@@ -780,11 +780,6 @@ textarea.field { resize: vertical; min-height: 64px; }
 /* แก้การจัดวางจากเว็บรอบ 17 ธ.ค. 69 */
 /* ไม่ให้ตารางหรือเนื้อหากว้างดันกล่องจนล้นจอ */
 .task-main, .task-side > *, .home-main, .home-side, .plan-main, .row2 > *, .grid3 > *, .grid4 > * { min-width: 0; }
-@media (max-width: 760px) {
-  #lib-body div:has(> button[data-lprev]) { flex-wrap: wrap; row-gap: 6px; }
-  #lib-body div:has(> button[data-lprev]) > span:nth-child(2) { flex: 1 1 calc(100% - 40px) !important; }
-  #lib-body div:has(> button[data-lprev]) > button[data-lprev] { margin-left: 30px; }
-}
 </style>
 <style id="theme-c">
 /* ===== หน้าตาแบบ C (อบอุ่น): เขียว #2f5d47 + เหลืองอ่อน #f6d98b บนพื้น #eef3ec · หัวข้อ Mitr เนื้อความ Noto Sans Thai =====
@@ -1102,6 +1097,199 @@ h1 { font-weight: 500; }
 @media (max-width: 420px) { .nboard .note { padding: 4px 10px 9px; } .nboard .note p { font-size: .94rem; } }
 @media (forced-colors: active) { .note, .pad { border: 1px solid; } }
 </style>
+<style id="lib-ui">
+/* ===== คลังเอกสารแบบหน้าต่าง (File Explorer) · สีและฟอนต์จาก theme-c ===== */
+body:has(#lib-panel:not([hidden])) .wrap, body:has(#lib-panel:not([hidden])) .topbar-in { max-width: 1760px; }
+body:has(#lib-panel:not([hidden])) .wrap { padding-bottom: 20px; }
+body:has(#lib-panel:not([hidden])) footer.site { display: none; }
+.lx { --row: 38px; --tint: color-mix(in srgb, var(--surface) 45%, var(--bg)); --pick: #e3eee6; --pick-line: #9bb5a3; --hov: #f1f6f2;
+  container: lx / inline-size; display: flex; flex-direction: column; height: calc(100dvh - var(--off, 120px)); min-height: 460px; position: relative;
+  background: var(--surface); border-radius: 24px; box-shadow: 0 0 0 1px var(--line), var(--shadow); overflow: hidden; font-size: .92rem; line-height: 1.45; }
+@media (prefers-color-scheme: dark) { .lx, .lx-menu { --pick: #24392d; --pick-line: #4b6f59; --hov: #1d2a22; } }
+.lx svg { flex: none; }
+.lx-tree, .lx-list, .lx-info, .lx-menu, .lxv-bd { scrollbar-width: thin; scrollbar-color: var(--pick-line, #9bb5a3) transparent; }
+.lx button, .lx-menu button, .lx-dlg button { font: inherit; }
+
+/* แถวบน: ถอย ไป ขึ้น รีเฟรช · ที่อยู่ · ค้นหา */
+.lx-top { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--tint); border-bottom: 1px solid var(--line); }
+.lx-nav { display: flex; gap: 2px; }
+.lx-ic { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 10px; background: none; color: var(--fg); cursor: pointer; }
+.lx-ic svg { width: 19px; height: 19px; }
+.lx-ic:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.lx-ic:disabled { color: color-mix(in srgb, var(--muted) 45%, transparent); cursor: default; }
+.lx-ic.on { background: var(--pick); color: var(--accent); }
+.lx-tree-b { display: none; }
+.lx-addr { flex: 1 1 340px; min-width: 0; display: flex; align-items: center; height: 40px; padding: 0 6px; background: var(--surface); border: 1px solid #d3dfd6; border-radius: 12px; overflow: hidden; white-space: nowrap; }
+.lx-addr .fi { width: 20px; height: 20px; margin: 0 4px 0 4px; }
+.lx-addr button { border: 0; background: none; color: var(--fg); cursor: pointer; padding: 4px 7px; border-radius: 8px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.lx-addr button:hover { background: var(--hov); }
+.lx-addr button[aria-current] { font-weight: 600; color: var(--accent); flex: 0 1 auto; }
+.lx-addr .sep { flex: none; display: grid; place-items: center; width: 20px; padding: 4px 0; color: var(--muted); }
+.lx-addr .sep svg { width: 13px; height: 13px; }
+.lx-q { flex: 0 1 330px; min-width: 170px; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; background: var(--surface); border: 1px solid #d3dfd6; border-radius: 12px; color: var(--muted); }
+.lx-q svg { width: 17px; height: 17px; }
+.lx-q input { flex: 1; min-width: 0; border: 0; background: none; font: inherit; color: var(--fg); outline: none; height: 100%; }
+.lx-q:focus-within, .lx-addr:focus-within { border-color: #2f5d47; box-shadow: 0 0 0 3px rgba(47,93,71,.18); }
+.lx .lx-ai { min-height: 40px; height: 40px; border-radius: 12px; padding: 0 16px; }
+@media (prefers-color-scheme: dark) { .lx-addr, .lx-q { border-color: var(--line); } }
+
+#lib-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+/* แถบคำสั่ง */
+.lx-cmd { display: flex; align-items: center; gap: 2px; padding: 7px 12px; border-bottom: 1px solid var(--line); }
+.lx-b { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 11px; border: 0; border-radius: 10px; background: none; color: var(--fg); cursor: pointer; white-space: nowrap; }
+.lx-b svg { width: 18px; height: 18px; color: var(--accent); }
+.lx-b:hover:not(:disabled) { background: var(--hov); }
+.lx-b:disabled { color: color-mix(in srgb, var(--muted) 55%, transparent); cursor: default; } .lx-b:disabled svg { color: inherit; }
+.lx-b.prime { background: #2f5d47; color: #f2f7f1; margin-right: 4px; } .lx-b.prime svg { color: #f6d98b; } .lx-b.prime:hover:not(:disabled) { background: #264d3b; }
+.lx-b.prime:disabled { background: var(--sunk); color: var(--muted); } .lx-b.prime:disabled svg { color: inherit; }
+.lx-b.bad svg { color: var(--u1, #c0392b); } .lx-b.bad:disabled svg { color: inherit; }
+.lx-b.on { background: var(--pick); }
+.lx-cmd hr { width: 1px; height: 22px; border: 0; background: var(--line); margin: 0 6px; }
+.lx-cmd .sp { flex: 1; }
+.lx-cmd .cv svg { width: 12px; height: 12px; margin-left: -2px; color: var(--muted); }
+
+.lx-panes { flex: 1; min-height: 0; display: grid; grid-template-columns: 236px minmax(0, 1fr); }
+.lx-panes.info { grid-template-columns: 236px minmax(0, 1fr) 296px; }
+/* ต้นไม้โฟลเดอร์ */
+.lx-tree { overflow: auto; overscroll-behavior: contain; padding: 10px 8px 16px; background: var(--tint); border-right: 1px solid var(--line); }
+.lx-tree h4 { margin: 4px 8px 4px; font: 500 .82rem/1.5 var(--font-body); color: var(--muted); }
+.lx-tree ul { list-style: none; margin: 0; padding: 0; }
+.lx-tn { position: relative; display: flex; align-items: center; border-radius: 9px; padding-left: calc(var(--d, 0) * 15px); }
+.lx-tn:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.lx-tn.on { background: var(--pick); }
+.lx-tn.on::before { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; border-radius: 2px; background: var(--gold); }
+.lx-tn .tw { flex: none; width: 22px; height: 32px; display: grid; place-items: center; border: 0; background: none; padding: 0; cursor: pointer; color: var(--muted); }
+.lx-tn .tw svg { width: 12px; height: 12px; transition: transform .16s var(--ease); } .lx-tn .tw.open svg { transform: rotate(90deg); }
+.lx-tn .go { flex: 1; min-width: 0; display: flex; align-items: center; gap: 7px; height: 32px; padding: 0 8px 0 0; border: 0; background: none; color: var(--fg); cursor: pointer; text-align: left; }
+.lx-tn .go span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lx-tn.on .go { font-weight: 600; color: var(--accent); }
+.lx-tn .fi { width: 18px; height: 18px; }
+.lx-tn.busy .tw svg { animation: lxspin .8s linear infinite; }
+@keyframes lxspin { to { transform: rotate(360deg); } }
+.lx-tree .gap { height: 12px; }
+.fi { width: 24px; height: 24px; }
+.lx-lock { width: 13px; height: 13px; color: var(--gold-ink); }
+
+/* รายการ */
+.lx-mid { container: mid / inline-size; min-width: 0; min-height: 0; display: flex; flex-direction: column; position: relative; }
+.lx-find { padding: 10px 16px; border-bottom: 1px solid var(--line); display: grid; gap: 8px; }
+.lx-find p { margin: 0; } .lx-find small { color: var(--muted); }
+.lx-find .ln { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.lx-chip { border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 999px; padding: 3px 11px; font-size: .86rem; min-height: 32px; cursor: pointer; }
+.lx-chip:hover { border-color: var(--pick-line); } .lx-chip[aria-pressed="true"] { background: #2f5d47; border-color: #2f5d47; color: #f2f7f1; }
+.lx-chip.q { background: var(--gold-soft); border-color: transparent; }
+.lx-find .sp { flex: 1; } .lx-find .so { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.lx-hd, .lx-row { display: grid; grid-template-columns: minmax(200px, 1fr) 156px 104px 118px 92px 34px; align-items: center; }
+.lx-hd { padding: 0 8px; border-bottom: 1px solid var(--line); height: 34px; flex: none; scrollbar-gutter: stable; }
+.lx-hd button { display: flex; align-items: center; gap: 5px; height: 28px; margin: 0; padding: 0 8px; border: 0; border-radius: 7px; background: none; color: var(--muted); cursor: pointer; text-align: left; font-size: .84rem; white-space: nowrap; }
+.lx-hd button:hover { background: var(--hov); color: var(--fg); }
+.lx-hd button[aria-pressed="true"] { color: var(--accent); font-weight: 600; }
+.lx-hd svg { width: 11px; height: 11px; } .lx-hd .asc svg { transform: rotate(180deg); }
+.lx-hd .c-name { padding-left: 34px; } .lx-hd .c-size { justify-content: flex-end; }
+.lx-list { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 4px 8px 18px; outline: none; user-select: none; -webkit-user-select: none; }
+.lx-row { min-height: var(--row); border-radius: 9px; cursor: default; position: relative; color: var(--muted); font-size: .86rem; -webkit-touch-callout: none; }
+.lx-row > span { padding: 0 8px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lx-row .c-name { display: flex; align-items: center; gap: 9px; color: var(--fg); font-size: .92rem; padding-left: 6px; }
+.lx-row .c-size { text-align: right; }
+.lx-row .tx { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; }
+.lx-row .nm { overflow: hidden; text-overflow: ellipsis; display: block; }
+.lx-row .mb { display: none; }
+.lx-row:hover { background: var(--hov); }
+.lx-row[aria-selected="true"], .lx-tile[aria-selected="true"] { background: var(--pick); }
+.lx-list:focus-visible .cur { outline: 2px solid #2f5d47; outline-offset: -2px; }
+.lx-row .ck, .lx-tile .ck { flex: none; width: 18px; height: 18px; border-radius: 5px; border: 1.5px solid var(--pick-line); background: var(--surface); opacity: 0; display: grid; place-items: center; }
+.lx-row .ck { margin-right: -5px; }
+.lx-row:hover .ck, .lx-tile:hover .ck, .picking .ck, [aria-selected="true"] > .c-name .ck, .lx-tile[aria-selected="true"] .ck { opacity: 1; }
+[aria-selected="true"] .ck { background: #2f5d47; border-color: #2f5d47; } [aria-selected="true"] .ck::after { content: ""; width: 9px; height: 5px; border: solid #f6d98b; border-width: 0 0 2px 2px; transform: translateY(-1px) rotate(-45deg); }
+.c-more { width: 30px; height: 30px; border: 0; border-radius: 8px; background: none; color: var(--muted); display: grid; place-items: center; cursor: pointer; opacity: 0; } .c-more svg { width: 16px; height: 16px; }
+.lx-row:hover .c-more, .lx-row[aria-selected="true"] .c-more, .c-more:focus-visible { opacity: 1; } .c-more:hover { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.lx input.ren { width: min(100%, 460px); font: inherit; color: var(--fg); background: var(--surface); border: 1.5px solid #2f5d47; border-radius: 6px; padding: 2px 6px; outline: none; box-shadow: 0 0 0 3px rgba(47,93,71,.18); }
+/* ผลค้นหา */
+.lx-row.hit { grid-template-columns: minmax(0, 1fr) 156px 34px; padding: 9px 0; align-items: start; }
+.lx-row.hit .c-name { align-items: flex-start; } .lx-row.hit .c-name > .fi { width: 30px; height: 30px; margin-top: 1px; } .lx-row.hit .ck { margin-top: 6px; }
+.lx-row.hit .nm { white-space: normal; font-weight: 500; overflow-wrap: anywhere; }
+.lx-row.hit .why { color: var(--accent); font-weight: 600; font-size: .85rem; white-space: normal; }
+.lx-row.hit .sn { color: var(--muted); font-size: .85rem; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.lx-row.hit .pa { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; border: 0; background: none; padding: 1px 0; color: var(--muted); font-size: .8rem; cursor: pointer; } .lx-row.hit .pa span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .lx-row.hit .pa:hover { color: var(--accent); text-decoration: underline; }
+.lx-row.hit .pa .fi { width: 15px; height: 15px; }
+.lx-row.hit .c-at { padding-top: 3px; } .lx mark { background: #f6d98b; color: #4a3a0a; border-radius: 3px; padding: 0 1px; }
+/* ไอคอนใหญ่ */
+.lx-list.lx-big { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 4px; align-content: start; padding-top: 10px; }
+.lx-tile { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 6px 8px; border-radius: 12px; text-align: center; cursor: default; min-width: 0; }
+.lx-tile:hover { background: var(--hov); }
+.lx-tile .fi { width: 60px; height: 60px; } .lx-tile .ck { position: absolute; top: 8px; left: 8px; }
+.lx-tile .nm { font-size: .84rem; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; max-width: 100%; }
+.lx-tile .c-more { position: absolute; top: 5px; right: 4px; } .lx-tile:hover .c-more { opacity: 1; }
+.lx-empty { display: grid; justify-items: center; gap: 8px; padding: 56px 20px; text-align: center; color: var(--muted); grid-column: 1 / -1; } .lx-empty .fi { width: 72px; height: 72px; opacity: .8; } .lx-empty b { color: var(--fg); font-weight: 500; font-family: var(--font-display); font-size: 1.05rem; }
+
+/* ช่องขวา: ตัวอย่าง + รายละเอียด */
+.lx-info { display: none; overflow: auto; border-left: 1px solid var(--line); padding: 16px; background: var(--surface); }
+.lx-panes.info .lx-info { display: block; }
+.lx-info h3 { margin: 12px 0 2px; font: 500 1.02rem/1.4 var(--font-display); overflow-wrap: anywhere; }
+.lx-info .ty { color: var(--muted); font-size: .84rem; margin: 0; }
+.lx-info dl { margin: 14px 0 0; display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 7px 10px; font-size: .85rem; } .lx-info dt { color: var(--muted); } .lx-info dd { margin: 0; overflow-wrap: anywhere; }
+.lx-info .act { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; } .lx-info .act .btn { justify-content: center; min-height: 38px; border-radius: 12px; padding: 4px 8px; }
+.lx-info .big { display: grid; place-items: center; height: 150px; border-radius: 16px; background: var(--tint); } .lx-info .big .fi { width: 84px; height: 84px; }
+.lx-info .why { margin: 12px 0 0; padding: 9px 12px; border-radius: 12px; background: var(--gold-soft); font-size: .86rem; }
+.lx-pv { display: grid; place-items: center; width: 100%; height: 216px; padding: 0; border: 0; border-radius: 16px; background: var(--tint); overflow: hidden; cursor: pointer; }
+.lx-pv .fi { width: 84px; height: 84px; } .lx-pv img { align-self: start; justify-self: center; display: block; width: calc(100% - 28px); margin-top: 14px; min-height: 60px; background: #fff; box-shadow: 0 2px 10px -4px rgba(31,42,36,.35); }
+
+/* แถบสถานะ */
+.lx-stat { display: flex; align-items: center; gap: 14px; height: 34px; padding: 0 8px 0 16px; border-top: 1px solid var(--line); background: var(--tint); color: var(--muted); font-size: .82rem; white-space: nowrap; }
+.lx-stat .sp { flex: 1; } .lx-stat b { color: var(--accent); font-weight: 600; } .lx-stat .lx-ic { width: 30px; height: 28px; border-radius: 8px; } .lx-stat .lx-ic svg { width: 16px; height: 16px; }
+.lx-stat .bz { display: inline-flex; align-items: center; gap: 7px; color: var(--accent); overflow: hidden; text-overflow: ellipsis; } .lx-stat .bz::before { content: ""; flex: none; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--pick-line); border-top-color: var(--accent); animation: lxspin .8s linear infinite; }
+.lx-drop { position: absolute; inset: 6px; z-index: 3; display: none; place-content: center; justify-items: center; gap: 6px; border: 2px dashed var(--gold); border-radius: 16px; background: color-mix(in srgb, var(--gold-soft) 90%, transparent); pointer-events: none; text-align: center; padding: 16px; } .lx.dragging .lx-drop { display: grid; }
+.lx-drop b { font: 500 1.1rem/1.4 var(--font-display); color: var(--accent); }
+
+/* เมนูคลิกขวา */
+.lx-menu { position: fixed; z-index: 80; min-width: 232px; max-width: 320px; max-height: min(70vh, 460px); overflow: auto; padding: 6px; background: var(--surface); border-radius: 14px; box-shadow: 0 0 0 1px var(--line), 0 18px 44px -16px rgba(31,42,36,.45); font-size: .9rem; --pick: #e3eee6; }
+.lx-menu button { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 35px; padding: 0 10px; border: 0; border-radius: 9px; background: none; color: var(--fg); text-align: left; cursor: pointer; }
+.lx-menu button:hover, .lx-menu button:focus-visible { background: var(--pick); outline: none; }
+.lx-menu button svg { width: 18px; height: 18px; color: var(--accent); flex: none; } .lx-menu .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .lx-menu kbd { font: inherit; font-size: .78rem; color: var(--muted); }
+.lx-menu .bad, .lx-menu .bad svg { color: var(--u1, #c0392b); } .lx-menu hr { border: 0; height: 1px; background: var(--line); margin: 5px 8px; } .lx-menu .hd { padding: 6px 10px 8px; font-weight: 600; overflow-wrap: anywhere; display: none; }
+.lx-menu button:disabled { opacity: .45; cursor: default; background: none; }
+
+/* หน้าต่างดูเอกสาร + กล่องยืนยัน */
+.lx-dlg { border: 0; padding: 0; color: var(--fg); background: var(--surface); box-shadow: 0 30px 80px -24px rgba(10,25,17,.6); } .lx-dlg::backdrop { background: rgba(18,32,24,.5); }
+#lxView { width: min(1080px, calc(100vw - 48px)); height: min(900px, calc(100dvh - 48px)); max-width: none; max-height: none; border-radius: 20px; overflow: hidden; } #lxView[open] { display: flex; flex-direction: column; }
+.lxv-hd { display: flex; align-items: center; gap: 4px; padding: 8px 8px 8px 14px; background: #2f5d47; color: #f2f7f1; } .lxv-hd .fi { width: 24px; height: 24px; margin-right: 6px; flex: none; }
+.lxv-hd h3 { flex: 1; min-width: 0; margin: 0; font: 500 1rem/1.4 var(--font-display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .lxv-hd small { color: #cfe3d5; margin: 0 6px; white-space: nowrap; }
+.lxv-hd .lx-ic { color: #f2f7f1; } .lxv-hd .lx-ic:hover:not(:disabled) { background: rgba(242,247,241,.18); } .lxv-hd .lx-ic:disabled { color: rgba(242,247,241,.35); }
+.lxv-bd { flex: 1; min-height: 0; overflow: auto; background: color-mix(in srgb, var(--bg) 80%, #9bb5a3); outline: none; display: grid; }
+.lxv-bd iframe { width: 100%; height: 100%; border: 0; background: #fff; } .lxv-bd img, .lxv-bd video { max-width: 100%; max-height: 100%; margin: auto; min-width: 0; min-height: 0; object-fit: contain; } .lxv-bd img { padding: 16px; } .lxv-bd audio { margin: auto; width: min(480px, 90%); }
+.lxv-bd pre { margin: 0; padding: 20px 24px; background: var(--surface); color: var(--fg); font: 400 .95rem/1.7 var(--font-body); white-space: pre-wrap; overflow-wrap: anywhere; }
+.lxv-msg { margin: auto; padding: 24px; display: grid; justify-items: center; gap: 10px; text-align: center; color: var(--muted); } .lxv-msg .fi { width: 72px; height: 72px; } .lxv-msg b { color: var(--fg); font: 500 1.05rem/1.4 var(--font-display); } .lxv-msg .ln, .lx-empty .ln { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 4px; }
+#lxAsk { width: min(440px, calc(100vw - 32px)); border-radius: 24px; padding: 22px; } #lxAsk h3 { margin: 0 0 6px; font: 500 1.15rem/1.4 var(--font-display); } #lxAsk p { margin: 0 0 8px; overflow-wrap: anywhere; } #lxAsk .ft { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; flex-wrap: wrap; } #lxAsk .bad { background: #c0392b; border-color: #c0392b; color: #fff; } #lxAsk label { display: grid; grid-template-columns: minmax(0, 1fr) 168px; align-items: center; gap: 10px; padding: 4px 0; }
+
+/* ความกว้างของหน้าต่าง */
+@container lx (max-width: 1180px) { .lx-cmd .opt .lb { display: none; } .lx-cmd .opt { padding: 0 9px; } }
+@container lx (max-width: 980px) { .lx-panes { grid-template-columns: 204px minmax(0, 1fr); } .lx-panes.info { grid-template-columns: 204px minmax(0, 1fr) 256px; } .lx-q { flex-basis: 220px; } }
+@container lx (max-width: 820px) { .lx-panes.info { grid-template-columns: 190px minmax(0, 1fr); } .lx-panes.info .lx-info { position: absolute; z-index: 4; right: 0; top: 0; bottom: 0; width: 290px; box-shadow: -18px 0 40px -24px rgba(31,42,36,.6); } .lx-panes { position: relative; } }
+@container mid (max-width: 860px) { .lx-hd, .lx-row:not(.hit) { grid-template-columns: minmax(180px, 1fr) 150px 112px 88px 34px; } .lx-hd .c-type, .lx-row .c-type { display: none; } }
+@container mid (max-width: 700px) { .lx-hd, .lx-row:not(.hit) { grid-template-columns: minmax(150px, 1fr) 150px 88px 34px; } .lx-hd .c-by, .lx-row .c-by { display: none; } }
+@container mid (max-width: 500px) { .lx-hd, .lx-row:not(.hit) { grid-template-columns: minmax(150px, 1fr) 150px 34px; } .lx-hd .c-size, .lx-row .c-size { display: none; } }
+@container mid (max-width: 520px) { .lx-row.hit { grid-template-columns: minmax(0, 1fr) 34px; } .lx-row.hit .c-at { display: none; } }
+
+/* มือถือและแท็บเล็ต: เลื่อนทั้งหน้า ต้นไม้เป็นลิ้นชัก แตะครั้งเดียวเปิด กดค้างเพื่อเลือก */
+@media (max-width: 900px) {
+  .lx { height: auto; min-height: calc(100dvh - var(--off, 120px) - var(--mnav-h)); border-radius: 20px; overflow: clip; --row: 60px; }
+  .lx-top { flex-wrap: wrap; gap: 8px; padding: 8px; } .lx-tree-b { display: grid; } .lx-ic { width: 42px; height: 42px; } .lx-nav [data-c="fwd"], .lx-nav [data-c="up"] { display: none; }
+  .lx-addr { flex: 1 1 calc(100% - 160px); height: 42px; } .lx-addr > .fi { display: none; } .lx-q { flex: 1 1 60%; height: 44px; } .lx-q input { font-size: 16px; } .lx .lx-ai { height: 44px; padding: 0 14px; }
+  .lx-cmd { overflow-x: auto; scrollbar-width: none; padding: 6px 8px; } .lx-b { height: 42px; } .lx-cmd .one, .lx-cmd hr, .lx-cmd .pane { display: none; } .lx-cmd.sel .one { display: inline-flex; } .lx-cmd.sel .none { display: none; } .lx-cmd .opt .lb { display: inline; }
+  .lx-panes, .lx-panes.info { display: block; position: static; } .lx-list { overflow: visible; padding: 4px 6px 14px; } .lx-hd { display: none; }
+  .lx-tree { display: none; } .lx.treeopen .lx-tree { display: block; position: fixed; z-index: 70; left: 0; top: 0; bottom: 0; width: min(310px, 86vw); padding: 18px 10px calc(18px + env(safe-area-inset-bottom, 0px)); background: var(--surface); border-radius: 0 24px 24px 0; box-shadow: 0 0 0 100vmax rgba(18,32,24,.5); } .lx-tn .tw { width: 34px; height: 44px; } .lx-tn .go { height: 44px; }
+  .lx-row:not(.hit) { grid-template-columns: minmax(0, 1fr) 44px; } .lx-row .c-at, .lx-row .c-by, .lx-row .c-type, .lx-row .c-size { display: none; } .lx-row .fi { width: 34px; height: 34px; } .lx-row .mb { display: block; color: var(--muted); font-size: .78rem; overflow: hidden; text-overflow: ellipsis; } .lx-row .nm { white-space: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.4; } .lx-row { padding: 6px 0; }
+  .lx-row .ck { display: none; } .picking .lx-row .ck { display: grid; margin-right: 0; } .c-more { opacity: 1; width: 44px; height: 44px; }
+  .lx-list.lx-big { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); } .lx-tile .c-more { opacity: 0; pointer-events: none; }
+  .lx-panes.info .lx-info { display: none; } .lx-stat .hint { display: none; } .lx-stat { height: 44px; position: sticky; bottom: calc(var(--mnav-h) + env(safe-area-inset-bottom, 0px)); z-index: 3; } .lx-stat .lx-ic { width: 44px; height: 40px; } .lx-find { padding: 10px; } .lx-chip { min-height: 38px; }
+  .lx-menu { left: 0 !important; right: 0; top: auto !important; bottom: 0; max-width: none; max-height: 78vh; border-radius: 24px 24px 0 0; padding: 12px 10px calc(14px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 0 0 100vmax rgba(18,32,24,.5); } .lx-menu button { min-height: 48px; font-size: 1rem; } .lx-menu kbd { display: none; } .lx-menu .hd { display: block; }
+  #lxView { width: 100vw; height: 100dvh; border-radius: 0; margin: 0; } .lxv-hd small { display: none; } .lxv-hd h3 { font-size: .92rem; }
+}
+@media (hover: none) { .lx-row:hover, .lx-tile:hover { background: none; } .lx-row[aria-selected="true"]:hover, .lx-tile[aria-selected="true"]:hover { background: var(--pick); } }
+@media (prefers-reduced-motion: reduce) { .lx *, .lx-menu { animation-duration: 2s !important; transition: none !important; } }
+@media (max-width: 900px) { #lx-ren { font-size: 16px; } }
+.lxv-bd > * { grid-area: 1 / 1; } .lxv-msg.over { z-index: 1; padding: 22px 30px; border-radius: 16px; background: var(--surface); box-shadow: 0 10px 30px -12px rgba(31,42,36,.45); }
+</style>
 </head>
 <body class="locked">
 <section id="login" aria-label="เข้าสู่ระบบ">
@@ -1278,11 +1466,12 @@ h1 { font-weight: 500; }
   </div>
 
   <div class="panel" id="lib-panel" hidden>
-    <div style="display:flex;gap:8px;align-items:center">
-      <input class="field" style="flex:1;min-width:0" type="search" id="lib-q" placeholder="ค้นหาชื่อไฟล์และเนื้อหาทั้งคลัง เช่น คำสั่งไปราชการ ล่าสุด pdf" aria-label="ค้นหาไฟล์ในคลังเอกสาร">
-      <button class="btn primary" id="lib-ai" hidden title="พิมพ์เป็นประโยคแล้วกด ให้ AI ช่วยหาไฟล์">✨ ถาม AI</button>
+    <div class="lx" id="lx">
+      <div class="lx-top"><div class="lx-nav" id="lx-nav"></div><div class="lx-addr" id="lx-addr" role="navigation" aria-label="ที่อยู่ของโฟลเดอร์"></div>
+        <label class="lx-q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.3-4.3"/></svg><input type="search" id="lib-q" placeholder="ค้นหาชื่อไฟล์และเนื้อหาทั้งคลัง" aria-label="ค้นหาชื่อไฟล์และเนื้อหาทั้งคลัง" autocomplete="off"></label>
+        <button class="btn primary lx-ai" type="button" id="lib-ai" hidden title="พิมพ์เป็นประโยคแล้วกด ให้ AI ช่วยหาไฟล์">✨ ถาม AI</button></div>
+      <div id="lib-body"></div>
     </div>
-    <div id="lib-body"></div>
   </div>
 
   <div class="panel" id="admin-panel" hidden>
@@ -1500,9 +1689,12 @@ const MOCK = (() => {
     inbox: () => ({ leaveOk: true, checker: true, cancels: 1, leaves: [{ no: "ต1", name: "นางสาวตัวอย่าง ใจดี", t: "ลาป่วย", from: D(-1), to: D(0), d: 2, subAt: iso(0, 8), late: 0 }, { no: "ต2", name: "นายสมมติ ทดสอบ", t: "ลาพักผ่อน", from: D(7), to: D(9), d: 3, subAt: iso(0, 9), late: 0 }] }),
     issueMemoNo: (rec, by) => { const at = new Date().toISOString(), y = String(+(rec.memoDate || at).slice(0, 4) + 543); const used = Math.max(y === memoSet.year ? memoSet.lastNo : 0, ...memoRows.filter(r => r.year === y).map(r => +r.no)); if (y === memoSet.year) memoSet.lastNo = used + 1; const o = Object.assign({}, rec, { id: "m" + Date.now(), no: String(used + 1), year: y, status: rec.status || "reserved", cancelReason: "", files: [], log: [{ at, text: "ออกเลขที่ " + (used + 1) + "/" + y, by }], createdAt: at, createdBy: by, updatedAt: at, updatedBy: by }); delete o._new; delete o._other; memoRows.push(o); return cp(o); },
     saveMemo: (t, b, by) => save("memo", t, b, by),
-    libList: id => { const L = window.LIBM || (window.LIBM = { "": [{ id: "f1", name: "01 ระเบียบ กฎหมาย", folder: true, count: 2, mode: "rw" }, { id: "f2", name: "02 แบบฟอร์ม", folder: true, count: 1, mode: "ro" }, { id: "x1", name: "แผนอัตรากำลัง 3 ปี.pdf", folder: false, size: 2400000, mime: "application/pdf", mtime: "2026-11-20T10:00:00Z", upAt: "2026-11-20T03:15:00Z", mode: "rw", by: "นายตัวอย่าง ทดสอบ" }, { id: "x4", name: "แผนอัตรากำลัง 3 ปี 1.pdf", folder: false, size: 2450000, mime: "application/pdf", mtime: "2026-12-10T09:00:00Z", upAt: "2026-12-10T02:40:00Z", mode: "rw", by: "นางสาวสมมติ ใจดี" }, { id: "x5", name: "แผนอัตรากำลัง 3 ปี (ฉบับเก่า).pdf", folder: false, size: 2100000, mime: "application/pdf", mtime: "2026-10-01T10:00:00Z", ctime: "2026-09-28T01:05:00Z", mode: "rw" }], f1: [{ id: "x2", name: "ระเบียบค่าใช้จ่ายเดินทาง 2569.pdf", folder: false, size: 830000, mime: "application/pdf", mtime: "2026-11-25T10:00:00Z", mode: "rw" }], f2: [{ id: "x3", name: "แบบคำสั่งให้ไปราชการ.docx", folder: false, size: 41000, mime: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", mtime: "2026-12-02T10:00:00Z", mode: "ro" }] }); const top = !id; const fo = top ? { id: "", mode: "rw", crumbs: [{ id: "", name: "คลังเอกสาร" }] } : { id, mode: id === "f2" ? "ro" : "rw", crumbs: [{ id: "", name: "คลังเอกสาร" }, { id, name: L[""].find(x => x.id === id).name }] }; return { ready: true, owner: true, folder: fo, items: cp(L[id] || []), tops: top ? ["01 ระเบียบ กฎหมาย", "02 แบบฟอร์ม"] : null, modes: { "02 แบบฟอร์ม": "ro" } }; },
+    libList: id => { const L = window.LIBM || (window.LIBM = { "": [{ id: "f1", name: "01 ระเบียบ กฎหมาย", folder: true, count: 2, mode: "rw" }, { id: "f2", name: "02 แบบฟอร์ม", folder: true, count: 1, mode: "ro" }, { id: "x1", name: "แผนอัตรากำลัง 3 ปี.pdf", folder: false, size: 2400000, mime: "application/pdf", mtime: "2026-11-20T10:00:00Z", upAt: "2026-11-20T03:15:00Z", mode: "rw", by: "นายตัวอย่าง ทดสอบ" }, { id: "x4", name: "แผนอัตรากำลัง 3 ปี 1.pdf", folder: false, size: 2450000, mime: "application/pdf", mtime: "2026-12-10T09:00:00Z", upAt: "2026-12-10T02:40:00Z", mode: "rw", by: "นางสาวสมมติ ใจดี" }, { id: "x5", name: "แผนอัตรากำลัง 3 ปี (ฉบับเก่า).pdf", folder: false, size: 2100000, mime: "application/pdf", mtime: "2026-10-01T10:00:00Z", ctime: "2026-09-28T01:05:00Z", mode: "rw" }], "p:01 ระเบียบ กฎหมาย": [{ id: "x2", name: "ระเบียบค่าใช้จ่ายเดินทาง 2569.pdf", folder: false, size: 830000, mime: "application/pdf", mtime: "2026-11-25T10:00:00Z", mode: "rw" }], "p:02 แบบฟอร์ม": [{ id: "x3", name: "แบบคำสั่งให้ไปราชการ.docx", folder: false, size: 41000, mime: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", mtime: "2026-12-02T10:00:00Z", mode: "ro" }] }); const top = !id; const fo = top ? { id: "", mode: "rw", crumbs: [{ id: "", name: "คลังเอกสาร" }] } : { id, mode: id === "p:02 แบบฟอร์ม" ? "ro" : "rw", crumbs: [{ id: "", name: "คลังเอกสาร" }, { id, name: id.slice(2) }] }; return { ready: true, owner: true, folder: fo, items: cp(L[id] || []), tops: top ? ["01 ระเบียบ กฎหมาย", "02 แบบฟอร์ม"] : null, modes: { "02 แบบฟอร์ม": "ro" } }; },
     libSearch: q => Object.values(window.LIBM || {}).flat().filter(x => x.name.indexOf(q) >= 0).map(x => Object.assign({ path: "01 ระเบียบ กฎหมาย" }, x)),
     libLink: () => "about:blank",
+    libThumb: () => ({ url: "" }),
+    libMkdir: (id, name) => { window.LIBM["p:" + name] = []; window.LIBM[id || ""].push({ id: "f" + Date.now(), name, folder: true, count: 0, mode: "rw" }); return { ok: true, name }; },
+    libRename: (id, name) => { const x = Object.values(window.LIBM).flat().find(x => x.id === id); if (x.folder) { window.LIBM["p:" + name] = window.LIBM["p:" + x.name] || []; } x.name = name; return { ok: true, name }; },
     libWarm: () => ({ ok: true }),
     libView: id => { const x = Object.values(window.LIBM || {}).flat().find(x => x.id === id) || { name: "a.txt", size: 9 }; const ext = (x.name.match(/\.(\w+)$/) || ["", ""])[1].toLowerCase(); return { url: URL.createObjectURL(new Blob(["ไฟล์ตัวอย่าง " + x.name])), name: x.name, size: x.size, ext, type: x.mime || "", viewer: /^(docx?|xlsx?|pptx?)$/.test(ext) ? "about:blank#office" : "" }; },
     libUploaded: (id, by) => { Object.values(window.LIBM || {}).flat().forEach(x => { if (x.id === id) { x.upAt = new Date().toISOString(); x.by = by; } }); return { ok: true }; },
@@ -1698,7 +1890,7 @@ function showLogin(msg) {
   $id("lgErr").textContent = msg || "";
   ($id("lgName").value ? $id("lgPw") : $id("lgName")).focus();
 }
-function clearData() { DATA_REV = ""; lib = libHits = libAi = libDel = null; libFolder = libQ = libBusy = libType = ""; libSet = false; libSeq++; clearTimeout(libTimer); libSeen.clear(); $id("lib-q").value = ""; $id("lib-body").innerHTML = "";
+function clearData() { DATA_REV = ""; lib = libHits = libAi = null; libFolder = libQ = libBusy = libErr = libType = ""; libSeq++; lxReset(); clearTimeout(libTimer); libSeen.clear(); $id("lib-q").value = ""; $id("lib-body").innerHTML = "";
   tasks = []; docs = []; staff = []; reqs = []; memos = []; plans = []; notes = []; nd = null; noteView = "all"; noteMore.clear(); inboxData = null; popOpen = ""; closePlan(true); hideToast(); ["moreDlg", "revDlg", "noteDlg", "emoDlg"].forEach(x => { if ($id(x).open) $id(x).close(); }); $id("revDlg").replaceChildren(); $id("noteDlg").replaceChildren(); histOpen.clear(); settings = null; memoSettings = null; me = ""; isAdmin = false; admUsers = null; admTemp = null; $id("adm-temp").innerHTML = ""; $id("adm-list").innerHTML = "";
   leaveTok = ""; authSrc = ""; try { sessionStorage.removeItem("leave.token"); } catch (x) {} }
 function sessionExpired() {
@@ -1896,6 +2088,10 @@ async function downloadById(fid, btn) {
 async function downloadZip(metas, zipName, onPct) {
   await needZip();
   const got = await fetchFiles(metas, onPct);
+  onPct(99);
+  await zipOut(got, zipName);
+}
+async function zipOut(got, zipName) {
   const zip = new JSZip(), used = {};
   got.forEach(({ meta, blob }) => {
     let n = meta.name || "ไฟล์", k = 1;
@@ -1903,7 +2099,6 @@ async function downloadZip(metas, zipName, onPct) {
     used[n.toLowerCase()] = 1;
     zip.file(n, blob, { binary: true });
   });
-  onPct(99);
   const out = await zip.generateAsync({ type: "blob", compression: "STORE" });
   saveBlob(out, zipName);
 }
@@ -4402,7 +4597,7 @@ async function downloadMemoRegister(btn) {
    ===================================================================== */
 const LIB_MODE = { rw: "ดู + อัปโหลด", ro: "ดูอย่างเดียว", hide: "ไม่แสดง" };
 let libAi = null;  // ผลจาก "ถาม AI": { queries, tip, picked }
-let lib = null, libFolder = "", libQ = "", libHits = null, libBusy = "", libDel = null, libSet = false, libTimer = 0, libType = "", libSort = "rel", libFSort = "new";
+let lib = null, libFolder = "", libQ = "", libHits = null, libBusy = "", libErr = "", libTimer = 0, libType = "", libSort = "rel";
 const LIB_TYPES = [["", "ทั้งหมด"], ["pdf", "PDF"], ["word", "Word"], ["excel", "Excel"], ["other", "อื่น ๆ"]];
 const libKind = x => { const e = (x.ext || (x.name.match(/\.([a-z0-9]+)$/i) || [, ""])[1]).toLowerCase(); return e === "pdf" ? "pdf" : /^docx?$/.test(e) ? "word" : /^xlsx?$/.test(e) ? "excel" : "other"; };
 const libTerms = () => (libAi ? libAi.queries.join(" ") : libQ).replace(/[๐-๙]/g, d => String(d.charCodeAt(0) - 0x0E50)).toLowerCase().replace(/ล่าสุด|ใหม่สุด|\bpdf\b|\bword\b|\bexcel\b|ไฟล์/g, " ").split(/\s+/).filter(Boolean);
@@ -4411,18 +4606,11 @@ function libMark(s) {
   libTerms().forEach(t => { const re = new RegExp("(" + t.split("").map(c => esc(c).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\s*") + ")", "g"); h = h.replace(re, "<mark>$1</mark>"); });
   return h;
 }
-const libIcon = x => x.folder ? "📁" : /pdf/i.test(x.mime) || /\.pdf$/i.test(x.name) ? "📕" : /word|\.docx?$/i.test(x.mime + x.name) ? "📘" : /sheet|excel|\.xlsx?$/i.test(x.mime + x.name) ? "📗" : /image/i.test(x.mime) ? "🖼️" : "📄";
-const libDate = s => s ? thNum(thFull(s.slice(0, 10))) : "";
 /* วันเวลาอัปโหลด (ไฟล์เก่าก่อนมีบันทึก ใช้วันที่สร้างใน OneDrive แทน) แบบ วว/ดด/ปปปป เวลา */
 const libAt = x => x.upAt || x.ctime || x.mtime || "";
 function libStamp(s) {
   const d = new Date(s); if (isNaN(d)) return "";
   return thNum(`${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear() + 543} ${pad(d.getHours())}:${pad(d.getMinutes())} น.`);
-}
-function libWho(x) {
-  if (x.folder) return "";
-  const when = x.upAt ? "อัปโหลด " + libStamp(x.upAt) : x.ctime ? "สร้างไฟล์ " + libStamp(x.ctime) : x.mtime ? "แก้ไขล่าสุด " + libStamp(x.mtime) : "อัปโหลด —";
-  return ` · <span class="lib-who">${when} · โดย ${x.by ? `<b>${esc(x.by)}</b>` : "—"}</span>`;
 }
 const libByNew = (a, b) => libAt(b).localeCompare(libAt(a));
 /* โฟลเดอร์ที่เคยเปิดแล้วแสดงทันทีจากหน่วยความจำของหน้านี้ แล้วอ่านรายการล่าสุดจาก OneDrive ตามหลัง (ล้างเมื่อออกจากระบบ)
@@ -4430,84 +4618,373 @@ const libByNew = (a, b) => libAt(b).localeCompare(libAt(a));
 const libSeen = new Map(); let libWarmAt = 0, libSeq = 0;
 async function libLoad(folderId) {
   const want = folderId || "", tk = TOKEN, hit = libSeen.get(want), msg = hit ? "กำลังตรวจรายการล่าสุด…" : "กำลังโหลด…";
-  libFolder = want; if (hit) lib = hit; libBusy = msg; renderLib();
+  libFolder = want; libErr = ""; if (hit) { hit._id = want; lib = hit; } libBusy = msg; renderLib();
   if (Date.now() - libWarmAt > 3600000) { libWarmAt = Date.now(); call("libWarm").catch(() => {}); }   // ให้เซิร์ฟเวอร์เตรียมดัชนีค้นหาไว้ก่อน
   let r = null, err = "";
-  try { r = await call("libList", want); } catch (e) { err = "เปิดคลังเอกสารไม่สำเร็จ: " + errMsg(e); }
+  try { r = await call("libList", want); r._t = Date.now(); if (!r.ready) r.folder = { id: want, mode: "ro", crumbs: [{ id: "" }] }; } catch (e) { r = null; err = errMsg(e); }
   if (TOKEN !== tk) return;
   if (r) [want, r.folder.crumbs.slice(-1)[0].id].forEach(k => libSeen.set(k, r)); else libSeen.delete(want);   // จำด้วย id ของแถบนำทางด้วย กดกลับจึงขึ้นทันที
   if (libFolder !== want) return;   // เปิดโฟลเดอร์อื่นไปแล้ว
-  if (r) lib = r; else notice(err);
+  if (r) { r._id = want; lib = r; } else { libErr = err; if (hit) toast("อ่านรายการล่าสุดไม่สำเร็จ: " + err); }
   if (libBusy === msg) libBusy = "";
   renderLib();
 }
-function libRow(x, showPath) {
-  const owner = lib && lib.owner;
-  return `<div style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-top:1px solid var(--line)">
-    <span aria-hidden="true" style="font-size:1.15rem">${libIcon(x)}</span>
-    <span style="flex:1;min-width:0">${x.folder ? `<button class="t-title" data-lopen="${x.id}">${esc(x.name)}</button>` : `<span style="word-break:break-word">${showPath ? libMark(x.name) : esc(x.name)}</span>`}
-      ${x.why ? `<div style="font-size:.84rem;margin:2px 0;color:var(--accent,#1f4d2b);font-weight:600">✨ ${esc(x.why)}</div>` : ""}
-      ${x.snip ? `<div style="font-size:.84rem;margin:2px 0;word-break:break-word">${libMark(x.snip)}</div>` : ""}
-      <div style="font-size:.78rem;color:var(--muted)">${showPath && x.path ? "📂 " + esc(x.path) + " · " : ""}${x.folder ? thNum(x.count) + " รายการ" : x.size ? fmtSize(x.size) : esc((x.ext || "").toUpperCase())}${x.fresh ? " · ไฟล์ใหม่ (ค้นจากชื่อ)" : ""}${libWho(x)}${owner && x.mode !== "rw" ? ` · <b>${LIB_MODE[x.mode]}</b>` : ""}</div></span>
-    ${x.folder ? "" : `<button class="btn sm" data-lprev="${esc(x.id)}">เปิดดู</button><button class="btn sm" data-ldl="${esc(x.id)}">ดาวน์โหลด</button>`}
-    ${owner && !x.folder ? (libDel === x.id ? `<button class="btn sm danger" data-ldelyes="${esc(x.id)}">ยืนยันลบ</button><button class="btn sm" data-ldelno="1">ไม่ลบ</button>` : `<button class="btn ghost sm" data-ldel="${esc(x.id)}" aria-label="ลบ ${esc(x.name)}">ลบ</button>`) : ""}
-  </div>`;
+/* ---------- หน้าต่างแบบ File Explorer ----------
+   ทุกโฟลเดอร์อ้างด้วย path ("" = บนสุด, "p:ก/ข" = ก › ข) ซึ่งเซิร์ฟเวอร์รับอยู่แล้ว · ข้อมูลมาจาก libList / libSearch / libAsk เหมือนเดิม */
+const LX_P = {
+  back: '<path d="M19 12H5m6-6-6 6 6 6"/>', fwd: '<path d="M5 12h14m-6-6 6 6-6 6"/>', up: '<path d="M12 19V5m-6 6 6-6 6 6"/>', ref: '<path d="M20 11a8 8 0 1 0-2.300 6.300M20 5v6h-6"/>', chev: '<path d="m9 5 7 7-7 7"/>', down: '<path d="m5 9 7 7 7-7"/>',
+  tree: '<path d="M4 6h16M4 12h10M4 18h7"/>', find: '<circle cx="11" cy="11" r="6.500"/><path d="m20 20-4.300-4.300"/>', upl: '<path d="M12 16V4m-5 5 5-5 5 5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>', dl: '<path d="M12 4v12m-5-5 5 5 5-5M4 20h16"/>',
+  dir: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2.500h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM12 11v5m-2.500-2.500h5"/>', open: '<path d="M3 8a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v1M3 8v9a2 2 0 0 0 2 2h12.500a2 2 0 0 0 1.900-1.400L21 12H7l-3 6.500"/>', tab: '<path d="M14 4h6v6m0-6-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/>',
+  ren: '<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>', del: '<path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13M10 11v6m4-6v6"/>', sort: '<path d="M7 4v16m-3-3 3 3 3-3M13 6h8M13 12h6M13 18h4"/>', view: '<rect x="4" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.500"/>',
+  list: '<path d="M4 6h16M4 10.500h16M4 15h16M4 19.500h16"/>', pane: '<rect x="3" y="5" width="18" height="14" rx="2.500"/><path d="M15 5v14"/>', pin: '<path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v7"/>', loc: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2.500h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 13h6m-2.500-2.500L15 13l-2.500 2.500"/>',
+  more: '<path d="M12 5v.01M12 12v.01M12 19v.01" stroke-width="3"/>', close: '<path d="m6 6 12 12M18 6 6 18"/>', key: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', info: '<circle cx="12" cy="12" r="8.500"/><path d="M12 11v5M12 8v.01"/>', copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>', all: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/>', tick: '<path d="m5 12.500 4.500 4.500L19 7.500"/>'
+};
+const lxI = (k, c) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${c ? ` class="${c}"` : ""}>${LX_P[k]}</svg>`;
+const LX_KIND = [[/^pdf$/, "PDF", "#c0392b", "เอกสาร PDF"], [/^docx?$/, "W", "#2b5fab", "เอกสาร Word"], [/^xlsx?$/, "X", "#2f7d4f", "ตาราง Excel"], [/^pptx?$/, "P", "#c8601e", "งานนำเสนอ"], [/^(png|jpe?g|gif|webp|bmp|heic|tiff?)$/, "รูป", "#75599f", "รูปภาพ"], [/^(zip|rar|7z)$/, "ZIP", "#7a6a3a", "ไฟล์บีบอัด"]];
+const lxExt = x => (x.ext || (x.name.match(/\.([a-z0-9]+)$/i) || ["", ""])[1]).toLowerCase();
+const lxKind = x => LX_KIND.find(k => k[0].test(lxExt(x))) || [null, "", "#5f6f64", "ไฟล์" + (lxExt(x) ? " " + lxExt(x).toUpperCase() : "")];
+const lxType = x => x.folder ? "โฟลเดอร์" : lxKind(x)[3];
+const LX_DIR = '<svg viewBox="0 0 48 48" class="fi" aria-hidden="true"><path d="M4 13a4 4 0 0 1 4-4h10.200a4 4 0 0 1 2.900 1.200L24 13h16a4 4 0 0 1 4 4v5H4z" fill="#d99a2b"/><path d="M4 21a3 3 0 0 1 3-3h34a3 3 0 0 1 3 3v15a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#f6d98b"/><path d="M4 34h40v2a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#edc566"/></svg>';
+function lxFi(x) {
+  if (x.folder) return LX_DIR;
+  const k = lxKind(x);
+  return `<svg viewBox="0 0 48 48" class="fi" aria-hidden="true"><path d="M13 3.500h16.500L40 14v26.500a4 4 0 0 1-4 4H13a4 4 0 0 1-4-4v-33a4 4 0 0 1 4-4z" fill="#fff" stroke="#b9c9be" stroke-width="1.500"/><path d="M29.500 3.500 40 14h-7.500a3 3 0 0 1-3-3z" fill="#dde7df"/><path d="M15 34.500h19M15 39h12" stroke="#cbd8ce" stroke-width="2" stroke-linecap="round"/>${k[1] ? `<rect x="4" y="17" width="${k[1].length > 1 ? 30 : 20}" height="13.500" rx="3" fill="${k[2]}"/><text x="${k[1].length > 1 ? 19 : 14}" y="27.500" text-anchor="middle" font-size="10.500" font-weight="700" font-family="Arial, 'Noto Sans Thai', sans-serif" fill="#fff">${k[1]}</text>` : ""}</svg>`;
+}
+let lxSel = new Set(), lxCur = "", lxAnchor = "", lxShown = [], lxHist = [""], lxPos = 0, lxSort = { k: "at", d: -1 }, lxView = "list", lxPane = null, lxRen = "", lxWant = null, lxWork = "";
+let lxTree = new Set([""]), lxLoading = new Set(), lxPins = [], lxBtns = {}, lxLong = 0, lxHeld = false, lxTyped = "", lxTypedAt = 0, lxFrom = null;
+const lxKids = new Map();
+let lxNew = false, lxPrefOf = "";
+/* จำหมุด มุมมอง การเรียง และช่องตัวอย่างไว้ในเครื่องนี้ แยกตามผู้ใช้ */
+const lxPrefKey = () => "hr-lib:" + me;
+function lxPref() {
+  if (lxPrefOf === me) return; lxPrefOf = me;
+  try { const o = JSON.parse(localStorage.getItem(lxPrefKey()) || "{}"); lxPins = Array.isArray(o.pins) ? o.pins.filter(p => typeof p === "string") : []; lxView = o.view === "tiles" ? "tiles" : "list"; lxPane = typeof o.pane === "boolean" ? o.pane : null; if (o.sort && ["name", "at", "by", "type", "size"].includes(o.sort.k)) lxSort = { k: o.sort.k, d: o.sort.d > 0 ? 1 : -1 }; } catch (e) {}
+}
+function lxKeep() { try { localStorage.setItem(lxPrefKey(), JSON.stringify({ pins: lxPins, view: lxView, pane: lxPane, sort: lxSort })); } catch (e) {} }
+const lxPath = id => id ? String(id).slice(2) : "", lxId = p => p ? "p:" + p : "", lxUp = p => p.split("/").slice(0, -1).join("/"), lxLast = p => p.split("/").pop();
+const lxDirOf = x => libHits ? (x.path || "").split(" / ").filter(Boolean).join("/") : lxPath(libFolder);
+const lxFull = x => [lxDirOf(x), x.name].filter(Boolean).join("/");
+const lxPicked = () => lxShown.filter(x => lxSel.has(x.id));
+const lxNarrow = () => matchMedia("(max-width: 900px)").matches;
+const lxCanUp = () => !!lib && !libHits && (lib.folder.mode === "rw" || lib.owner);
+const lxPaneOn = () => !lxNarrow() && (lxPane === null ? $id("lx").clientWidth >= 1120 : lxPane);
+function lxReset() { lxSel = new Set(); lxCur = lxAnchor = lxRen = lxWork = lxPrefOf = ""; lxNew = false; lxView = "list"; lxPane = null; lxSort = { k: "at", d: -1 }; clearTimeout(lxThT); lxThumbs.clear(); lxInfoOf.clear(); lxShowOff(); ["lx-nav", "lx-addr"].forEach(k => { const e = $id(k); e.innerHTML = ""; e._h = e._k = null; }); lxShown = []; lxHist = [""]; lxPos = 0; lxTree = new Set([""]); lxKids.clear(); lxPins = []; lxWant = null; lxMenuOff(); ["lxView", "lxAsk"].forEach(k => { const d = $id(k); if (d) d.remove(); }); }
+function lxPut(id, html) {
+  const el = $id(id); if (!el || el._h === html) return false;
+  const a = document.activeElement, k = a && el.contains(a) ? a.dataset.c || a.dataset.lgo : null;
+  el.innerHTML = html; el._h = html;
+  if (k) { const b = [...el.querySelectorAll("[data-c],[data-lgo]")].find(b => (b.dataset.c || b.dataset.lgo) === k); if (b && !b.disabled) b.focus(); }
+  return true;
+}
+/* ---------- วาด ---------- */
+function lxItems() {
+  if (libHits) { const a = libHits.filter(x => !libType || libKind(x) === libType); return libSort === "new" ? a.slice().sort(libByNew) : a; }
+  const { k, d } = lxSort, val = { name: x => x.name, at: x => libAt(x), by: x => x.by || "", type: x => lxType(x), size: x => x.folder ? x.count || 0 : x.size || 0 }[k];
+  const nm = (a, b) => a.name.localeCompare(b.name, "th", { numeric: true });
+  return lib.items.slice().sort((a, b) => (b.folder - a.folder) || (a.folder && k !== "name" && k !== "size" ? nm(a, b) : (k === "size" ? val(a) - val(b) : val(a).localeCompare(val(b), "th", { numeric: true })) * d) || nm(a, b));
+}
+const lxCk = '<i class="ck"></i>', lxMore = '<button class="c-more" type="button" data-c="rowmenu" tabindex="-1" aria-label="ตัวเลือกของรายการนี้">' + lxI("more") + "</button>";
+const lxMode = x => lib && lib.owner && x.mode && x.mode !== "rw" ? `<span title="${LIB_MODE[x.mode]}">${lxI("key", "lx-lock")}</span>` : "";
+function lxRowHtml(x, i) {
+  const nm = lxRen === x.id ? `<input class="ren" id="lx-ren" value="${esc(x.name)}" aria-label="ชื่อใหม่" maxlength="200" autocomplete="off" spellcheck="false">` : `<span class="nm">${libHits ? libMark(x.name) : esc(x.name)}</span>`;
+  const at = !x.folder && libAt(x) ? libStamp(libAt(x)) : "", tip = x.folder ? "" : x.upAt ? "อัปโหลดเมื่อ" : x.ctime ? "วันที่สร้างไฟล์ (ไม่มีบันทึกการอัปโหลด)" : "แก้ไขล่าสุด (ไม่มีบันทึกการอัปโหลด)", sz = x.folder ? thNum(x.count || 0) + " รายการ" : x.size ? thNum(fmtSize(x.size)) : "";
+  const a = `id="lx-r${i}" data-i="${i}" role="row" aria-selected="false"`;
+  if (libHits) return `<div class="lx-row hit" ${a}><span class="c-name" role="gridcell">${lxCk}${lxFi(x)}<span class="tx">${nm}${x.why ? `<span class="why">✨ ${esc(x.why)}</span>` : ""}${x.snip ? `<span class="sn">${libMark(x.snip)}</span>` : ""}${x.fresh ? '<span class="sn">ไฟล์ใหม่ (ค้นจากชื่อ)</span>' : ""}
+    <button class="pa" type="button" data-c="loc" title="เปิดโฟลเดอร์ที่เก็บไฟล์นี้">${LX_DIR}<span>${esc(x.path || "คลังเอกสาร")}</span></button></span></span><span class="c-at" role="gridcell" title="${tip}">${at}<br>${x.by ? "โดย " + esc(x.by) : esc(lxType(x))}</span>${lxMore}</div>`;
+  if (lxView === "tiles") return `<div class="lx-tile" ${a} title="${esc(x.name)}">${lxCk}${lxFi(x)}${nm}${lxMore}</div>`;
+  return `<div class="lx-row" ${a}><span class="c-name" role="gridcell">${lxCk}${lxFi(x)}<span class="tx" title="${esc(x.name)}">${nm}<span class="mb">${[x.folder ? "" : at, x.by && "โดย " + esc(x.by), sz].filter(Boolean).join(" · ")}</span></span>${lxMode(x)}</span>
+    <span class="c-at" role="gridcell" title="${tip}">${at}</span><span class="c-by" role="gridcell">${esc(x.by || "")}</span><span class="c-type" role="gridcell">${lxType(x)}</span><span class="c-size" role="gridcell">${sz}</span>${lxMore}</div>`;
+}
+function lxFindHtml() {
+  const cnt = k => libHits.filter(x => !k || libKind(x) === k).length;
+  return `<p>${libAi ? `✨ AI ช่วยหา “${esc(libQ)}” เลือกให้ ${thNum(libAi.picked)} ไฟล์ (อยู่บนสุด) จากที่ค้นเจอ ${thNum(libHits.length)} รายการ` : `ผลการค้นหา “${esc(libQ)}” ในทั้งคลัง ${thNum(libHits.length)} รายการ${libHits.length >= 150 ? " (๑๕๐ อันดับแรก พิมพ์คำเพิ่มให้แคบลง)" : ""}`}</p>
+    ${libAi && libAi.queries.length ? `<div class="ln"><small>คำค้นที่ AI ใช้</small>${libAi.queries.map(q => `<button class="lx-chip q" type="button" data-lq="${esc(q)}">${esc(q)}</button>`).join("")}</div>` : ""}${libAi && libAi.tip ? `<p>💡 ${esc(libAi.tip)}</p>` : ""}
+    <div class="ln">${LIB_TYPES.map(([k, t]) => `<button class="lx-chip" type="button" data-ltype="${k}" aria-pressed="${libType === k}">${t} ${thNum(cnt(k))}</button>`).join("")}<span class="sp"></span><span class="so"><small>เรียง</small>
+      ${[["rel", "ตรงที่สุด"], ["new", "ล่าสุด"]].map(([k, t]) => `<button class="lx-chip" type="button" data-lsort="${k}" aria-pressed="${libSort === k}">${t}</button>`).join("")}</span></div>`;
+}
+function lxTreeHtml() {
+  const here = lxPath(libFolder), chain = here ? here.split("/") : [];
+  const node = (p, d, name, m) => {
+    let kids = lxKids.get(p); const next = p === here || (p && !here.startsWith(p + "/")) ? "" : chain[p ? p.split("/").length : 0];
+    if (next && !(kids || []).some(k => k.name === next)) kids = (kids || []).concat([{ name: next }]);
+    const open = lxTree.has(p), can = !kids || kids.length;
+    return `<li><div class="lx-tn${p === here && !libHits ? " on" : ""}${lxLoading.has(p) ? " busy" : ""}" style="--d:${d}">${can ? `<button class="tw${open ? " open" : ""}" type="button" data-tw="${esc(p)}" aria-expanded="${open}" aria-label="${open ? "ย่อ" : "ขยาย"} ${esc(name)}">${lxLoading.has(p) ? lxI("ref") : lxI("chev")}</button>` : '<span class="tw"></span>'}
+      <button class="go" type="button" data-lgo="${esc(p)}" title="${esc(name)}"${p === here ? ' aria-current="true"' : ""}>${LX_DIR}<span>${esc(name)}</span>${m && lib && lib.owner && m !== "rw" ? lxI("key", "lx-lock") : ""}</button></div>${open && kids && kids.length ? `<ul>${kids.map(k => node(p ? p + "/" + k.name : k.name, d + 1, k.name, k.mode)).join("")}</ul>` : ""}</li>`;
+  };
+  return `${lxPins.length ? `<h4>ปักหมุดไว้</h4><ul>${lxPins.map(p => `<li><div class="lx-tn" style="--d:0"><span class="tw" style="color:var(--gold-ink)">${lxI("pin")}</span><button class="go" type="button" data-lgo="${esc(p)}" data-pin="1" title="${esc(p.split("/").join(" › "))}">${LX_DIR}<span>${esc(lxLast(p))}</span></button></div></li>`).join("")}</ul><div class="gap"></div>` : ""}
+    <h4>โฟลเดอร์</h4><ul>${node("", 0, "คลังเอกสาร")}</ul>`;
+}
+function lxInfoHtml() {
+  const s = lxPicked(), row = (k, v) => v ? `<dt>${k}</dt><dd>${v}</dd>` : "";
+  if (s.length > 1) return `<div class="big">${lxFi(s[0])}</div><h3>เลือก ${thNum(s.length)} รายการ</h3><p class="ty">${(z => z ? thNum(fmtSize(z)) : "")(s.reduce((a, x) => a + (x.folder ? 0 : x.size || 0), 0))}</p><div class="act"><button class="btn" type="button" data-c="dl"${s.some(x => x.folder) ? " disabled" : ""}>ดาวน์โหลด</button><button class="btn" type="button" data-c="none">ยกเลิกเลือก</button></div>`;
+  const x = s[0];
+  if (!x || x.folder) {
+    const p = x ? lxFull(x) : lxPath(libFolder), n = x ? x.count : lib.items.length, m = x ? x.mode : lib.folder.mode;
+    return `<div class="big">${LX_DIR}</div><h3>${esc(x ? x.name : p ? lxLast(p) : "คลังเอกสาร")}</h3><p class="ty">โฟลเดอร์</p>${x ? `<div class="act"><button class="btn primary" type="button" data-c="open">เปิด</button><button class="btn" type="button" data-c="pin">${lxPins.includes(p) ? "ถอนหมุด" : "ปักหมุด"}</button></div>` : ""}<dl>${row("ข้างในมี", thNum(n || 0) + " รายการ")}${row("สิทธิ์ทีม", LIB_MODE[m] || "")}${row("ที่อยู่", esc(["คลังเอกสาร"].concat(p ? p.split("/") : []).join(" › ")))}</dl>${x ? "" : '<p class="ty" style="margin-top:14px">เลือกไฟล์เพื่อดูตัวอย่างตรงนี้</p>'}`;
+  }
+  return `<button class="lx-pv" type="button" data-c="open" aria-label="เปิด ${esc(x.name)}">${lxThumbUrl(x) ? `<img src="${esc(lxThumbUrl(x))}" alt="" data-th="${esc(x.id)}">` : lxFi(x)}</button><h3>${esc(x.name)}</h3><p class="ty">${lxType(x)}${x.size ? " · " + thNum(fmtSize(x.size)) : ""}</p>
+    <div class="act"><button class="btn primary" type="button" data-c="open">เปิด</button><button class="btn" type="button" data-c="dl">ดาวน์โหลด</button></div>${x.why ? `<p class="why">✨ ${esc(x.why)}</p>` : ""}
+    <dl>${row("อัปโหลดเมื่อ", x.upAt ? libStamp(x.upAt) : "")}${row("สร้างไฟล์เมื่อ", !x.upAt && x.ctime ? libStamp(x.ctime) : "")}${row("โดย", esc(x.by || ""))}${row("แก้ไขล่าสุด", x.mtime ? libStamp(x.mtime) : "")}${row("ที่อยู่", esc(["คลังเอกสาร"].concat(lxDirOf(x).split("/").filter(Boolean)).join(" › ")))}</dl>`;
+}
+function lxCmdHtml() {
+  const s = lxPicked(), n = s.length, own = lib && lib.owner, files = n && s.every(x => !x.folder);
+  const b = (c, ic, t, o) => `<button class="lx-b ${o && o.cls || ""}" type="button" data-c="${c}" title="${o && o.tip || t}"${o && o.off ? " disabled" : ""}${o && o.pop ? ' aria-haspopup="menu"' : ""}${o && o.on !== undefined ? ` aria-pressed="${o.on}"` : ""}>${lxI(ic)}<span class="lb">${t}</span>${o && o.pop ? `<span class="cv">${lxI("down")}</span>` : ""}</button>`;
+  return `${b("up1", "upl", "อัปโหลด", { cls: "prime none", off: !lxCanUp(), tip: lxCanUp() ? "อัปโหลดเข้าโฟลเดอร์นี้" : "โฟลเดอร์นี้อัปโหลดไม่ได้" })}${b("mk", "dir", "โฟลเดอร์ใหม่", { cls: "none", off: !lxCanUp() })}<hr>
+    ${b("open", "open", "เปิด", { cls: "one opt", off: n !== 1, tip: "เปิด (Enter)" })}${b("dl", "dl", "ดาวน์โหลด", { cls: "one opt", off: !files })}${own ? b("ren", "ren", "เปลี่ยนชื่อ", { cls: "one opt", off: n !== 1 || !!libHits, tip: "เปลี่ยนชื่อ (F2)" }) + b("del", "del", "ลบ", { cls: "one opt bad", off: !files, tip: "ลบ (Delete)" }) : ""}
+    <span class="sp"></span>${libHits ? "" : b("sort", "sort", "เรียง", { cls: "none", pop: 1 }) + b("vw", "view", "มุมมอง", { cls: "none", pop: 1 })}${own && lib.tops ? b("perm", "key", "ตั้งสิทธิ์", { cls: "none opt", tip: "ตั้งสิทธิ์โฟลเดอร์ชั้นแรก" }) : ""}${b("pane", "pane", "รายละเอียด", { cls: "pane opt" + (lxPaneOn() ? " on" : ""), on: lxPaneOn(), tip: "แสดงหรือซ่อนช่องตัวอย่าง" })}`;
+}
+function lxStatHtml() {
+  const s = lxPicked(), sz = s.reduce((a, x) => a + (x.folder ? 0 : x.size || 0), 0), bz = lxWork || libBusy;
+  return `<span>${thNum(lxShown.length)} รายการ</span>${s.length ? `<b>เลือก ${thNum(s.length)} รายการ${sz ? " · " + thNum(fmtSize(sz)) : ""}</b>` : ""}${bz ? `<span class="bz" role="status">${esc(bz)}</span>` : ""}<span class="sp"></span>${!bz && !libHits && lib._t ? `<span class="hint">ตรงกับ OneDrive เมื่อ ${thNum(pad(new Date(lib._t).getHours()) + ":" + pad(new Date(lib._t).getMinutes()))} น.</span>` : ""}
+    ${libHits ? "" : `<button class="lx-ic${lxView === "list" ? " on" : ""}" type="button" data-c="v-list" title="รายละเอียด" aria-label="มุมมองรายละเอียด">${lxI("list")}</button><button class="lx-ic${lxView === "tiles" ? " on" : ""}" type="button" data-c="v-tiles" title="ไอคอนใหญ่" aria-label="มุมมองไอคอนใหญ่">${lxI("view")}</button>`}`;
+}
+function lxAddr() {
+  const c = [{ p: "", n: "คลังเอกสาร" }]; (libHits ? "" : lxPath(libFolder)).split("/").filter(Boolean).forEach((n, i, a) => c.push({ p: a.slice(0, i + 1).join("/"), n }));
+  const sep = p => `<button class="sep" type="button" data-kids="${esc(p)}" aria-label="โฟลเดอร์ย่อย" aria-haspopup="menu">${lxI("chev")}</button>`;
+  const draw = hide => { const cut = c.slice(1, 1 + hide); return LX_DIR + c.map((x, i) => i >= 1 && i <= hide ? (i === 1 ? `<button type="button" data-cut="${esc(JSON.stringify(cut))}" aria-label="โฟลเดอร์ที่ย่อไว้" aria-haspopup="menu">…</button>${sep(cut[cut.length - 1].p)}` : "") : `<button type="button" data-lgo="${esc(x.p)}"${i === c.length - 1 && !libHits ? ' aria-current="page"' : ""}>${esc(x.n)}</button>${i < c.length - 1 ? sep(x.p) : ""}`).join("") + (libHits ? `<span class="sep">${lxI("chev")}</span><button type="button" aria-current="page">ผลการค้นหา</button>` : ""); };
+  const el = $id("lx-addr"); let h = 0;
+  if (lxNarrow()) {   // จอแคบ: ชื่อโฟลเดอร์ที่อยู่ตอนนี้ + ปุ่ม … รวมชั้นบนทั้งหมด
+    const last = c.pop(); el.innerHTML = libHits ? '<button type="button" aria-current="page">ผลการค้นหา</button>' : `${c.length ? `<button type="button" data-cut="${esc(JSON.stringify(c))}" aria-label="โฟลเดอร์ชั้นบน" aria-haspopup="menu" style="flex:none">…</button><span class="sep">${lxI("chev")}</span>` : ""}<button type="button" data-lgo="${esc(last.p)}" aria-current="page">${esc(last.n)}</button>`; return;
+  }
+  el.innerHTML = draw(0);
+  const over = () => [...el.querySelectorAll("[data-lgo],[aria-current]")].some(b => b.scrollWidth > b.clientWidth + 1) || el.scrollWidth > el.clientWidth;
+  while (h < c.length - 2 && over()) el.innerHTML = draw(++h);
 }
 function renderLib() {
-  const el = document.getElementById("lib-body"); if (!el) return;
-  if (!lib) { el.innerHTML = `<p class="empty">${libBusy || "กำลังโหลด…"}</p>`; return; }
-  if (!lib.ready) {
-    el.innerHTML = `<div class="notice" style="display:block">คลังเอกสารยังไม่พร้อม: เจ้าของระบบต้องเชื่อม OneDrive ใหม่ เพื่อให้ระบบเห็นโฟลเดอร์ "งานเทศบาลเมืองอุทัยธานี"
-      ${lib.owner ? `<div style="margin-top:8px"><button class="btn primary" id="lib-connect">เชื่อม OneDrive (เปิดหน้ายินยอมของ Microsoft)</button></div>` : ""}</div>`;
+  const box = $id("lib-body"); if (!box || !TOKEN) return; lxPref();
+  if (!$id("lx-list")) { box.innerHTML = `<div class="lx-cmd" id="lx-cmd"></div><div class="lx-panes" id="lx-panes"><nav class="lx-tree" id="lx-tree" aria-label="โฟลเดอร์"></nav>
+      <div class="lx-mid"><div class="lx-find" id="lx-find" hidden></div><div class="lx-hd" id="lx-hd"></div><div class="lx-list" id="lx-list" tabindex="0" role="grid" aria-multiselectable="true" aria-label="รายการไฟล์"></div><div class="lx-drop" id="lx-drop"></div></div>
+      <aside class="lx-info" id="lx-info" aria-label="รายละเอียด"></aside></div><div class="lx-stat" id="lx-stat"></div><input type="file" id="lib-file" multiple hidden>`; }
+  const off = $id("lx").getBoundingClientRect().top + scrollY + 20; $id("lx").style.setProperty("--off", Math.round(off) + "px");
+  if (!lib) { lxPut("lx-list", libErr && !libBusy ? lxErrHtml() : `<div class="lx-empty">${LX_DIR}<span>${esc(libBusy || "กำลังโหลด…")}</span></div>`); lxShown = []; return; }
+  if (!lib.ready) { lxPut("lx-list", `<div class="lx-empty">${LX_DIR}<b>คลังเอกสารยังไม่พร้อม</b><span>เจ้าของระบบต้องเชื่อม OneDrive ใหม่ เพื่อให้ระบบเห็นโฟลเดอร์ “งานเทศบาลเมืองอุทัยธานี”</span>${lib.owner ? '<button class="btn primary" id="lib-connect" type="button">เชื่อม OneDrive</button>' : ""}</div>`); return; }
+  $id("lib-ai").hidden = !lib.ai;
+  const same = lib._id === libFolder;   // ยังโหลดโฟลเดอร์ใหม่ไม่เสร็จ: ไม่เอาของเก่ามาแสดงผิดที่
+  if (same) lxKids.set(lxPath(libFolder), lxSubs(lib));
+  lxPut("lx-nav", `<button class="lx-ic lx-tree-b" type="button" data-c="tree" aria-label="เปิดรายการโฟลเดอร์">${lxI("tree")}</button>${[["back", "ย้อนกลับ (Alt + ←)", lxPos < 1 && !libHits], ["fwd", "ไปข้างหน้า (Alt + →)", lxPos >= lxHist.length - 1], ["up", "ขึ้นหนึ่งชั้น (Backspace)", !libFolder && !libHits], ["ref", "ดึงรายการล่าสุด", false]].map(([k, t, d]) => `<button class="lx-ic" type="button" data-c="${k}" title="${t}" aria-label="${t}"${d ? " disabled" : ""}>${lxI(k)}</button>`).join("")}`);
+  const key = libFolder + "|" + !!libHits + "|" + $id("lx-addr").clientWidth; if ($id("lx-addr")._k !== key) { lxAddr(); $id("lx-addr")._k = key; }
+  lxPut("lx-tree", lxTreeHtml());
+  $id("lx-find").hidden = !libHits; if (libHits) lxPut("lx-find", lxFindHtml());
+  const hd = $id("lx-hd"); hd.hidden = !!libHits || lxView === "tiles"; hd.style.display = hd.hidden ? "none" : "";
+  lxPut("lx-hd", [["name", "ชื่อ"], ["at", "อัปโหลดเมื่อ"], ["by", "โดย"], ["type", "ชนิด"], ["size", "ขนาด"]].map(([k, t]) => `<button class="c-${k}${lxSort.k === k && lxSort.d > 0 ? " asc" : ""}" type="button" data-so="${k}" aria-pressed="${lxSort.k === k}">${t}${lxSort.k === k ? lxI("down") : ""}</button>`).join(""));
+  const L = $id("lx-list"); L.classList.toggle("lx-big", lxView === "tiles" && !libHits);
+  lxShown = libHits || same ? lxItems() : []; if (lxNew && same && !libHits) lxShown.unshift({ id: "~new", name: lxFree(), folder: true, count: 0, mode: "rw" });
+  const ids = new Set(lxShown.map(x => x.id)); [...lxSel].forEach(i => { if (!ids.has(i)) lxSel.delete(i); }); if (!ids.has(lxCur)) lxCur = "";
+  if (lxWant && same && !libHits && !libBusy.startsWith("กำลังโหลด")) { const w = lxWant, hit = lxShown.filter(x => w.includes(x.name) || w.includes(x.id)); if (hit.length || !libBusy) lxWant = null; if (hit.length) { lxSel = new Set(hit.map(x => x.id)); lxCur = lxAnchor = hit[0].id; setTimeout(() => { const r = lxRowOf(lxCur); if (r) r.scrollIntoView({ block: "nearest" }); }, 0); } }
+  if (!(lxRen && $id("lx-ren"))) {
+    const top = L._f === libFolder + !!libHits ? L.scrollTop : 0;
+    if (lxPut("lx-list", lxShown.length ? lxShown.map(lxRowHtml).join("") : !same && !libHits ? (libErr ? lxErrHtml() : `<div class="lx-empty">${LX_DIR}<span>กำลังเปิดโฟลเดอร์…</span></div>`) : libHits ? `<div class="lx-empty">${lxI("find", "fi")}<b>${libHits.length ? "ไม่มีไฟล์ชนิดนี้ในผลค้นหา" : "ไม่พบไฟล์ที่ตรงกับคำค้น"}</b><span>${libHits.length ? "กดทั้งหมดเพื่อดูผลค้นหาทุกชนิด" : "ลองใช้คำสั้นลง หรือเว้นวรรคระหว่างคำ"}</span></div>` : `<div class="lx-empty">${LX_DIR}<b>โฟลเดอร์นี้ยังว่าง</b><span>${lxCanUp() ? "ลากไฟล์จากเครื่องมาวางตรงนี้ หรือกดอัปโหลด" : "ยังไม่มีไฟล์ในโฟลเดอร์นี้"}</span></div>`)) L.scrollTop = top;
+    L._f = libFolder + !!libHits;
+    const r = $id("lx-ren"); if (r) { r.focus(); const d = r.value.lastIndexOf("."); r.setSelectionRange(0, d > 0 && !(lxShown.find(x => x.id === lxRen) || {}).folder ? d : r.value.length); r.scrollIntoView({ block: "nearest" }); }
+  }
+  lxPaint();
+}
+const lxErrHtml = () => `<div class="lx-empty">${LX_DIR}<b>เปิดโฟลเดอร์นี้ไม่ได้</b><span>${esc(libErr)}</span><span class="ln"><button class="btn primary" type="button" data-c="ref">ลองใหม่</button>${lxPins.includes(lxPath(libFolder)) ? '<button class="btn" type="button" data-c="unpin">ถอนหมุดโฟลเดอร์นี้</button>' : ""}${libFolder ? '<button class="btn" type="button" data-c="top">ไปหน้าคลังเอกสาร</button>' : ""}</span></div>`;
+const lxRowOf = id => { const i = lxShown.findIndex(x => x.id === id); return i < 0 ? null : $id("lx-r" + i); };
+function lxPaint() {
+  const L = $id("lx-list"); if (!L || !lib) return;
+  L.querySelectorAll("[data-i]").forEach(r => { const x = lxShown[+r.dataset.i]; r.setAttribute("aria-selected", !!x && lxSel.has(x.id)); r.classList.toggle("cur", !!x && x.id === lxCur); });
+  const c = lxRowOf(lxCur); if (c) L.setAttribute("aria-activedescendant", c.id); else L.removeAttribute("aria-activedescendant");
+  L.classList.toggle("picking", lxSel.size > (lxNarrow() ? 0 : 1));
+  $id("lx-cmd").classList.toggle("sel", lxSel.size > 0); lxPut("lx-cmd", lxCmdHtml());
+  $id("lx-panes").classList.toggle("info", lxPaneOn()); if (lxPaneOn()) { lxPut("lx-info", lxInfoHtml()); lxThumbSoon(); } lxPut("lx-stat", lxStatHtml());
+}
+/* ---------- ไปมาระหว่างโฟลเดอร์ ---------- */
+function lxFindOff() { clearTimeout(libTimer); libSeq++; libHits = libAi = null; libQ = libType = ""; $id("lib-q").value = ""; if (/ค้น|AI|OneDrive/.test(libBusy)) libBusy = ""; $id("lib-ai").disabled = false; }
+function lxGo(p, o) {
+  o = o || {}; lxFindOff(); const id = lxId(p);
+  if (!o.hist && lxHist[lxPos] !== id) { lxHist = lxHist.slice(0, lxPos + 1).concat(id); lxPos++; }
+  lxSel.clear(); lxCur = lxAnchor = lxRen = ""; lxNew = false; lxWant = o.sel ? [].concat(o.sel) : null;
+  for (let q = p; q; q = lxUp(q)) lxTree.add(lxUp(q));
+  $id("lx").classList.remove("treeopen"); libLoad(id).then(lxFillTree); $id("lx-list").scrollTop = 0; if (lxNarrow()) scrollTo(0, 0);
+}
+function lxStep(n) {
+  if (n < 0 && (libHits || libQ)) { lxFindOff(); renderLib(); return; }
+  if (!lxHist[lxPos + n] && lxHist[lxPos + n] !== "") return;
+  const old = lxPath(libFolder); lxPos += n; const p = lxPath(lxHist[lxPos]); lxGo(p, { hist: 1, sel: lxUp(old) === p && old ? lxLast(old) : null });
+}
+function lxParent() { if (libHits) { lxStep(-1); return; } const p = lxPath(libFolder); if (p) lxGo(lxUp(p), { sel: lxLast(p) }); }
+const lxSubs = r => r.items.filter(x => x.folder).sort((a, b) => a.name.localeCompare(b.name, "th", { numeric: true }));
+/* กระโดดมาโฟลเดอร์ลึก (เช่น จากผลค้นหา): เติมโฟลเดอร์ข้างเคียงของชั้นบนให้ต้นไม้ครบ */
+async function lxFillTree() {
+  const tk = TOKEN, need = []; for (let q = lxPath(libFolder); q;) { q = lxUp(q); if (!lxKids.has(q)) need.push(q); }
+  await Promise.all(need.map(async p => { try { const r = await call("libList", lxId(p)); if (TOKEN === tk) { libSeen.set(lxId(p), r); lxKids.set(p, lxSubs(r)); } } catch (e) {} }));
+  if (need.length && TOKEN === tk && section === "lib") renderLib();
+}
+async function lxToggle(p) {
+  if (lxTree.has(p)) { lxTree.delete(p); renderLib(); return; }
+  lxTree.add(p); if (lxKids.has(p)) { renderLib(); return; }
+  lxLoading.add(p); renderLib(); const tk = TOKEN;
+  try { const r = await call("libList", lxId(p)); if (TOKEN !== tk) return; libSeen.set(lxId(p), r); lxKids.set(p, lxSubs(r)); } catch (e) { lxTree.delete(p); toast("เปิดโฟลเดอร์ไม่สำเร็จ: " + errMsg(e)); }
+  lxLoading.delete(p); renderLib();
+}
+/* ---------- คำสั่ง ---------- */
+async function lxDo(c) {
+  const s = lxPicked(), x = s[0];
+  switch (c) {
+    case "back": lxStep(-1); break; case "fwd": lxStep(1); break; case "up": lxParent(); break;
+    case "ref": lxFindOff(); libLoad(libFolder); break;
+    case "tree": $id("lx").classList.toggle("treeopen"); break;
+    case "up1": $id("lib-file").click(); break;
+    case "pane": lxPane = !lxPaneOn(); lxKeep(); renderLib(); break;
+    case "top": lxGo(""); break;
+    case "unpin": lxPins = lxPins.filter(q => q !== lxPath(libFolder)); lxKeep(); renderLib(); break;
+    case "v-list": case "v-tiles": lxView = c.slice(2); lxKeep(); renderLib(); break;
+    case "none": lxSel.clear(); lxPaint(); break;
+    case "all": lxSel = new Set(lxShown.map(x => x.id)); lxPaint(); break;
+    case "open": if (x) x.folder ? lxGo(lxFull(x)) : lxInApp(x) ? lxShow(x) : libOpen(x.id, true); break;
+    case "tab": if (x) libOpen(x.id, true); break;
+    case "dl": if (s.length === 1 && !x.folder) libOpen(x.id, false); else if (s.length > 1) lxZip(s.filter(x => !x.folder)); break;
+    case "loc": if (x) lxGo(lxDirOf(x), { sel: x.name }); break;
+    case "pin": { const p = x && x.folder ? lxFull(x) : lxPath(libFolder); if (!p) break; lxPins = lxPins.includes(p) ? lxPins.filter(q => q !== p) : lxPins.concat(p); lxKeep(); renderLib(); toast(lxPins.includes(p) ? "ปักหมุดไว้ช่องซ้ายแล้ว" : "ถอนหมุดแล้ว"); break; }
+    case "copy": { const t = ["คลังเอกสาร"].concat((x ? lxFull(x) : lxPath(libFolder)).split("/").filter(Boolean)).join(" › "); try { await navigator.clipboard.writeText(t); toast("คัดลอกที่อยู่แล้ว"); } catch (e) { toast("คัดลอกไม่ได้ในเบราว์เซอร์นี้"); } break; }
+    case "props": if (lxNarrow()) lxSheet(x); else { lxPane = true; lxKeep(); renderLib(); } break;
+    case "ren": if (x && lib.owner && !libHits) { lxRen = x.id; renderLib(); } break;
+    case "mk": lxMk(); break;
+    case "del": if (s.length && lib.owner && s.every(x => !x.folder)) lxDel(s); break;
+    case "perm": if (lib.owner && lib.tops) lxPerm(); break;
+  }
+}
+const lxFree = () => { const has = n => lib.items.some(x => x.name.toLowerCase() === n.toLowerCase()); let n = "โฟลเดอร์ใหม่", k = 2; while (has(n)) n = `โฟลเดอร์ใหม่ (${k++})`; return n; };
+/* ตั้งชื่อก่อนแล้วค่อยสร้างจริง: กดผิดก็ไม่เหลือโฟลเดอร์เปล่าในคลัง */
+function lxMk() { if (!lxCanUp() || lxWork || lib._id !== libFolder) return; lxNew = true; lxRen = "~new"; lxSel = new Set(["~new"]); lxCur = "~new"; $id("lx-list").scrollTop = 0; renderLib(); }
+async function lxRenEnd(save, away) {
+  const el = $id("lx-ren"), x = lxShown.find(x => x.id === lxRen); if (!el || !x) { lxRen = ""; return; }
+  const v = el.value.trim(), mk = x.id === "~new", stop = m => { toast(m); el.focus(); };
+  if (!save || !v || (v === x.name && (!mk || away))) { lxRen = ""; lxNew = false; el.remove(); $id("lx-list")._h = ""; renderLib(); $id("lx-list").focus({ preventScroll: true }); return; }
+  if (/[\\/:*?"<>|]/.test(v)) return stop('ชื่อไฟล์ใช้ \\ / : * ? " < > | ไม่ได้');
+  if (lib.items.some(y => y !== x && y.name.toLowerCase() === v.toLowerCase())) return stop("มีชื่อนี้ในโฟลเดอร์แล้ว ใช้ชื่ออื่น");
+  if (mk) {
+    const at = libFolder; lxRen = ""; el.remove(); $id("lx-list")._h = ""; lxNew = false; lxWork = "กำลังสร้างโฟลเดอร์…"; renderLib(); $id("lx-list").focus({ preventScroll: true });
+    try { const r = await call("libMkdir", at, v); lxWork = ""; toast(`สร้างโฟลเดอร์ ${r.name} แล้ว`); libSeen.delete(at); if (libFolder === at) { lxWant = [r.name]; await libLoad(at); } } catch (e) { lxWork = ""; toast("สร้างโฟลเดอร์ไม่สำเร็จ: " + errMsg(e)); renderLib(); }
     return;
   }
-  document.getElementById("lib-ai").hidden = !lib.ai;
-  const f = lib.folder, canUp = f.mode === "rw" || lib.owner;
-  const crumbs = f.crumbs.map((c, i) => i < f.crumbs.length - 1 ? `<button class="btn ghost sm" data-lopen="${esc(c.id)}">${esc(c.name)}</button> ›` : `<b>${esc(c.name)}</b>`).join(" ");
-  const items = libHits ? libHits.filter(x => !libType || libKind(x) === libType) : lib.items;
-  const byName = (a, b) => a.name.localeCompare(b.name, "th") || libByNew(a, b);
-  const sorted = libHits ? (libSort === "new" ? items.slice().sort(libByNew) : items)
-    : items.slice().sort((a, b) => (b.folder - a.folder) || (a.folder ? byName(a, b) : libFSort === "old" ? -libByNew(a, b) : libFSort === "name" ? byName(a, b) : libByNew(a, b)));
-  const fsort = !libHits && lib.items.some(x => !x.folder) ? `<div style="display:flex;gap:6px;align-items:center;justify-content:flex-end;margin-top:8px;font-size:.85rem">เรียงไฟล์
-      ${[["new", "ใหม่ → เก่า"], ["old", "เก่า → ใหม่"], ["name", "ตามชื่อ"]].map(([k, t]) => `<button class="btn sm${libFSort === k ? " primary" : ""}" data-lfsort="${k}">${t}</button>`).join("")}</div>` : "";
-  const cntType = k => libHits.filter(x => !k || libKind(x) === k).length;
-  const chips = libHits ? `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px">
-      ${LIB_TYPES.map(([k, t]) => `<button class="btn sm${libType === k ? " primary" : ""}" data-ltype="${k}">${t} ${thNum(cntType(k))}</button>`).join("")}
-      <span style="margin-left:auto;display:flex;gap:6px;align-items:center;font-size:.85rem">เรียง
-        <button class="btn sm${libSort === "rel" ? " primary" : ""}" data-lsort="rel">ตรงที่สุด</button>
-        <button class="btn sm${libSort === "new" ? " primary" : ""}" data-lsort="new">ล่าสุด</button></span></div>` : "";
-  el.innerHTML = `
-    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-      ${libHits && libAi ? `<span>✨ AI ช่วยหา "${esc(libQ)}" · เลือกให้ ${thNum(libAi.picked)} ไฟล์ (อยู่บนสุด) จากที่ค้นเจอ ${thNum(libHits.length)} รายการ
-        <div style="font-size:.8rem;color:var(--muted)">คำค้นที่ AI ใช้: ${libAi.queries.map(q => `<button class="btn ghost sm" data-lq="${esc(q)}">${esc(q)}</button>`).join(" ")}</div>
-        ${libAi.tip ? `<div style="font-size:.85rem">💡 ${esc(libAi.tip)}</div>` : ""}</span>`
-      : libHits ? `<span>ผลการค้นหา "${esc(libQ)}" ${thNum(libHits.length)} รายการ${libHits.length >= 150 ? " (แสดง 150 อันดับแรก พิมพ์คำเพิ่มเพื่อให้แคบลง)" : ""}</span>` : `<span style="display:flex;flex-wrap:wrap;gap:4px;align-items:center">${crumbs}</span>`}
-      <span style="margin-left:auto;display:flex;gap:8px">
-        ${!libHits && canUp ? `<label class="btn primary">อัปโหลดเข้าโฟลเดอร์นี้<input type="file" id="lib-file" multiple hidden></label>` : !libHits ? `<span class="who">โฟลเดอร์นี้ดูอย่างเดียว</span>` : ""}
-        ${lib.owner && lib.tops && !libHits ? `<button class="btn ghost" id="lib-set">ตั้งสิทธิ์โฟลเดอร์</button>` : ""}
-      </span></div>
-    ${chips}${fsort}
-    ${libBusy ? `<div class="uploading">${esc(libBusy)}</div>` : ""}
-    ${libSet && lib.tops ? `<div class="boxed" style="margin-top:10px"><h4>ตั้งสิทธิ์โฟลเดอร์ชั้นแรก (เห็นเฉพาะคุณ)</h4>
-      ${lib.tops.map(t => `<label class="lb" style="grid-template-columns:1fr 200px;align-items:center">${esc(t)}<select class="field" data-lmode="${esc(t)}">${Object.keys(LIB_MODE).map(k => `<option value="${k}"${(lib.modes[t] || "rw") === k ? " selected" : ""}>${LIB_MODE[k]}</option>`).join("")}</select></label>`).join("")}
-      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px"><button class="btn" id="lib-set-no">ปิด</button><button class="btn primary" id="lib-set-save">บันทึกสิทธิ์</button></div></div>` : ""}
-    <div style="background:var(--surface);border:1px solid var(--line);border-radius:14px;margin-top:10px;overflow:hidden">
-      ${sorted.length ? sorted.map(x => libRow(x, !!libHits)).join("") : `<p class="empty" style="margin:16px">${libHits ? (libHits.length ? "ไม่มีไฟล์ชนิดนี้ในผลค้นหา" : "ไม่พบไฟล์ที่ชื่อหรือเนื้อหาตรงกับคำค้น ลองใช้คำสั้นลง หรือแยกคำด้วยการเว้นวรรค") : "โฟลเดอร์นี้ยังว่าง"}</p>`}
-    </div>
-    ${canUp && !libHits ? `<p style="font-size:.8rem;color:var(--muted)">อัปโหลดได้ไฟล์ละไม่เกิน ${maxMb} MB · ชื่อซ้ำระบบจะตั้งชื่อใหม่ให้ ไม่ทับไฟล์เดิม · ลบไฟล์ได้เฉพาะเจ้าของระบบ</p>` : ""}`;
+  const at = libFolder, was = lxFull(x), ext = n => (n.match(/\.[a-z0-9]+$/i) || [""])[0].toLowerCase(), to = !x.folder && ext(v) !== ext(x.name) ? v.replace(/\.+$/, "") + ext(x.name) : v;   // ไม่ให้นามสกุลไฟล์หาย
+  lxRen = ""; el.remove(); $id("lx-list")._h = ""; lxWork = "กำลังเปลี่ยนชื่อ…"; const old = x.name; x.name = to; renderLib(); $id("lx-list").focus({ preventScroll: true });
+  try {
+    const r = await call("libRename", x.id, to), nw = (lxUp(was) ? lxUp(was) + "/" : "") + r.name; lxWork = ""; libSeen.delete(at);
+    if (x.folder) { lxKids.clear(); libSeen.clear(); lxPins = lxPins.map(p => p === was || p.startsWith(was + "/") ? nw + p.slice(was.length) : p); lxHist = lxHist.map(h => h === lxId(was) || h.startsWith(lxId(was) + "/") ? lxId(nw + lxPath(h).slice(was.length)) : h); lxTree = new Set([...lxTree].map(p => p === was || p.startsWith(was + "/") ? nw + p.slice(was.length) : p)); lxKeep(); }
+    if (libFolder === at) { lxWant = [r.name]; await libLoad(at).then(lxFillTree); }
+  } catch (e) { x.name = old; lxWork = ""; toast("เปลี่ยนชื่อไม่สำเร็จ: " + errMsg(e)); renderLib(); }
 }
+function lxDialog(id, html) { let d = $id(id); if (!d) { d = document.createElement("dialog"); d.id = id; d.className = "lx-dlg"; document.body.append(d); d.addEventListener("click", e => { if (e.target === d) d.close(); }); } d.innerHTML = html; if (!d.open) d.showModal(); return d; }
+function lxDel(s) {
+  const d = lxDialog("lxAsk", `<h3>${s.length > 1 ? `ลบ ${thNum(s.length)} ไฟล์?` : "ลบไฟล์นี้?"}</h3><p>${s.slice(0, 5).map(x => esc(x.name)).join("<br>")}${s.length > 5 ? `<br>และอีก ${thNum(s.length - 5)} ไฟล์` : ""}</p><p style="color:var(--muted)">ไฟล์จะไปอยู่ในถังรีไซเคิลของ OneDrive กู้คืนได้จากที่นั่น</p><div class="ft"><button class="btn" type="button" data-x="no">ไม่ลบ</button><button class="btn bad" type="button" data-x="yes">ลบ</button></div>`);
+  d.onclick = async e => {
+    const b = e.target.closest("[data-x]"); if (!b) return; d.close(); if (b.dataset.x !== "yes") return; let n = 0;
+    for (const x of s) { lxWork = `กำลังลบ ${x.name}`; lxPaint(); try { await call("libDelete", x.id, me); n++; if (libHits) libHits = libHits.filter(y => y.id !== x.id); } catch (err) { toast(`ลบ ${x.name} ไม่สำเร็จ: ` + errMsg(err)); } }
+    lxWork = ""; if (n) toast(`ลบแล้ว ${thNum(n)} ไฟล์`); libSeen.clear(); if (libHits) renderLib(); await libLoad(libFolder);
+  };
+}
+function lxPerm() {
+  const d = lxDialog("lxAsk", `<h3>ตั้งสิทธิ์โฟลเดอร์ชั้นแรก</h3><p style="color:var(--muted)">เห็นหน้านี้เฉพาะผู้ดูแลระบบ</p>${lib.tops.map(t => `<label>${esc(t)}<select class="field" data-lmode="${esc(t)}">${Object.keys(LIB_MODE).map(k => `<option value="${k}"${(lib.modes[t] || "rw") === k ? " selected" : ""}>${LIB_MODE[k]}</option>`).join("")}</select></label>`).join("")}<div class="ft"><button class="btn" type="button" data-x="no">ปิด</button><button class="btn primary" type="button" data-x="yes">บันทึกสิทธิ์</button></div>`);
+  d.onclick = async e => { const b = e.target.closest("[data-x]"); if (!b) return; const m = {}; d.querySelectorAll("[data-lmode]").forEach(s => { m[s.dataset.lmode] = s.value; }); d.close(); if (b.dataset.x !== "yes") return; try { await call("libSaveSettings", m); toast("บันทึกสิทธิ์แล้ว"); } catch (err) { toast("บันทึกสิทธิ์ไม่สำเร็จ: " + errMsg(err)); } await libLoad(libFolder); };
+}
+function lxSheet(x) { if (!x) return; const draw = () => lxDialog("lxAsk", `<div class="lx-info" style="display:block;border:0;padding:0">${lxInfoHtml()}</div><div class="ft"><button class="btn" type="button" data-x="no">ปิด</button></div>`), d = draw(); d.onclick = e => { const b = e.target.closest("[data-x],[data-c]"); if (!b) return; d.close(); if (b.dataset.c) lxDo(b.dataset.c); }; if (!x.folder) lxThumb(x).then(() => { if (d.open && d.querySelector(".lx-pv")) draw(); }); }
+/* ---------- รูปย่อในช่องตัวอย่าง (ขอเมื่อหยุดเลือกแล้วเท่านั้น จึงไม่ถ่วงการเลื่อนรายการ) ---------- */
+const lxThumbs = new Map(), lxInfoOf = new Map(), LX_TTL = 25 * 60000; let lxThT = 0;
+const lxThKey = x => x.id + "|" + (x.mtime || ""), lxFreshIn = (m, k) => { const v = m.get(k); return v && Date.now() - v.t < LX_TTL ? v : null; };
+const lxThumbUrl = x => (lxFreshIn(lxThumbs, lxThKey(x)) || {}).url || "";
+async function lxThumb(x) {
+  const k = lxThKey(x), tk = TOKEN; if (lxFreshIn(lxThumbs, k) || !/^(pdf|docx?|xlsx?|pptx?|png|jpe?g|gif|webp|bmp|heic|tiff?|mp4|mov)$/.test(lxExt(x))) return;
+  lxThumbs.set(k, { url: "", t: Date.now() });
+  try { const r = await call("libThumb", x.id); if (TOKEN === tk) lxThumbs.set(k, { url: r.url || "", t: Date.now() }); } catch (e) {}
+}
+function lxThumbSoon() {
+  clearTimeout(lxThT); const s = lxPicked(), x = s[0]; if (s.length !== 1 || x.folder || lxFreshIn(lxThumbs, lxThKey(x))) return;
+  lxThT = setTimeout(() => lxThumb(x).then(() => { if (lxThumbUrl(x) && lxSel.has(x.id)) lxPaint(); }), 350);
+}
+/* ---------- หน้าต่างดูเอกสาร ----------
+   PDF รูป ข้อความ วิดีโอ แสดงในหน้าต่างนี้เลย · Word/Excel/PowerPoint ผ่าน Office Online · จอสัมผัสเปิด PDF และ Office ในแท็บใหม่ เพราะเบราว์เซอร์มือถือแสดงในกรอบไม่ได้ */
+let lxShowN = 0, lxStop = null, lxBlob = "";
+const lxInApp = x => !/^(pdf|docx?|xlsx?|pptx?|ppsx?)$/.test(lxExt(x)) || (matchMedia("(hover: hover)").matches && navigator.pdfViewerEnabled !== false);
+function lxShowOff() { lxShowN++; if (lxStop) { lxStop.abort(); lxStop = null; } if (lxBlob) { URL.revokeObjectURL(lxBlob); lxBlob = ""; } }
+async function lxGet(url, size, ctl, tick) {
+  const r = await fetch(url, { signal: ctl.signal }); if (!r.ok) throw new Error("OneDrive ตอบกลับ " + r.status);
+  if (!r.body || !size) return r.arrayBuffer();
+  const rd = r.body.getReader(), parts = []; let n = 0; for (;;) { const c = await rd.read(); if (c.done) break; parts.push(c.value); n += c.value.length; tick(Math.min(99, Math.round(n / size * 100))); }
+  return new Blob(parts).arrayBuffer();
+}
+const lxText = buf => { try { return new TextDecoder("utf-8", { fatal: true }).decode(buf); } catch (e) { return new TextDecoder("windows-874").decode(buf); } };   // ไฟล์ข้อความไทยรุ่นเก่า
+async function lxShow(x) {
+  lxShowOff(); const n = lxShowN, ctl = lxStop = new AbortController(), files = lxShown.filter(y => !y.folder), i = files.findIndex(y => y.id === x.id);
+  const hd = (c, ic, t, off) => `<button class="lx-ic" type="button" data-v="${c}" title="${t}" aria-label="${t}"${off ? " disabled" : ""}>${lxI(ic)}</button>`;
+  const d = lxDialog("lxView", `<div class="lxv-hd">${lxFi(x)}<h3>${esc(x.name)}</h3><small>${thNum(i + 1)} จาก ${thNum(files.length)}</small>${hd("prev", "back", "ไฟล์ก่อนหน้า (←)", i < 1)}${hd("next", "fwd", "ไฟล์ถัดไป (→)", i >= files.length - 1)}${hd("dl", "dl", "ดาวน์โหลด")}${hd("tab", "tab", "เปิดในแท็บใหม่")}${hd("close", "close", "ปิด (Esc)")}</div><div class="lxv-bd" tabindex="0"></div>`);
+  const bd = d.querySelector(".lxv-bd"), live = () => n === lxShowN && d.open, say = (h, t, b) => { bd.innerHTML = `<div class="lxv-msg" role="status">${lxFi(x)}<b>${esc(h)}</b>${t ? `<span>${esc(t)}</span>` : ""}${b ? `<span class="ln">${b}</span>` : ""}</div>`; };
+  const BT = { tab: '<button class="btn" type="button" data-v="tab">เปิดในแท็บใหม่</button>', dl: '<button class="btn primary" type="button" data-v="dl">ดาวน์โหลด</button>', re: '<button class="btn" type="button" data-v="re">ลองใหม่</button>' };
+  const to = m => { const y = files[i + m]; if (!y) return; lxSel = new Set([y.id]); lxCur = lxAnchor = y.id; lxPaint(); lxShow(y); };
+  d.onclick = e => { const b = e.target.closest("[data-v]"); if (!b) return; const v = b.dataset.v; if (v === "close") d.close(); else if (v === "prev") to(-1); else if (v === "next") to(1); else if (v === "re") { lxInfoOf.delete(x.id); lxShow(x); } else if (v === "dl" && lxFreshIn(lxInfoOf, x.id)) { const a = document.createElement("a"); a.href = lxInfoOf.get(x.id).url; a.target = "_blank"; a.rel = "noopener"; d.append(a); a.click(); a.remove(); } else { if (v === "tab") d.close(); libOpen(x.id, v === "tab"); } };
+  d.onkeydown = e => { if (e.altKey || /^(VIDEO|AUDIO)$/.test(e.target.tagName)) return; if (e.key === "ArrowLeft") { e.preventDefault(); to(-1); } else if (e.key === "ArrowRight") { e.preventDefault(); to(1); } };
+  d.onclose = () => { if (d.open) return; lxShowOff(); d.innerHTML = ""; const L = $id("lx-list"); if (L) L.focus({ preventScroll: true }); };
+  say("กำลังเปิดไฟล์…"); bd.focus();
+  try {
+    let v = lxFreshIn(lxInfoOf, x.id); if (!v) { v = Object.assign({ t: Date.now() }, await call("libView", x.id)); if (!live()) return; lxInfoOf.set(x.id, v); }
+    if (/^https:\/\/view\.officeapps\.live\.com\/op\/view\.aspx\?/.test(v.viewer)) { say("กำลังเปิดใน Office Online…", "ครั้งแรกของแต่ละไฟล์อาจใช้เวลาราว 10 วินาที"); const w = bd.firstElementChild, fr = document.createElement("iframe"); fr.title = v.name; fr.allowFullscreen = true; w.classList.add("over"); fr.onload = () => setTimeout(() => w.remove(), 3000); fr.src = v.viewer.replace("/op/view.aspx?", "/op/embed.aspx?"); bd.append(fr); return; }
+    const mime = LIB_INLINE[v.ext] || "", put = (tag, set) => { const e = document.createElement(tag); set(e); e.onerror = () => { if (live()) say("แสดงไฟล์นี้ไม่ได้", "ลองเปิดในแท็บใหม่ หรือดาวน์โหลดมาเปิดในเครื่อง", BT.tab + BT.dl); }; bd.replaceChildren(e); };
+    if (/^(video|audio)\//.test(mime)) { put(mime.slice(0, 5), e => { e.controls = true; e.src = v.url; }); return; }
+    if (!mime || v.size > (/^text/.test(mime) ? 5 : 150) * 1048576) { say(mime ? "ไฟล์ใหญ่เกินกว่าจะแสดงในหน้าต่างนี้" : /^(docx?|xlsx?|pptx?)$/.test(v.ext) ? "ไฟล์ใหญ่เกินกว่าที่ Office Online เปิดดูได้" : "ไฟล์ชนิดนี้เปิดดูในเบราว์เซอร์ไม่ได้", thNum(fmtSize(v.size || 0)), BT.dl); return; }
+    const buf = await lxGet(v.url, v.size, ctl, p => { const b = live() && bd.querySelector("b"); if (b) b.textContent = `กำลังโหลด ${p}%`; }); if (!live()) return;
+    if (mime === "application/pdf") { lxBlob = URL.createObjectURL(new Blob([buf], { type: mime })); bd.innerHTML = `<iframe title="${esc(v.name)}" src="${lxBlob}#navpanes=0&view=FitH"></iframe>`; }
+    else if (/^image\//.test(mime)) { lxBlob = URL.createObjectURL(new Blob([buf], { type: mime })); put("img", e => { e.alt = v.name; e.src = lxBlob; }); }
+    else { const p = document.createElement("pre"); p.textContent = lxText(buf); bd.replaceChildren(p); }
+  } catch (e) { if (live()) say("เปิดไฟล์ไม่สำเร็จ", errMsg(e), BT.re + BT.tab + BT.dl); }
+}
+/* ---------- ดาวน์โหลดหลายไฟล์เป็น .zip ไฟล์เดียว ---------- */
+async function lxZip(fs) {
+  if (!fs.length || lxWork) return; const max = 500 * 1048576, sum = fs.reduce((a, x) => a + (x.size || 0), 0), tk = TOKEN;
+  if (sum > max) { toast("ไฟล์ที่เลือกรวมกันเกิน 500 MB เลือกน้อยลงแล้วลองใหม่"); return; }
+  const got = new Array(fs.length), bad = []; let done = 0, bytes = 0; busy++;
+  const say = () => { lxWork = `กำลังดาวน์โหลด ${thNum(done)} จาก ${thNum(fs.length)} ไฟล์`; lxPaint(); }; say();
+  try {
+    await needZip();
+    await pool(fs, 3, async (x, i) => {
+      try { if (bytes > max) throw new Error("เกิน 500 MB"); const r = await fetch(await call("libLink", x.id, false, me)); if (!r.ok) throw new Error("OneDrive ตอบกลับ " + r.status); const b = await r.blob(); bytes += b.size; got[i] = { meta: { name: x.name }, blob: b }; } catch (e) { bad.push(x.name); }
+      done++; if (TOKEN === tk) say();
+    });
+    const ok = got.filter(Boolean); if (TOKEN === tk && ok.length) await zipOut(ok, `คลังเอกสาร ${TODAY}.zip`);
+    if (TOKEN === tk) toast(bad.length ? `ดาวน์โหลดไม่สำเร็จ ${thNum(bad.length)} ไฟล์: ${bad.slice(0, 3).join(", ")}${bad.length > 3 ? " …" : ""}` : `ดาวน์โหลดแล้ว ${thNum(ok.length)} ไฟล์ รวมเป็น .zip`);
+  } catch (e) { toast("ดาวน์โหลดไม่สำเร็จ: " + errMsg(e)); }
+  busy--; lxWork = ""; if (lib) lxPaint();
+}
+/* ---------- เมนู ---------- */
+function lxMenuOff() { const m = document.querySelector(".lx-menu"); if (m) m.remove(); }
+function lxMenu(rows, x, y, title) {
+  lxMenuOff(); const m = document.createElement("div"); m.className = "lx-menu"; m.setAttribute("role", "menu"); const back = document.activeElement;
+  m.innerHTML = (title ? `<div class="hd">${esc(title)}</div>` : "") + rows.filter(Boolean).map((r, i) => r === "-" ? "<hr>" : `<button type="button" role="menuitem" data-m="${i}" class="${r.bad ? "bad" : ""}"${r.off ? " disabled" : ""}>${r.fi || (r.i ? lxI(r.i) : "<svg></svg>")}<span class="t">${esc(r.t)}</span>${r.k ? `<kbd>${r.k}</kbd>` : ""}</button>`).join("");
+  const list = rows.filter(Boolean); document.body.append(m);
+  const r = m.getBoundingClientRect(); m.style.left = Math.max(8, Math.min(x, innerWidth - r.width - 8)) + "px"; m.style.top = Math.max(8, y + r.height > innerHeight - 8 ? Math.max(8, Math.min(y, innerHeight - 8) - r.height) : y) + "px";
+  const go = b => { lxMenuOff(); if (back && back.isConnected) back.focus({ preventScroll: true }); list[+b.dataset.m].f(); };
+  m.onclick = e => { const b = e.target.closest("[data-m]"); if (b) go(b); };
+  m.onkeydown = e => { const bs = [...m.querySelectorAll("button:not(:disabled)")], i = bs.indexOf(document.activeElement); if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); bs[(i + (e.key === "ArrowDown" ? 1 : -1) + bs.length) % bs.length].focus(); } else if (e.key === "Escape" || e.key === "Tab") { e.preventDefault(); e.stopPropagation(); lxMenuOff(); if (back && back.isConnected) back.focus({ preventScroll: true }); } };
+  m.oncontextmenu = e => e.preventDefault(); const f = m.querySelector("button:not(:disabled)"); if (f) f.focus({ preventScroll: true });
+}
+document.addEventListener("pointerdown", e => { if (!e.target.closest(".lx-menu")) { if (document.querySelector(".lx-menu") && lxNarrow()) e.preventDefault(); lxMenuOff(); } }, true);
+addEventListener("resize", () => { lxMenuOff(); if (section === "lib" && lib) renderLib(); });
+const lxR = (t, i, c, o) => Object.assign({ t, i, f: () => lxDo(c) }, o || {});
+function lxSortMenu() { return [["name", "ชื่อ"], ["at", "อัปโหลดเมื่อ"], ["by", "โดย"], ["type", "ชนิด"], ["size", "ขนาด"]].map(([k, t]) => ({ t, i: lxSort.k === k ? "tick" : "", f: () => { lxSort = { k, d: lxSort.k === k ? lxSort.d : k === "at" || k === "size" ? -1 : 1 }; lxKeep(); renderLib(); } })).concat("-", [[1, "น้อย → มาก / เก่า → ใหม่"], [-1, "มาก → น้อย / ใหม่ → เก่า"]].map(([d, t]) => ({ t, i: lxSort.d === d ? "tick" : "", f: () => { lxSort.d = d; lxKeep(); renderLib(); } }))); }
+const lxViewMenu = () => [["list", "รายละเอียด"], ["tiles", "ไอคอนใหญ่"]].map(([k, t]) => ({ t, i: lxView === k ? "tick" : "", f: () => lxDo("v-" + k) }));
+function lxCtx(x, y) {
+  const s = lxPicked(), a = s[0], own = lib.owner, files = s.length && s.every(z => !z.folder);
+  if (!a) return lxMenu([lxR("โฟลเดอร์ใหม่", "dir", "mk", { off: !lxCanUp() }), lxR("อัปโหลดไฟล์", "upl", "up1", { off: !lxCanUp() }), "-", lxR("เลือกทั้งหมด", "all", "all", { k: "Ctrl+A" }), lxR("ดึงรายการล่าสุด", "ref", "ref"), lxR("คัดลอกที่อยู่", "copy", "copy")], x, y, libFolder ? lxLast(lxPath(libFolder)) : "คลังเอกสาร");
+  if (s.length > 1) return lxMenu([lxR(`ดาวน์โหลด ${thNum(s.length)} ไฟล์`, "dl", "dl", { off: !files }), own && lxR(`ลบ ${thNum(s.length)} ไฟล์`, "del", "del", { bad: 1, off: !files, k: "Del" }), "-", lxR("ยกเลิกเลือก", "close", "none", { k: "Esc" })], x, y, `เลือก ${thNum(s.length)} รายการ`);
+  if (a.folder) return lxMenu([lxR("เปิด", "open", "open", { k: "Enter" }), lxR(lxPins.includes(lxFull(a)) ? "ถอนหมุดจากช่องซ้าย" : "ปักหมุดไว้ช่องซ้าย", "pin", "pin"), "-", lxR("คัดลอกที่อยู่", "copy", "copy"), own && lxR("เปลี่ยนชื่อ", "ren", "ren", { k: "F2" }), "-", lxR("รายละเอียด", "info", "props")], x, y, a.name);
+  lxMenu([lxR("เปิด", "open", "open", { k: "Enter" }), lxR("เปิดในแท็บใหม่", "tab", "tab"), lxR("ดาวน์โหลด", "dl", "dl"), libHits && lxR("เปิดโฟลเดอร์ที่เก็บไฟล์นี้", "loc", "loc"), "-", lxR("คัดลอกที่อยู่", "copy", "copy"), own && !libHits && lxR("เปลี่ยนชื่อ", "ren", "ren", { k: "F2" }), own && lxR("ลบ", "del", "del", { bad: 1, k: "Del" }), "-", lxR("รายละเอียด", "info", "props")], x, y, a.name);
+}
+const lxUnder = b => { const r = b.getBoundingClientRect(); return [r.left, r.bottom + 4]; };
+/* ---------- อัปโหลด ---------- */
 async function libUpload(list) {
-  const files = Array.from(list).filter(file => { if (!file.size) return false; if (tooBig(file)) { notice(`ไฟล์ ${file.name} ใหญ่เกิน ${maxMb} MB`); return false; } return true; });
-  if (!files.length) return;
-  busy++; let done = 0;
+  const files = Array.from(list).filter(file => { if (!file.size) { toast(`${file.name} เป็นโฟลเดอร์หรือไฟล์ว่าง อัปโหลดไม่ได้`); return false; } if (tooBig(file)) { toast(`ไฟล์ ${file.name} ใหญ่เกิน ${maxMb} MB`); return false; } return true; });
+  if (!files.length || !lxCanUp()) return;
+  const to = libFolder, ids = []; busy++;
   for (const file of files) {
     try {
-      const r = await uploadOne(file, p => { libBusy = `กำลังอัปโหลด ${file.name} ${p}% (${thNum(done + 1)}/${thNum(files.length)})`; renderLib(); }, { lib: libFolder, by: me });
-      await call("libUploaded", r.id || r, me); done++;
-    } catch (e) { notice(`อัปโหลด ${file.name} ไม่สำเร็จ: ${errMsg(e)}`); }
+      const r = await uploadOne(file, p => { lxWork = `กำลังอัปโหลด ${file.name} ${p}%${files.length > 1 ? ` (${ids.length + 1}/${files.length})` : ""}`; lxPaint(); }, { lib: to, by: me });
+      await call("libUploaded", r.id || r, me); ids.push(r.id || r);
+    } catch (e) { toast(`อัปโหลด ${file.name} ไม่สำเร็จ: ${errMsg(e)}`); }
   }
-  busy--; libBusy = ""; await libLoad(libFolder);
+  busy--; lxWork = ""; if (ids.length) toast(`อัปโหลดแล้ว ${thNum(ids.length)} ไฟล์`); libSeen.delete(to); if (libFolder === to) { lxWant = ids; await libLoad(to); } else renderLib();
 }
+const libNote = m => { lxWork = m || ""; if (lib) lxPaint(); }, libFail = m => { libNote(""); toast(m); };
 /* ขอลิงก์จากเซิร์ฟเวอร์ก่อนแล้วค่อยเปิด (หน้าต่างว่างที่เปิดล่วงหน้าจาก sandbox ของ Apps Script จะค้างเป็น about:blank)
    ถ้าเบราว์เซอร์บล็อกป๊อปอัป ให้แสดงลิงก์ให้กดเอง */
 function libShowLink(url, text) {
@@ -4520,20 +4997,20 @@ const LIB_INLINE = { pdf: "application/pdf", png: "image/png", jpg: "image/jpeg"
   txt:"text/plain;charset=utf-8", csv: "text/plain;charset=utf-8", mp4: "video/mp4", mp3: "audio/mpeg", m4a: "audio/mp4" };
 async function libOpen(id, preview) {
   if (!preview) {
-    notice("กำลังเตรียมไฟล์ดาวน์โหลด…");
+    libNote("กำลังเตรียมไฟล์ดาวน์โหลด…");
     try {
       const url = await call("libLink", id, false, me);
       const w = window.open(url, "_blank");  // ห้ามใส่ "noopener" เพราะจะได้ null เสมอ แยกไม่ออกว่าถูกบล็อก
-      if (w) { try { w.opener = null; } catch (_) {} notice(""); return; }
-      libShowLink(url, "กดที่นี่เพื่อดาวน์โหลดไฟล์");
-    } catch (e) { notice("เปิดไฟล์ไม่สำเร็จ: " + errMsg(e)); }
+      if (w) { try { w.opener = null; } catch (_) {} libNote(""); return; }
+      libNote(""); libShowLink(url, "กดที่นี่เพื่อดาวน์โหลดไฟล์");
+    } catch (e) { libFail("เปิดไฟล์ไม่สำเร็จ: " + errMsg(e)); }
     return;
   }
   // เปิดแท็บรอไว้ตั้งแต่ตอนกด (ถ้ารอเซิร์ฟเวอร์ก่อน เบราว์เซอร์จะมองว่าไม่ได้มาจากการกดแล้วกันป๊อปอัป)
   let w = null;
   try { w = window.open("", "_blank"); if (w) w.document.write('<meta charset="utf-8"><title>กำลังเปิดไฟล์…</title><p style="font:16px sans-serif;padding:24px;color:#555">กำลังเตรียมไฟล์ให้ดู…</p>'); } catch (_) { w = null; }
-  notice("กำลังเตรียมไฟล์ให้ดู…");
-  const go = (url, text) => { if (w && !w.closed) { try { w.opener = null; } catch (_) {} w.location.href = url; notice(""); } else libShowLink(url, text); };
+  libNote("กำลังเตรียมไฟล์ให้ดู…");
+  const go = (url, text) => { if (w && !w.closed) { try { w.opener = null; } catch (_) {} w.location.href = url; libNote(""); } else { libNote(""); libShowLink(url, text); } };
   try {
     const v = await call("libView", id);
     if (v.viewer) { go(v.viewer, "กดที่นี่เพื่อเปิดดูไฟล์"); return; }
@@ -4542,7 +5019,7 @@ async function libOpen(id, preview) {
     if (!mime || v.size > 150 * 1048576) {  // เปิดดูในเบราว์เซอร์ไม่ได้ (หรือใหญ่เกิน) → ดาวน์โหลดแทน
       if (w && !w.closed) w.close();
       const d = window.open(v.url, "_blank"); if (!d) libShowLink(v.url, "กดที่นี่เพื่อดาวน์โหลดไฟล์");
-      notice(["doc", "docx", "xls", "xlsx", "ppt", "pptx"].includes(v.ext) ? "ไฟล์ใหญ่เกินกว่าที่ Office Online เปิดดูได้ จึงดาวน์โหลดแทน" : "ไฟล์ชนิดนี้เปิดดูในเบราว์เซอร์ไม่ได้ จึงดาวน์โหลดแทน");
+      libFail(["doc", "docx", "xls", "xlsx", "ppt", "pptx"].includes(v.ext) ? "ไฟล์ใหญ่เกินกว่าที่ Office Online เปิดดูได้ จึงดาวน์โหลดแทน" : "ไฟล์ชนิดนี้เปิดดูในเบราว์เซอร์ไม่ได้ จึงดาวน์โหลดแทน");
       return;
     }
     const r = await fetch(v.url);
@@ -4551,11 +5028,11 @@ async function libOpen(id, preview) {
     const u = URL.createObjectURL(blob);
     setTimeout(() => URL.revokeObjectURL(u), 10 * 60000);
     go(u, "กดที่นี่เพื่อเปิดดูไฟล์");
-  } catch (e) { if (w && !w.closed) w.close(); notice("เปิดไฟล์ไม่สำเร็จ: " + errMsg(e)); }
+  } catch (e) { if (w && !w.closed) w.close(); libFail("เปิดไฟล์ไม่สำเร็จ: " + errMsg(e)); }
 }
 async function libAsk() {
   const q = document.getElementById("lib-q").value.trim();
-  if (!q) { notice("พิมพ์คำถามในช่องค้นหาก่อน เช่น ขอคำสั่งเลื่อนขั้นเงินเดือนรอบเมษายน 2568"); return; }
+  if (!q) { toast("พิมพ์คำถามในช่องค้นหาก่อน เช่น ขอคำสั่งเลื่อนขั้นเงินเดือนรอบเมษายน 2568"); return; }
   clearTimeout(libTimer); const s = ++libSeq; libQ = q; libBusy = "✨ AI กำลังช่วยหา…"; renderLib();
   const btn = document.getElementById("lib-ai"); btn.disabled = true;
   try {
@@ -4564,7 +5041,7 @@ async function libAsk() {
       libHits = r.items || []; libAi = { queries: r.queries || [], tip: r.tip || "", picked: r.picked || 0 };
       libType = ""; libSort = "rel";
     }
-  } catch (err) { if (s === libSeq) notice("ถาม AI ไม่สำเร็จ: " + errMsg(err)); }
+  } catch (err) { if (s === libSeq) toast("ถาม AI ไม่สำเร็จ: " + errMsg(err)); }
   btn.disabled = false; if (s !== libSeq) return;
   libBusy = ""; renderLib();
 }
@@ -4587,40 +5064,90 @@ document.getElementById("lib-q").addEventListener("input", e => {
         r = await call("libSearch", q); if (s !== libSeq) return;
         libHits = hits(r);
       }
-    } catch (err) { if (s !== libSeq) return; notice("ค้นหาไม่สำเร็จ: " + errMsg(err)); }
+    } catch (err) { if (s !== libSeq) return; toast("ค้นหาไม่สำเร็จ: " + errMsg(err)); }
     libBusy = ""; renderLib();
   }, 600);
 });
-document.getElementById("lib-body").addEventListener("change", e => { if (e.target.id === "lib-file") { libUpload(e.target.files); e.target.value = ""; } });
-document.getElementById("lib-body").addEventListener("click", async e => {
-  const b = e.target.closest("button"); if (!b) return;
-  if (b.dataset.lq !== undefined) { const i = document.getElementById("lib-q"); i.value = b.dataset.lq; i.dispatchEvent(new Event("input")); }
-  else if (b.dataset.lopen !== undefined) { clearTimeout(libTimer); libSeq++; libAi = null; libHits = null; libQ = ""; document.getElementById("lib-q").value = ""; libDel = null; libLoad(b.dataset.lopen); }
-  else if (b.dataset.ltype !== undefined) { libType = b.dataset.ltype; renderLib(); }
-  else if (b.dataset.lsort) { libSort = b.dataset.lsort; renderLib(); }
-  else if (b.dataset.lfsort) { libFSort = b.dataset.lfsort; renderLib(); }
-  else if (b.dataset.lprev) libOpen(b.dataset.lprev, true);
-  else if (b.dataset.ldl) libOpen(b.dataset.ldl, false);
-  else if (b.dataset.ldel) { libDel = b.dataset.ldel; renderLib(); }
-  else if (b.dataset.ldelno) { libDel = null; renderLib(); }
-  else if (b.dataset.ldelyes) {
-    const id = b.dataset.ldelyes; libDel = null; libBusy = "กำลังลบ…"; renderLib();
-    try { await call("libDelete", id, me); } catch (err) { notice("ลบไม่สำเร็จ: " + errMsg(err)); }
-    libBusy = ""; if (libHits) libHits = libHits.filter(x => x.id !== id); await libLoad(libFolder);
-  }
-  else if (b.id === "lib-set") { libSet = !libSet; renderLib(); }
-  else if (b.id === "lib-set-no") { libSet = false; renderLib(); }
-  else if (b.id === "lib-set-save") {
-    const modes = {}; document.querySelectorAll("[data-lmode]").forEach(s => { modes[s.dataset.lmode] = s.value; });
-    try { lib.modes = await call("libSaveSettings", modes); libSet = false; notice(""); } catch (err) { notice("บันทึกสิทธิ์ไม่สำเร็จ: " + errMsg(err)); }
-    await libLoad(libFolder);
-  }
-  else if (b.id === "lib-connect") {
-    const w = window.open("", "_blank");
-    try { const url = await call("libConnectUrl"); if (w) w.location = url; notice("หลังกดยอมรับในหน้าของ Microsoft แล้ว กลับมารีเฟรชหน้านี้"); }
-    catch (err) { if (w) w.close(); notice("เปิดหน้าเชื่อม OneDrive ไม่สำเร็จ: " + errMsg(err)); }
-  }
-});
+/* ---------- เหตุการณ์ของหน้าต่างคลังเอกสาร ---------- */
+(() => {
+  const P = $id("lib-panel"), touch = e => e.pointerType === "touch" || (e.pointerType !== "mouse" && matchMedia("(hover: none)").matches);
+  const rowAt = e => { const r = e.target.closest("[data-i]"); return r ? lxShown[+r.dataset.i] : null; };
+  const range = id => { const a = lxShown.findIndex(x => x.id === (lxAnchor || id)), b = lxShown.findIndex(x => x.id === id); lxSel = new Set(lxShown.slice(Math.min(a, b), Math.max(a, b) + 1).map(x => x.id)); };
+  const flip = id => { if (lxSel.has(id)) lxSel.delete(id); else lxSel.add(id); lxAnchor = id; };
+  P.addEventListener("change", e => { if (e.target.id === "lib-file") { libUpload(e.target.files); e.target.value = ""; } });
+  P.addEventListener("click", async e => {
+    const t = e.target; if (t.closest("#lx-ren")) return;
+    const b = t.closest("button"), x = rowAt(e);
+    if (b && b.id !== "lib-ai") {
+      const d = b.dataset;
+      if (d.tw !== undefined) return lxToggle(d.tw);
+      if (d.lgo !== undefined) return lxGo(d.lgo);
+      if (d.kids !== undefined) { if (!lxKids.has(d.kids)) { try { const r = await call("libList", lxId(d.kids)); lxKids.set(d.kids, r.items.filter(x => x.folder)); } catch (err) { return; } } const [l, y] = lxUnder(b); return lxMenu(lxKids.get(d.kids).map(k => ({ t: k.name, fi: LX_DIR.replace('class="fi"', 'class="fi" style="width:18px;height:18px"'), f: () => lxGo(d.kids ? d.kids + "/" + k.name : k.name) })), l, y, d.kids ? lxLast(d.kids) : "คลังเอกสาร"); }
+      if (d.cut) { const [l, y] = lxUnder(b); return lxMenu(JSON.parse(d.cut).map(k => ({ t: k.n, i: "loc", f: () => lxGo(k.p) })), l, y); }
+      if (d.so) { lxSort = lxSort.k === d.so ? { k: d.so, d: -lxSort.d } : { k: d.so, d: d.so === "at" || d.so === "size" ? -1 : 1 }; lxKeep(); return renderLib(); }
+      if (d.lq !== undefined) { const i = $id("lib-q"); i.value = d.lq; i.dispatchEvent(new Event("input")); return; }
+      if (d.ltype !== undefined) { libType = d.ltype; return renderLib(); }
+      if (d.lsort) { libSort = d.lsort; return renderLib(); }
+      if (d.c === "sort" || d.c === "vw") { const [l, y] = lxUnder(b); return lxMenu(d.c === "sort" ? lxSortMenu() : lxViewMenu(), l, y, d.c === "sort" ? "เรียงตาม" : "มุมมอง"); }
+      if (x && (d.c === "rowmenu" || d.c === "loc")) { if (!lxSel.has(x.id) || d.c === "loc") lxSel = new Set([x.id]); lxCur = lxAnchor = x.id; lxPaint(); if (d.c === "loc") return lxDo("loc"); const r = b.getBoundingClientRect(); return lxCtx(r.right - 232, r.bottom + 2); }
+      if (b.id === "lib-connect") { const w = window.open("", "_blank"); try { const url = await call("libConnectUrl"); if (w) w.location = url; toast("หลังกดยอมรับในหน้าของ Microsoft แล้ว กลับมารีเฟรชหน้านี้"); } catch (err) { if (w) w.close(); toast("เปิดหน้าเชื่อม OneDrive ไม่สำเร็จ: " + errMsg(err)); } return; }
+      if (d.c) return lxDo(d.c);
+      return;
+    }
+    if (!t.closest("#lx-list")) return;
+    if (lxHeld) { lxHeld = false; return; }
+    if (!x) { if (lxSel.size) { lxSel.clear(); lxPaint(); } return; }
+    if (touch(e)) { if (lxSel.size) { flip(x.id); lxPaint(); } else { lxCur = x.id; lxSel = new Set([x.id]); lxDo("open"); lxSel.clear(); if (!x.folder) lxPaint(); } return; }
+    if (e.shiftKey) range(x.id); else if (e.ctrlKey || e.metaKey || t.closest(".ck")) flip(x.id); else { lxSel = new Set([x.id]); lxAnchor = x.id; }
+    lxCur = x.id; lxPaint();
+  });
+  P.addEventListener("dblclick", e => { const x = rowAt(e); if (!x || e.target.closest("button,.ck,#lx-ren") || e.ctrlKey || e.shiftKey) return; lxSel = new Set([x.id]); lxDo("open"); });
+  P.addEventListener("contextmenu", e => {
+    const L = e.target.closest("#lx-list"); if (!L || e.target.closest("#lx-ren")) return; e.preventDefault(); if (touch(e)) return;
+    let x = rowAt(e), px = e.clientX, py = e.clientY;
+    if (e.button !== 2 && e.detail === 0 && document.activeElement === L) { x = lxShown.find(y => y.id === lxCur); const r = (lxRowOf(lxCur) || L).getBoundingClientRect(); px = r.left + 60; py = r.top + 28; }
+    if (!x) lxSel.clear(); else if (!lxSel.has(x.id)) { lxSel = new Set([x.id]); lxAnchor = x.id; }
+    lxCur = x ? x.id : ""; lxPaint(); L.focus({ preventScroll: true }); lxCtx(px, py);
+  });
+  /* จอสัมผัส: กดค้าง = เลือก */
+  P.addEventListener("pointerdown", e => {
+    if ($id("lx").classList.contains("treeopen") && !e.target.closest("#lx-tree")) { $id("lx").classList.remove("treeopen"); e.preventDefault(); lxHeld = true; setTimeout(() => { lxHeld = false; }, 400); return; }
+    const x = rowAt(e); lxHeld = false; if (e.pointerType !== "touch" || !x || e.target.closest("button")) return;
+    lxFrom = [e.clientX, e.clientY]; clearTimeout(lxLong); lxLong = setTimeout(() => { lxHeld = true; flip(x.id); lxPaint(); if (navigator.vibrate) navigator.vibrate(12); }, 450);
+  });
+  ["pointerup", "pointercancel"].forEach(k => P.addEventListener(k, () => clearTimeout(lxLong)));
+  P.addEventListener("pointermove", e => { if (lxFrom && Math.hypot(e.clientX - lxFrom[0], e.clientY - lxFrom[1]) > 10) clearTimeout(lxLong); });
+  /* แป้นพิมพ์แบบ Windows */
+  P.addEventListener("focusout", e => { if (e.target.id === "lx-ren") lxRenEnd(true, true); });
+  /* ลิงก์รูปย่อหมดอายุหรือโหลดไม่ได้: กลับไปใช้ไอคอน */
+  P.addEventListener("error", e => { const id = e.target.dataset && e.target.dataset.th; if (id) { const x = lxShown.find(x => x.id === id); if (x) lxThumbs.set(lxThKey(x), { url: "", t: Date.now() }); lxPaint(); } }, true);
+  P.addEventListener("keydown", e => {
+    if (e.target.id === "lx-ren") { if (e.key === "Enter") { e.preventDefault(); lxRenEnd(true); } else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); lxRenEnd(false); } return; }
+    if (e.altKey && (e.key === "ArrowLeft" || e.key === "ArrowRight" || e.key === "ArrowUp")) { e.preventDefault(); return lxDo({ ArrowLeft: "back", ArrowRight: "fwd", ArrowUp: "up" }[e.key]); }
+    if (e.target.id === "lib-q") { if (e.key === "Escape" && (libHits || libQ)) { e.preventDefault(); lxFindOff(); renderLib(); } else if (e.key === "ArrowDown" && lxShown.length) { e.preventDefault(); lxCur = lxAnchor = lxShown[0].id; lxSel = new Set([lxCur]); lxPaint(); $id("lx-list").focus(); } return; }
+    if (e.target.id !== "lx-list") return;
+    const n = lxShown.length, i = lxShown.findIndex(x => x.id === lxCur), ctrl = e.ctrlKey || e.metaKey; let j = -1;
+    const cols = lxView === "tiles" && !libHits ? getComputedStyle($id("lx-list")).gridTemplateColumns.split(" ").length : 1;
+    if (e.key === "ArrowDown") j = i < 0 ? 0 : Math.min(n - 1, i + cols); else if (e.key === "ArrowUp") j = i < 0 ? 0 : Math.max(0, i - cols);
+    else if (cols > 1 && e.key === "ArrowRight") j = Math.min(n - 1, i + 1); else if (cols > 1 && e.key === "ArrowLeft") j = Math.max(0, i - 1);
+    else if (e.key === "Home") j = 0; else if (e.key === "End") j = n - 1;
+    else if (e.key === "PageDown") j = Math.min(n - 1, Math.max(i, 0) + 12); else if (e.key === "PageUp") j = Math.max(0, i - 12);
+    else if (e.key === "Enter") { e.preventDefault(); return lxDo("open"); } else if (e.key === "Backspace") { e.preventDefault(); return lxDo("up"); }
+    else if (e.key === "F2") { e.preventDefault(); return lxDo("ren"); } else if (e.key === "Delete") { e.preventDefault(); return lxDo("del"); }
+    else if (e.key === "Escape") { if (lxSel.size) lxDo("none"); return; } else if (ctrl && (e.key === "a" || e.code === "KeyA")) { e.preventDefault(); return lxDo("all"); }
+    else if (e.key === " " && lxCur) { e.preventDefault(); flip(lxCur); return lxPaint(); }
+    else if (e.key.length === 1 && !ctrl && !e.altKey) { lxTyped = Date.now() - lxTypedAt > 800 ? e.key : lxTyped + e.key; lxTypedAt = Date.now(); const q = lxTyped.toLowerCase(), o = lxShown.map((x, k) => k); j = o.slice(i + (lxTyped.length === 1 ? 1 : 0)).concat(o).find(k => k >= 0 && lxShown[k].name.toLowerCase().startsWith(q)); if (j === undefined) return; }
+    if (j < 0 || !n) return; e.preventDefault(); lxCur = lxShown[j].id;
+    if (e.shiftKey && e.key.length > 1) range(lxCur); else if (!ctrl) { lxSel = new Set([lxCur]); lxAnchor = lxCur; }
+    lxPaint(); const r = lxRowOf(lxCur); if (r) r.scrollIntoView({ block: "nearest" });
+  });
+  /* ลากไฟล์จากเครื่องมาวาง */
+  let deep = 0; const has = e => e.dataTransfer && [...e.dataTransfer.types].includes("Files"), off = () => { deep = 0; $id("lx").classList.remove("dragging"); };
+  P.addEventListener("dragenter", e => { if (!has(e)) return; e.preventDefault(); deep++; if (!lib) return; $id("lx-drop").innerHTML = lxCanUp() ? `${lxI("upl", "fi")}<b>วางเพื่ออัปโหลด</b><span>เข้า “${esc(libFolder ? lxLast(lxPath(libFolder)) : "คลังเอกสาร")}”</span>` : `${lxI("key", "fi")}<b>วางที่นี่ไม่ได้</b><span>${libHits ? "ปิดผลค้นหาก่อน" : "โฟลเดอร์นี้ดูอย่างเดียว"}</span>`; $id("lx").classList.add("dragging"); });
+  P.addEventListener("dragover", e => { if (has(e)) { e.preventDefault(); e.dataTransfer.dropEffect = lxCanUp() ? "copy" : "none"; } });
+  P.addEventListener("dragleave", e => { if (has(e) && --deep <= 0) off(); });
+  P.addEventListener("drop", e => { if (!has(e)) return; e.preventDefault(); off(); libUpload(e.dataTransfer.files); });
+})();
 /* ---------- ตั้งค่าผู้ลงนาม ---------- */
 function renderSettingsEditor() {
   const d = draft, p = k => d[k] || { name: "", title: "", title2: "" };
